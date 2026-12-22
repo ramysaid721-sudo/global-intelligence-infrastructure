@@ -3,8 +3,6 @@ from __future__ import annotations
 
 from typing import Any
 import hashlib
-import json
-import re
 
 from .build import build_workflow_plan, canonical_plan_json, validate_build_workflow
 from .contracts import validate_task_envelope
@@ -61,8 +59,9 @@ def validate_projection_context(context: Any, workflow: Any) -> list[str]:
         errors.append("consent_grant_ref must be a non-empty string when present")
     if "timeout_seconds" in context:
         value = context["timeout_seconds"]
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
-            errors.append("timeout_seconds must be a positive number")
+        if (isinstance(value, bool) or not isinstance(value, int)
+                or value <= 0 or value > 9_007_199_254_740_991):
+            errors.append("timeout_seconds must be a positive safe integer")
     if not isinstance(workflow, dict) or not isinstance(workflow.get("stages"), list):
         errors.append("workflow must contain a stages list")
         return errors
