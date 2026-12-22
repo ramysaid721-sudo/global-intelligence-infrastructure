@@ -12,11 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
 WORKFLOW = read("examples/upbe-build-workflow-0.1.json")
 CONTEXT = read("examples/upbe-gic-projection-0.1.json")
+GOLDEN = read("examples/upbe-gic-projection-0.1.golden.json")
 
 
 class ProjectionTests(unittest.TestCase):
     def test_shared_example_projects_valid_gic_envelopes(self):
         result = project_workflow_to_gic(WORKFLOW, CONTEXT)
+        self.assertEqual(result, GOLDEN)
         self.assertEqual(len(result["tasks"]), len(WORKFLOW["stages"]))
         self.assertTrue(all(task["gic_version"] == "1.0" for task in result["tasks"]))
         self.assertEqual(result["parallel_layers"][0], ["architecture", "research"])
