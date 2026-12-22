@@ -15,11 +15,11 @@ Last reviewed: 2026-12-22
 
 - The original foundation archive passed 15/15 unit tests and manifest validation.
 - The hardened 0.2.1 source passed 21/21 unit tests, manifest validation, and Python bytecode compilation in a local review checkout before the MCP adapter was added.
-- Thirteen MCP adapter tests are present, including six new checks for required/unknown arguments, boolean-vs-integer validation, and invalid JSON-RPC params. These newly added tests have not yet been executed in a local checkout in this session.
+- Fourteen MCP adapter tests are present, including seven new checks for required/unknown arguments, boolean-vs-integer validation, and invalid JSON-RPC params. These newly added tests have not yet been executed in a local checkout in this session.
 - The MCP adapter now enforces the input schemas it advertises: required properties, rejection of additional properties, primitive types (including rejecting booleans where integers are required), minimum lengths/counts, and string array items. Invalid non-object JSON-RPC params and unsupported JSON-RPC versions are rejected as invalid requests; JSON-RPC notifications without an id receive no response.
 - GitHub Actions runs 20–24 failed before a runner was assigned. Run 24 showed runner_id=0 and an empty steps array; this does not establish a code-test failure.
 - Runs 25–28 also completed with failure before runner allocation. The latest inspected job (run 28) had runner_id=0, an empty steps array, and no runner name. The repeated pattern across both ubuntu-latest and ubuntu-22.04 strongly indicates a GitHub Actions runner provisioning/availability issue, but the exact platform-side cause is not exposed by the available job metadata.
-- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. Runs 29–34 were observed completing as failures with empty job-step arrays. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
+- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. The exact GitHub-side provisioning cause is still unknown. Runs 29–38 were observed completing as failures with empty job-step arrays. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
 
 ## Current implementation boundaries
 
