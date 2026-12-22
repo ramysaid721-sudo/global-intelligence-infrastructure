@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GII Task",
+  "type": "object",
+  "required": ["task_id", "owner_id", "title", "description", "required_scope", "state"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "owner_id": {"type": "string"},
+    "title": {"type": "string"},
+    "description": {"type": "string"},
+    "required_scope": {"type": "string"},
+    "state": {"type": "string", "enum": ["DISCOVERED", "CLASSIFIED", "PLANNED", "AUTHORIZED", "RUNNING", "VERIFIED", "RECORDED", "SHARED", "REJECTED", "FAILED", "CANCELLED"]},
+    "grant_id": {"type": ["string", "null"]}
+  },
+  "additionalProperties": false
+}
