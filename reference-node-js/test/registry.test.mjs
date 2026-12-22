@@ -23,6 +23,7 @@ test("validates registry entry structure and timestamps", () => {
   assert.deepEqual(validateRegistryEntry(entry()), []);
   assert.ok(validateRegistryEntry({ ...entry(), manifest_digest: "bad" }).length);
   assert.ok(validateRegistryEntry({ ...entry(), expires_at: "2026-12-21T00:00:00Z" }).length);
+  assert.ok(validateRegistryEntry({ ...entry(), manifest_uri: "https://example.org:invalid/manifest.json" }).length);
 });
 
 test("accepts the shared GIC registry fixture", () => {
