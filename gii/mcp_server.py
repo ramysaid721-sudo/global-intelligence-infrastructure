@@ -11,6 +11,7 @@ import sys
 from typing import Any
 
 from .core import ConsentGrant, GIIEngine, Task, TaskState
+from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt
 
 MODERN_PROTOCOL_VERSION = "2026-07-28"
 LEGACY_PROTOCOL_VERSION = "2025-11-25"
@@ -37,6 +38,22 @@ TOOLS = [
         "name": "gii.status",
         "description": "Return the local reference server status and in-memory object counts.",
         "inputSchema": _schema({}, []),
+    },
+
+    {
+        "name": "gii.gpp.project.validate",
+        "description": "Stateless structural validation of a GPP 1.0 project manifest. Does not publish or authorize anything.",
+        "inputSchema": _schema({"manifest": {"type": "object"}}, ["manifest"]),
+    },
+    {
+        "name": "gii.gpp.publication.validate",
+        "description": "Stateless structural validation of a pending GPP 1.0 publication proposal. Does not execute platform actions.",
+        "inputSchema": _schema({"request": {"type": "object"}}, ["request"]),
+    },
+    {
+        "name": "gii.gpp.receipt.validate",
+        "description": "Stateless structural validation of a GPP 1.0 platform publication receipt. Does not prove the remote action occurred.",
+        "inputSchema": _schema({"receipt": {"type": "object"}}, ["receipt"]),
     },
     {
         "name": "gii.grant.create",
@@ -228,6 +245,15 @@ class GIIStdioServer:
             data = {"task_id": task.task_id, "state": task.state.value}
         elif name == "gii.audit.verify":
             data = {"valid": self.engine.verify_audit(), "records": len(self.engine.audit)}
+        elif name == "gii.gpp.project.validate":
+            errors = validate_project_manifest(args["manifest"])
+            data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
+        elif name == "gii.gpp.publication.validate":
+            errors = validate_publication_request(args["request"])
+            data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
+        elif name == "gii.gpp.receipt.validate":
+            errors = validate_publication_receipt(args["receipt"])
+            data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
         else:
             raise LookupError(f"unknown tool: {name}")
 
