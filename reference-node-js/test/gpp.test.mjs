@@ -1,0 +1,48 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { validateProjectManifest, validatePublicationRequest } from "../src/gpp.mjs";
+
+const read = name => JSON.parse(readFileSync(new URL("../../examples/" + name, import.meta.url), "utf8"));
+
+test("accepts shared GPP project manifest and publication proposal", () => {
+  assert.deepEqual(validateProjectManifest(read("gpp-project-manifest.json")), []);
+  assert.deepEqual(validatePublicationRequest(read("gpp-publication-request.json")), []);
+});
+
+test("rejects parent traversal, absolute paths, and duplicate artifacts", () => {
+  const manifest = read("gpp-project-manifest.json");
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "../secret" }] }).length);
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "/etc/passwd" }] }).length);
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [manifest.artifacts[0], manifest.artifacts[0]] }).length);
+});
+
+test("rejects invalid digest, size, and creator provenance mismatch", () => {
+  const manifest = read("gpp-project-manifest.json");
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], sha256: "bad", size_bytes: true }] }).length);
+  assert.ok(validateProjectManifest({ ...manifest, provenance: { ...manifest.provenance, created_by_node_id: "other" } }).length);
+});
+
+test("requires public release permission for public projects", () => {
+  const manifest = read("gpp-project-manifest.json");
+  assert.ok(validateProjectManifest({ ...manifest, visibility: "public", publication_policy: { ...manifest.publication_policy, allow_public_release: false } }).length);
+});
+
+test("rejects unsupported platforms and publication operations", () => {
+  const request = read("gpp-publication-request.json");
+  assert.ok(validatePublicationRequest({ ...request, target: { ...request.target, platform: "unknown" } }).length);
+  assert.ok(validatePublicationRequest({ ...request, target: { ...request.target, operation: "delete_repository" } }).length);
+});
+
+test("publication proposal must remain pending and unauthorized", () => {
+  const request = read("gpp-publication-request.json");
+  assert.ok(validatePublicationRequest({ ...request, approval: { required: true, status: "approved" } }).length);
+  assert.ok(validatePublicationRequest({ ...request, execution_authorized: true }).length);
+});
+
+test("rejects nested secrets and malformed non-object inputs without throwing", () => {
+  const request = read("gpp-publication-request.json");
+  assert.ok(validatePublicationRequest({ ...request, target: { ...request.target, nested: { token: "secret" } } }).length);
+  assert.ok(validatePublicationRequest(null).length);
+  assert.ok(validateProjectManifest([]).length);
+});
