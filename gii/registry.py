@@ -184,7 +184,11 @@ class SafePlanner:
                 continue
             if not all(scope in capability.get("scopes", []) for scope in scopes):
                 continue
-            if request.get("data_class") and request["data_class"] not in manifest.get("privacy", {}).get("data_classes", []):
+            declared_data_classes = manifest.get("privacy", {}).get("data_classes", [])
+            if request.get("data_class") and (
+                not isinstance(declared_data_classes, list)
+                or request["data_class"] not in declared_data_classes
+            ):
                 continue
             candidates.append((item, capability))
         candidates.sort(key=lambda pair: pair[0]["entry"]["node_id"])
