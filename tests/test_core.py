@@ -40,6 +40,23 @@ class TaskTests(unittest.TestCase):
         with self.assertRaises(AuthorizationError):
             task.transition(TaskState.AUTHORIZED)
 
+    def test_verification_recording_and_sharing_require_engine(self):
+        task = Task("alice", "r", "d", "research:execute", state=TaskState.RUNNING)
+        with self.assertRaises(AuthorizationError):
+            task.transition(TaskState.VERIFIED)
+
+        recorded = Task("alice", "r", "d", "research:execute", state=TaskState.VERIFIED)
+        with self.assertRaises(AuthorizationError):
+            recorded.transition(TaskState.RECORDED)
+
+        shared = Task("alice", "r", "d", "research:execute", state=TaskState.RECORDED)
+        with self.assertRaises(AuthorizationError):
+            shared.transition(TaskState.SHARED)
+
+        failed = Task("alice", "r", "d", "research:execute", state=TaskState.RUNNING)
+        with self.assertRaises(AuthorizationError):
+            failed.transition(TaskState.FAILED)
+
     def test_authorize_wrong_state_does_not_consume_budget(self):
         engine = GIIEngine()
         task = engine.create_task(Task("alice", "r", "d", "research:execute"))
