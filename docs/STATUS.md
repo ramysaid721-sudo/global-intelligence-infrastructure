@@ -17,10 +17,10 @@ Last reviewed: 2026-12-22
 
 ## Test inventory and verification
 
-- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, and 10 signed-consent tests are present (78 total).
-- The current 78-test suite has not been executed successfully in this session. Test presence is not test success.
+- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, and 12 signed-consent tests are present (80 total).
+- The current 80-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- The latest completed test workflows inspected in this review (runs 51035174921 and 51035182038, run numbers 109 and 110) failed before test execution could be observed; earlier run 108 has the same pre-execution failure pattern. The available job details for runs 106–110 contain no executed steps or downloadable logs. Run 111 (51035378891) subsequently completed with failure; its job details still show `steps: null` and no logs URL, so execution of the test commands remains unobserved.
+- Test workflow runs 112–115 (IDs 51035642107, 51035647386, 51035688111, and 51035697204) completed with failure before test execution could be observed; their job details have `steps: null` and no logs URL. Run 116 (ID 51035790172) was queued when last checked. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
 - Test runs 51033792976, 51033716475, 51033710270 and earlier test run 51029931614, as well as probe run 51029931661, completed as failures without executing steps. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
@@ -30,7 +30,7 @@ Last reviewed: 2026-12-22
 - MCP is a limited stdio subset, not full protocol conformance. Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
 - MCP state and GII core state are in memory and disappear when the process exits.
 - The default MCP facade is read-only and does not claim to authenticate callers. Its allowlist is enforced before dispatch for both JSON-RPC requests and notifications. Disallowed notifications receive no response, as required by JSON-RPC, and neither requests nor notifications reach the underlying mutating handler. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
-- Consent grants are not cryptographically signed; there is no key management or replay protection.
+- The core ConsentGrant model is not cryptographically signed. A separate HMAC-SHA256 reference envelope verifier exists, but it is not wired into the core or MCP; it has no production key management, durable replay protection, or revocation store.
 - Evidence digests detect later mutation in the current process but do not establish source authenticity or independent scientific verification.
 - Audit hash chaining is mutable in memory and is not immutable or remotely anchored.
 - The default MCP facade does not expose mutating tools. The lower-level development adapter exposes task creation, planning, authorization, and start without authenticated identity and must remain isolated. Evidence verification, recording, sharing, failure, rejection, and cancellation remain available only through the Python reference-core API, not MCP tools.
@@ -39,7 +39,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 78 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 80 tests, manifest validation, and compilation.
 2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
 3. Integrate an upstream authenticated identity provider with the signed-consent verifier, then add secure key custody/rotation, durable replay protection, revocation, and a durable append-only audit store.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
