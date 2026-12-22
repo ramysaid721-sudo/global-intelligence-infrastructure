@@ -67,6 +67,8 @@ test("timezone-naive timestamps and invalid timeout are rejected", () => {
   ctx = structuredClone(context);
   ctx.timeout_seconds = 0;
   assert.ok(validateProjectionContext(ctx, workflow).length > 0);
+  ctx.timeout_seconds = 1.5;
+  assert.ok(validateProjectionContext(ctx, workflow).length > 0);
 });
 
 test("identifiers and projection digest are deterministic", () => {
