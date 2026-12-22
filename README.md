@@ -29,7 +29,8 @@ gii plan-gpp-publication ./project-manifest.json ./publication-request.json
 gii validate-gic-registry-entry examples/gic-registry-entry.json
 gii-mcp  # starts the read-only MCP stdio profile
 # Project UPBE stages into GIC envelopes (local plan output only):
-gii-project-upbe-gic examples/upbe-build-workflow-0.1.json examples/upbe-gic-projection-0.1.json
+gii validate-upbe-gic examples/upbe-build-workflow-0.1.json examples/upbe-gic-projection-0.1.json
+gii plan-upbe-gic examples/upbe-build-workflow-0.1.json examples/upbe-gic-projection-0.1.json
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
