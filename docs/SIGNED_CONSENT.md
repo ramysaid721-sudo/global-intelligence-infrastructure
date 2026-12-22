@@ -18,9 +18,11 @@ consents. A real deployment therefore needs an owner-controlled signing
 service or asymmetric signatures, secure key storage/rotation, and a verified
 identity-to-key binding.
 
-Replay tracking is in-memory and resets after process restart. Production use
-requires durable, atomic, multi-instance replay protection and persistent
-revocation state. The module is not currently wired into MCP and does not
+Replay tracking is in-memory and owner-scoped by operation ID, so re-signing a
+fresh envelope does not permit the same operation ID to be used again in the
+same verifier process. It resets after process restart. Production use requires
+durable, atomic, multi-instance replay protection and persistent revocation
+state. The module is not currently wired into MCP and does not
 enable write or execution tools. The default MCP facade remains read-only.
 
 ## Covered reference checks
