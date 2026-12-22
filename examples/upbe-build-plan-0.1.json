@@ -1,0 +1,152 @@
+{
+  "upbe_version": "0.1",
+  "build_id": "urn:gii:build:research-toolkit-demo",
+  "idempotency_key": "build-research-toolkit-demo-v1",
+  "project_id": "urn:gii:project:research-toolkit-demo",
+  "plan_only": true,
+  "execution_authorized": false,
+  "approval_status": "pending",
+  "external_side_effects_performed": false,
+  "parallel_layers": [
+    [
+      "architecture",
+      "research"
+    ],
+    [
+      "implementation",
+      "security_review"
+    ],
+    [
+      "verification"
+    ],
+    [
+      "packaging"
+    ]
+  ],
+  "stages": [
+    {
+      "stage_id": "architecture",
+      "role": "systems_architect",
+      "task": "Define component boundaries, interfaces, and threat model.",
+      "input_refs": [
+        "ref:project-brief"
+      ],
+      "output_artifact_refs": [
+        "artifact:architecture"
+      ],
+      "depends_on": [],
+      "required_scopes": [
+        "project:design"
+      ],
+      "retry_limit": 1,
+      "status": "planned",
+      "requires_human_review": true
+    },
+    {
+      "stage_id": "research",
+      "role": "researcher",
+      "task": "Collect sources and produce a claim-evidence matrix.",
+      "input_refs": [
+        "ref:project-brief"
+      ],
+      "output_artifact_refs": [
+        "artifact:research-matrix"
+      ],
+      "depends_on": [],
+      "required_scopes": [
+        "research:public_sources"
+      ],
+      "retry_limit": 1,
+      "status": "planned",
+      "requires_human_review": true
+    },
+    {
+      "stage_id": "implementation",
+      "role": "software_engineer",
+      "task": "Generate implementation from the approved architecture.",
+      "input_refs": [
+        "artifact:architecture",
+        "artifact:research-matrix"
+      ],
+      "output_artifact_refs": [
+        "artifact:source"
+      ],
+      "depends_on": [
+        "architecture",
+        "research"
+      ],
+      "required_scopes": [
+        "project:write_artifacts"
+      ],
+      "retry_limit": 1,
+      "status": "planned",
+      "requires_human_review": true
+    },
+    {
+      "stage_id": "security_review",
+      "role": "security_reviewer",
+      "task": "Independently review implementation and threat model.",
+      "input_refs": [
+        "artifact:architecture",
+        "artifact:source"
+      ],
+      "output_artifact_refs": [
+        "artifact:security-report"
+      ],
+      "depends_on": [
+        "architecture",
+        "research"
+      ],
+      "required_scopes": [
+        "project:review"
+      ],
+      "retry_limit": 1,
+      "status": "planned",
+      "requires_human_review": true
+    },
+    {
+      "stage_id": "verification",
+      "role": "testing_verification",
+      "task": "Run or specify tests and attach reproducible evidence.",
+      "input_refs": [
+        "artifact:source",
+        "artifact:security-report"
+      ],
+      "output_artifact_refs": [
+        "artifact:test-report"
+      ],
+      "depends_on": [
+        "implementation",
+        "security_review"
+      ],
+      "required_scopes": [
+        "project:verify"
+      ],
+      "retry_limit": 1,
+      "status": "planned",
+      "requires_human_review": true
+    },
+    {
+      "stage_id": "packaging",
+      "role": "documentation",
+      "task": "Assemble source, documentation, licenses, and verification evidence.",
+      "input_refs": [
+        "artifact:source",
+        "artifact:security-report",
+        "artifact:test-report"
+      ],
+      "output_artifact_refs": [
+        "artifact:release-candidate"
+      ],
+      "depends_on": [
+        "verification"
+      ],
+      "required_scopes": [
+        "project:package"
+      ],
+      "retry_limit": 1,
+      "status": "planned",
+      "requires_human_review": true
+    }
+  ]
+}
