@@ -18,7 +18,7 @@ Last reviewed: 2026-12-22
 - 29 core tests and 32 MCP adapter tests are present (61 total).
 - The current 61-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- The latest completed test workflows inspected for the current code (runs 51030328087 and 51030336191) failed before any test step ran. Their jobs have empty step lists and no downloadable logs. Earlier run 51029931614 also failed before steps on both attempts.
+- The latest test workflow for the current code (run 51030359089, attempts 1 and 2) failed before any test step ran. Both attempts have empty step lists and no downloadable logs. The preceding runs 51030328087 and 51030336191 failed in the same pre-step manner.
 - The latest completed runner probe inspected (run 51029931661) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
 - Test run 51029931614 and probe run 51029931661 completed as failures without executing steps. A newer test run (51030359089) was queued at the last check. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
