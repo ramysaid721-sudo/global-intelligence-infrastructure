@@ -147,13 +147,18 @@ class SafePlanner:
         ):
             errors.append("required_scopes must be a list of non-empty strings")
         timeout = request.get("timeout_seconds")
-        if timeout is not None and (
-            isinstance(timeout, bool)
-            or not isinstance(timeout, (int, float))
-            or not math.isfinite(timeout)
-            or timeout <= 0
-        ):
-            errors.append("timeout_seconds must be a positive finite number")
+        if timeout is not None:
+            try:
+                valid_timeout = (
+                    not isinstance(timeout, bool)
+                    and isinstance(timeout, (int, float))
+                    and math.isfinite(timeout)
+                    and timeout > 0
+                )
+            except OverflowError:
+                valid_timeout = False
+            if not valid_timeout:
+                errors.append("timeout_seconds must be a positive finite number")
         for field in ("data_class", "input_ref"):
             if field in request and (
                 not isinstance(request[field], str) or not request[field].strip()
