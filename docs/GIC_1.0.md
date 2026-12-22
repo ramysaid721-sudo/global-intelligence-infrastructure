@@ -70,6 +70,8 @@ APIs. Adapters translate GIC envelopes to and from those protocols while
 preserving task IDs, idempotency keys, scopes, consent references, provenance,
 and error states. A transport adapter must not silently drop security fields.
 
+See [Build a GII Node](BUILD_A_GII_NODE.md) for a step-by-step implementation guide intended for developers and AI coding agents in any language.
+
 ## Minimal implementation path
 
 1. Publish a valid node manifest.
