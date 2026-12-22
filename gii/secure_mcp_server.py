@@ -22,11 +22,15 @@ class SecureGIIStdioServer:
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any] | None:
         # Enforce the allowlist BEFORE dispatch; post-dispatch filtering is too late.
-        if (isinstance(message, dict) and "id" in message
-                and message.get("method") == "tools/call"):
+        if isinstance(message, dict) and message.get("method") == "tools/call":
             params = message.get("params", {})
             name = params.get("name") if isinstance(params, dict) else None
             if name not in SAFE_TOOL_NAMES:
+                # Block both requests and notifications before the underlying
+                # handler can dispatch a mutating operation. Notifications have
+                # no response by JSON-RPC definition.
+                if "id" not in message:
+                    return None
                 return {
                     "jsonrpc": "2.0",
                     "id": message.get("id"),
