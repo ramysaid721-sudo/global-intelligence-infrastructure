@@ -104,11 +104,11 @@ Python and JavaScript implementations must share fixtures covering:
 5. Run both complete test suites in a working CI environment and obtain independent review.
 6. Only after a separate security design and explicit owner approval may a dispatcher be considered.
 
-Until those steps are complete, UPBE→GIC projection is a documented design, not an implemented feature.
+The projection contract is implemented as a plan-only reference adapter on the `upbe-gic-projector-01` feature branch. It is not yet merged into `main`, and automated test execution has not been established. The adapter is not a dispatcher or authorization service.
 
 
 ## Implementation status (0.1)
 
-The feature-branch reference implementations are `gii/projection.py` and `reference-node-js/src/projection.mjs`. Both expose context validation and deterministic projection functions. The runtime restricts `timeout_seconds` to positive safe integers so the shared canonical JSON profile produces identical SHA-256 digests in Python and JavaScript. This is a stricter runtime constraint than a generic JSON number.
+The feature-branch reference implementations are `gii/projection.py` and `reference-node-js/src/projection.mjs`. Both expose context validation and deterministic projection functions. Python also exposes `gii validate-upbe-gic` and `gii plan-upbe-gic` for local validation and preview. The runtime restricts `timeout_seconds` to positive safe integers so the shared canonical JSON profile produces identical SHA-256 digests in Python and JavaScript. This is a stricter runtime constraint than a generic JSON number.
 
 The projector emits one GIC task envelope per stage, validates each envelope with the existing GIC validator, preserves topological layers, and returns a projection digest. It does not fetch workflow references, authenticate identities, validate target capability advertisements, verify consent, dispatch tasks, or authorize execution. Automated test runs are still pending verification.
