@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gii:gpp:schemas:publication-receipt:1.0",
+  "title": "GPP Publication Receipt 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "gpp_version",
+    "publication_id",
+    "idempotency_key",
+    "platform",
+    "operation",
+    "status",
+    "actor_id",
+    "completed_at",
+    "artifacts"
+  ],
+  "properties": {
+    "gpp_version": {
+      "const": "1.0"
+    },
+    "publication_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "platform": {
+      "enum": [
+        "github",
+        "gitlab",
+        "huggingface",
+        "generic"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "create_repository",
+        "create_branch",
+        "commit_files",
+        "open_pull_request",
+        "create_release",
+        "update_existing_project"
+      ]
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "partial"
+      ]
+    },
+    "actor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "revision_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approval_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "succeeded"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "repository_url",
+          "revision_id",
+          "approval_ref"
+        ]
+      }
+    }
+  ]
+}
