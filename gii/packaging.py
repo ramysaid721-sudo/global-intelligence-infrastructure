@@ -11,7 +11,7 @@ from pathlib import Path, PurePosixPath
 import stat
 from typing import Any, Iterable
 
-_SAFE_RELATIVE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*(?:^|/)\\.(?:/|$))(?!.*//)[A-Za-z0-9._@+/-]+$")
+_SAFE_RELATIVE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))(?!.*(?:^|/)\.(?:/|$))(?!.*//)[A-Za-z0-9._@+/-]+$")
 
 
 def _resolve_artifact(root: Path, relative_path: str) -> tuple[Path | None, str | None]:
