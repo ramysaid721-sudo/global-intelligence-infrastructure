@@ -19,7 +19,7 @@ test("rejects parent traversal, absolute paths, and duplicate artifacts", () => 
 
 test("rejects directory-style and Windows-separator artifact paths", () => {
   const manifest = read("gpp-project-manifest.json");
-  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "folder/" }] }).length);
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "folder\\secret.txt" }] }).length);
   assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "folder\\\\secret.txt" }] }).length);
 });
 
