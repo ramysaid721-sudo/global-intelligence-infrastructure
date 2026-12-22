@@ -189,8 +189,13 @@ def validate_registry_entry(document: Any) -> list[str]:
     if isinstance(uri, str) and uri.strip():
         try:
             parsed = urlsplit(uri)
-            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc or not parsed.hostname:
                 errors.append("manifest_uri must be a valid absolute HTTP(S) URI")
+            else:
+                try:
+                    _ = parsed.port
+                except ValueError:
+                    errors.append("manifest_uri must contain a valid port when specified")
         except ValueError:
             errors.append("manifest_uri must be a valid absolute HTTP(S) URI")
     digest = data.get("manifest_digest")
