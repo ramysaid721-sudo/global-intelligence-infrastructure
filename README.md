@@ -23,6 +23,8 @@ gii validate-gpp-publication examples/gpp-publication-request.json
 gii validate-gpp-receipt examples/gpp-publication-receipt.json
 # Verify a project directory against its GPP manifest:
 gii verify-gpp-artifacts ./project ./project-manifest.json
+# Produce a reviewable plan; this command never publishes:
+gii plan-gpp-publication ./project-manifest.json ./publication-request.json
 gii validate-gic-registry-entry examples/gic-registry-entry.json
 gii-mcp  # starts the read-only MCP stdio profile
 ```
