@@ -12,11 +12,12 @@
 2. Restore reliable CI verification; investigate GitHub Actions runner allocation, then require green test and manifest-validation jobs.
 3. Obtain canonical ICIF-Next source package; implement a tested adapter rather than wholesale replacement.
 4. Obtain ACE source/specification and confirm whether `chatvault-memory` is ACE or only a related storage utility.
-5. Add signed identity and grant verification (cryptographic keys, replay protection, canonical serialization).
-6. Implement persistent audit storage and an encrypted ACE backend with export, deletion, retention, and recovery tests.
-7. Implement A2A adapter and integration tests; add provider adapters one at a time and never treat mock success as real connectivity.
-8. Add sandboxed worker protocol, resource metering, and consent-based compute federation.
-9. Independent security review and threat modeling before public production deployment.
+5. **Design completed:** [Identity and Consent Architecture](IDENTITY_AND_CONSENT_ARCHITECTURE.md) defines authentication, owner-approved consent, authorization, key lifecycle, replay/idempotency, revocation, and audit trust boundaries. Implementation remains gated on selecting and reviewing deployment components.
+6. Implement a durable authenticated-principal adapter, a versioned signed-consent format using a maintained cryptographic library, and transactional persistence for revocation, replay/idempotency, and audit. Keep the MCP facade read-only until end-to-end negative tests pass.
+7. Implement persistent audit storage and an encrypted ACE backend with export, deletion, retention, and recovery tests.
+8. Implement A2A adapter and integration tests; add provider adapters one at a time and never treat mock success as real connectivity.
+9. Add sandboxed worker protocol, resource metering, and consent-based compute federation.
+10. Independent security review and threat modeling before public production deployment.
 
 ## Acceptance gate for production
 No production claim until identity, cryptographic authorization, durable audit, secure storage, adapter conformance, revocation under active jobs, rate limits, observability, backup/restore, and independent security review pass.
