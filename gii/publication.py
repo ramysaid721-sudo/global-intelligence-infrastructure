@@ -315,4 +315,61 @@ def validate_publication_plan(document: Any) -> list[str]:
         return False
     if contains_secret_key(data):
         errors.append("publication plans must not contain credentials or secret fields")
+    _validate_plan_dependencies(data, errors)
     return errors
+
+
+def _validate_plan_dependencies(data: dict[str, Any], errors: list[str]) -> None:
+    steps = data.get("steps")
+    if not isinstance(steps, list):
+        return
+    dependencies_by_id: dict[str, list[str]] = {}
+    actions_by_id: dict[str, str] = {}
+    for step in steps:
+        if not isinstance(step, dict):
+            continue
+        step_id = step.get("step_id")
+        action = step.get("action")
+        dependencies = step.get("depends_on")
+        if isinstance(step_id, str):
+            actions_by_id[step_id] = action if isinstance(action, str) else ""
+            if not isinstance(dependencies, list) or any(not isinstance(item, str) for item in dependencies):
+                errors.append("steps.depends_on must be a list of step ID strings")
+            else:
+                dependencies_by_id[step_id] = dependencies
+                if step_id in dependencies:
+                    errors.append("a step cannot depend on itself")
+        if step.get("side_effect") is True and step.get("requires_human_approval") is not True:
+            errors.append("side-effect step must require human approval")
+    known_ids = set(actions_by_id)
+    for step_id, dependencies in dependencies_by_id.items():
+        for dependency in dependencies:
+            if dependency not in known_ids:
+                errors.append("step " + step_id + " depends on unknown step " + dependency)
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    def visit(step_id: str) -> None:
+        if step_id in visiting:
+            errors.append("step dependency graph must be acyclic")
+            return
+        if step_id in visited:
+            return
+        visiting.add(step_id)
+        for dependency in dependencies_by_id.get(step_id, []):
+            if dependency in dependencies_by_id:
+                visit(dependency)
+        visiting.remove(step_id)
+        visited.add(step_id)
+    for step_id in dependencies_by_id:
+        visit(step_id)
+    expected_action = "execute_" + str(data.get("operation"))
+    execution_ids = [step_id for step_id, action in actions_by_id.items() if action == expected_action]
+    approval_ids = [step_id for step_id, action in actions_by_id.items() if action == "resolve_owner_approval"]
+    artifact_ids = [step_id for step_id, action in actions_by_id.items() if action == "verify_artifact_bytes"]
+    auth_ids = [step_id for step_id, action in actions_by_id.items() if action == "authenticate_authorized_actor"]
+    scope_ids = [step_id for step_id, action in actions_by_id.items() if action == "verify_target_access_and_scopes"]
+    if len(execution_ids) == 1:
+        execution_dependencies = dependencies_by_id.get(execution_ids[0], [])
+        required_groups = (artifact_ids, approval_ids, auth_ids, scope_ids)
+        if any(len(group) != 1 or group[0] not in execution_dependencies for group in required_groups):
+            errors.append("publication side-effect step must depend on artifact verification, approval, authentication, and target-scope checks")
