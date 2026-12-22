@@ -67,6 +67,14 @@ class GPPProjectManifestTests(unittest.TestCase):
         self.manifest["artifacts"][0]["size_bytes"] = True
         self.assertTrue(validate_project_manifest(self.manifest))
 
+    def test_rejects_public_visibility_without_public_release_permission(self):
+        self.manifest["visibility"] = "public"
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_provenance_creator_mismatch(self):
+        self.manifest["provenance"]["created_by_node_id"] = "urn:gii:node:other"
+        self.assertTrue(validate_project_manifest(self.manifest))
+
     def test_requires_human_approval_policy(self):
         self.manifest["publication_policy"]["human_approval_required"] = False
         self.assertTrue(validate_project_manifest(self.manifest))
@@ -115,6 +123,10 @@ class GPPPublicationRequestTests(unittest.TestCase):
 
     def test_rejects_embedded_credentials(self):
         self.request["access_token"] = "never-store-this"
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_nested_access_tokens(self):
+        self.request["target"]["token"] = "hidden"
         self.assertTrue(validate_publication_request(self.request))
 
     def test_rejects_nested_secret_fields(self):
