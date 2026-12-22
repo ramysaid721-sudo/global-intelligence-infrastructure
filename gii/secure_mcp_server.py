@@ -1,7 +1,8 @@
 """Read-only MCP entrypoint for untrusted clients.
 
 The underlying reference server has owner-id fields but no authenticated identity
-boundary. This wrapper exposes only non-mutating status and audit verification.
+boundary. This wrapper exposes status, audit verification, stateless GPP validation,
+and non-executable GPP publication planning only.
 """
 from __future__ import annotations
 
