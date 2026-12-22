@@ -19,8 +19,8 @@ Last reviewed: 2026-12-22
 
 ## Test inventory and verification
 
-- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, 15 signed-consent tests, and 7 SQLite consent-store tests are present (90 total).
-- The current 90-test suite has not been executed successfully in this session. Test presence is not test success.
+- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, 15 signed-consent tests, and 10 SQLite consent-store tests are present (93 total).
+- The current 93-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - Test workflow runs 112–124 (IDs 51035642107, 51035647386, 51035688111, 51035697204, 51035790172, 51035812397, 51036867702, 51036873981, 51037130058, 51037136853, 51037190845, 51037213355, and 51037252479) completed with failure before test execution could be observed. Runs 120–124 are the latest observed runs; inspected jobs continue to show no executed steps or logs. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
@@ -41,7 +41,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 90 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 93 tests, manifest validation, and compilation.
 2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
 3. Follow the new identity/consent architecture specification: choose and review an authenticated-principal integration and maintained signature library, then implement secure key custody/rotation, transactional durable replay protection, revocation, and append-only audit storage.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
