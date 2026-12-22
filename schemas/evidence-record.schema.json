@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence Record",
+  "type": "object",
+  "required": ["record_id", "claim", "claim_type", "sources", "method", "verification_status", "created_at"],
+  "properties": {
+    "record_id": {"type": "string"},
+    "claim": {"type": "string"},
+    "claim_type": {"type": "string", "enum": ["fact", "hypothesis", "inference", "unknown"]},
+    "sources": {"type": "array", "items": {"type": "string"}},
+    "method": {"type": "string"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "verification_status": {"type": "string", "enum": ["unverified", "reviewed", "independently_verified", "disputed"]},
+    "created_at": {"type": "string", "format": "date-time"}
+  },
+  "additionalProperties": false
+}
