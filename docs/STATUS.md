@@ -12,12 +12,13 @@ Last reviewed: 2026-12-22
 - Minimal MCP stdio reference adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Modern requests validate `protocolVersion`, `clientCapabilities`, and non-empty `clientInfo`; legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
 - Default `gii-mcp` CLI entrypoint now uses a read-only security facade exposing only `gii.status` and `gii.audit.verify`. Mutating and execution tools are blocked because the reference adapter does not authenticate owner identity. The lower-level `GIIStdioServer` remains a development/test adapter and must not be exposed to untrusted clients.
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
+- A standalone HMAC-SHA256 signed-consent reference module was added. It binds owner, subject, scopes, expiry, and nonce; verifies against an upstream authenticated owner ID; and tracks owner-scoped operation IDs in memory to reject replays. It is not wired into MCP and does not establish identity, secure key custody, durable replay protection, or production authorization.
 - GitHub Actions test workflow scoped to source/test changes, plus a manual-only permissionless hosted-runner diagnostic workflow.
 
 ## Test inventory and verification
 
-- 29 core tests, 32 reference MCP adapter tests, and 7 secure MCP facade tests are present (68 total).
-- The current 68-test suite has not been executed successfully in this session. Test presence is not test success.
+- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, and 10 signed-consent tests are present (78 total).
+- The current 78-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - The latest completed test workflows inspected in this review (runs 51035174921 and 51035182038, run numbers 109 and 110) failed before test execution could be observed; earlier run 108 has the same pre-execution failure pattern. The available job details for runs 106–110 contain no executed steps or downloadable logs. Run 111 (51035378891) subsequently completed with failure; its job details still show `steps: null` and no logs URL, so execution of the test commands remains unobserved.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
@@ -38,9 +39,9 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 68 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 78 tests, manifest validation, and compilation.
 2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
-3. Add authenticated identities, signed consent grants, replay protection, and a durable append-only audit store.
+3. Integrate an upstream authenticated identity provider with the signed-consent verifier, then add secure key custody/rotation, durable replay protection, revocation, and a durable append-only audit store.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
 5. Implement and test real ICIF-Next and ACE adapters against canonical source versions.
 6. Build A2A and sandboxed worker integrations, then resource metering and consent-based compute federation.
