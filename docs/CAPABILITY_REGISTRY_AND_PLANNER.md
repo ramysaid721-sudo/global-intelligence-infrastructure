@@ -93,7 +93,4 @@ these values.
 
 ## Implementation status
 
-This document is a design contract. The current JavaScript reference node
-implements local manifest discovery and health only. There is no hosted global
-registry, authenticated publication, distributed query service, planner
-scheduler, or remote execution network in this repository yet.
+This document remains the design contract. The JavaScript reference package now provides a process-local in-memory registry with exact-byte digest verification, manifest parsing, node-ID matching, expiry, withdrawal, and capability/protocol filters. The reference node can expose read-only `gii.registry.search` when a registry is injected. A plan-only one-step planner selects a compatible declared candidate, preserves task and idempotency identifiers, references input rather than copying it, and explicitly returns `execution_authorized: false`, `approval_required: true`, and `consent_status: unverified`. These prototypes are unauthenticated, non-persistent, non-distributed, and do not execute tasks. There is no hosted global registry, authenticated publication, distributed query service, production scheduler, or remote execution network.
