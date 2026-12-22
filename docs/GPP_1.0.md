@@ -1,0 +1,35 @@
+# GII Project Packaging and Publication Contract (GPP) 1.0
+
+## Purpose
+
+GPP defines portable project metadata and a publication proposal that any GII node can create, inspect, validate, or hand to a platform adapter. It is language- and platform-neutral. It complements GIC task/node interoperability; it does not replace Git, GitHub, GitLab, Hugging Face, MCP, A2A, or their APIs.
+
+## Project manifest
+
+A project manifest identifies a project and lists the exact artifacts intended for packaging. Each artifact declares a relative path, media type, SHA-256 digest of its exact bytes, and byte size. Paths must not be absolute, contain parent-directory traversal, or duplicate another artifact path.
+
+The manifest records stable project ID, title, description, and license; requested visibility; creating GII node and provenance references to model IDs and source task IDs; and a publication policy requiring human approval and an explicit public-release policy flag.
+
+The digest and metadata provide integrity references, not proof of authorship, license ownership, safety, or scientific validity. A future packager must hash the actual artifact bytes and compare them with the manifest before upload.
+
+## Publication proposal
+
+A publication request records a stable publication ID and idempotency key; project ID and requesting node ID; target platform; constrained operation; repository name and intended visibility; and a pending approval state.
+
+Every GPP proposal must set approval.required=true, approval.status=pending, and execution_authorized=false. A proposal is not an instruction to perform an external side effect. It must not contain access tokens, credentials, private memory, or raw secret values.
+
+## Adapter execution contract (future implementation)
+
+A platform adapter must authenticate using a user-authorized installation or scoped credential store; verify the authenticated principal and target repository ownership/access; re-fetch and hash each artifact, rejecting mismatches and unsafe paths; resolve approval and consent using a trusted authority, not request fields; enforce least-privilege platform scopes and visibility policy; use the publication idempotency key to prevent duplicate side effects; prefer a new branch and pull request over direct mutation of protected branches; preserve project, task, artifact, and provenance identifiers; return a receipt with platform URL, commit/revision ID, artifact digests, operation status, actor, and timestamp; record an append-only audit event and support reconciliation after partial failures.
+
+No adapter may infer permission from a model's capability declaration, a manifest, a self-asserted approval field, or possession of a publication ID. Public release, repository creation, branch protection changes, merging, and release publication require explicit authorization. Destructive operations such as deleting repositories or overwriting protected history are outside GPP 1.0.
+
+## Current implementation
+
+The repository contains dependency-free Python structural validators, JSON Schemas, examples, tests, and CLI checks for GPP 1.0. These validate metadata and proposal boundaries only. They do not package artifact bytes, connect to external platforms, authenticate users, resolve approval, upload files, open pull requests, or execute publication operations.
+
+## Conformance
+
+A conforming validator must reject unsupported contract versions or platform operations; absolute paths, parent traversal, duplicate artifact paths, malformed digests, and invalid sizes; publication proposals without a pending human approval gate; proposals that claim execution is already authorized; and embedded credentials or secret fields.
+
+A conforming execution adapter must additionally satisfy every requirement in the adapter execution contract above and pass platform-specific negative tests.
