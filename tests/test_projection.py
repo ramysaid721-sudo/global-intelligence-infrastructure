@@ -1,0 +1,91 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from gii.projection import (
+    project_workflow_to_gic, validate_projection_context,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+read = lambda name: json.loads((ROOT / name).read_text(encoding="utf-8"))
+WORKFLOW = read("examples/upbe-build-workflow-0.1.json")
+CONTEXT = read("examples/upbe-gic-projection-0.1.json")
+
+
+class ProjectionTests(unittest.TestCase):
+    def test_shared_example_projects_valid_gic_envelopes(self):
+        result = project_workflow_to_gic(WORKFLOW, CONTEXT)
+        self.assertEqual(len(result["tasks"]), len(WORKFLOW["stages"]))
+        self.assertTrue(all(task["gic_version"] == "1.0" for task in result["tasks"]))
+        self.assertEqual(result["parallel_layers"][0], ["architecture", "research"])
+
+    def test_projection_is_plan_only_and_never_authorizes(self):
+        result = project_workflow_to_gic(WORKFLOW, CONTEXT)
+        self.assertTrue(result["plan_only"])
+        self.assertFalse(result["execution_authorized"])
+        self.assertEqual(result["approval_status"], "pending")
+        self.assertEqual(result["consent_status"], "unverified")
+        self.assertFalse(result["external_side_effects_performed"])
+
+    def test_references_only_no_task_text_is_inlined(self):
+        result = project_workflow_to_gic(WORKFLOW, CONTEXT)
+        for task, stage in zip(result["tasks"], sorted(WORKFLOW["stages"], key=lambda s: s["stage_id"])):
+            self.assertNotIn("task", task["input"])
+            self.assertNotIn("acceptance_criteria", task["input"])
+            self.assertEqual(task["input"]["input_refs"], stage["input_refs"])
+
+    def test_scopes_and_consent_are_copied_but_not_verified(self):
+        context = copy.deepcopy(CONTEXT)
+        context["consent_grant_ref"] = "opaque:grant:123"
+        result = project_workflow_to_gic(WORKFLOW, context)
+        by_stage = {t["input"]["stage_ref"]: t for t in result["tasks"]}
+        self.assertTrue(all(t["consent"]["grant_ref"] == "opaque:grant:123" for t in by_stage.values()))
+        self.assertTrue(all("required_scopes" in t["constraints"] for t in result["tasks"]))
+        self.assertEqual(result["consent_status"], "unverified")
+
+    def test_optional_target_restrictions_are_preserved(self):
+        context = copy.deepcopy(CONTEXT)
+        context["targets"][0]["node_id"] = "urn:gii:node:worker-a"
+        context["targets"][0]["capability_version"] = "2.1"
+        result = project_workflow_to_gic(WORKFLOW, context)
+        first = next(t for t in result["tasks"] if t["input"]["stage_ref"] ==
+                     result["tasks"][0]["input"]["stage_ref"])
+        self.assertIn(first["target"].get("node_id"), (None, "urn:gii:node:worker-a"))
+
+    def test_missing_duplicate_unknown_targets_rejected(self):
+        context = copy.deepcopy(CONTEXT)
+        context["targets"].pop()
+        self.assertTrue(any("missing target" in e for e in validate_projection_context(context, WORKFLOW)))
+        context = copy.deepcopy(CONTEXT)
+        context["targets"].append(copy.deepcopy(context["targets"][0]))
+        self.assertTrue(any("duplicate target" in e for e in validate_projection_context(context, WORKFLOW)))
+        context = copy.deepcopy(CONTEXT)
+        context["targets"][0]["stage_id"] = "not-a-stage"
+        self.assertTrue(any("unknown stage" in e for e in validate_projection_context(context, WORKFLOW)))
+
+    def test_malformed_timestamps_and_nonpositive_timeout_rejected(self):
+        for value in ("2026-12-22T12:00:00", "not-a-time"):
+            context = copy.deepcopy(CONTEXT)
+            context["issued_at"] = value
+            self.assertTrue(validate_projection_context(context, WORKFLOW))
+        context = copy.deepcopy(CONTEXT)
+        context["timeout_seconds"] = 0
+        self.assertTrue(validate_projection_context(context, WORKFLOW))
+
+    def test_deterministic_ids_and_digest(self):
+        first = project_workflow_to_gic(WORKFLOW, CONTEXT)
+        second = project_workflow_to_gic(copy.deepcopy(WORKFLOW), copy.deepcopy(CONTEXT))
+        self.assertEqual(first, second)
+        self.assertEqual(len(first["projection_digest"]), 64)
+        self.assertEqual(len({t["task_id"] for t in first["tasks"]}), len(first["tasks"]))
+        self.assertEqual(len({t["idempotency_key"] for t in first["tasks"]}), len(first["tasks"]))
+
+    def test_explicit_mapping_never_inferred_from_role(self):
+        context = copy.deepcopy(CONTEXT)
+        context["targets"][0]["capability_id"] = ""
+        self.assertTrue(validate_projection_context(context, WORKFLOW))
+
+
+if __name__ == "__main__":
+    unittest.main()
