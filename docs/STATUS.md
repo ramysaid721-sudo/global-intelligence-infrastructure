@@ -5,7 +5,7 @@ Last reviewed: 2026-12-22
 ## Published implementation
 
 - Dependency-free Python reference core, CLI, package metadata, schemas, example manifests, tests, and Apache-2.0 license.
-- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, 6 GIC protocol tests, and 13 registry tests; the JavaScript GPP module adds 25 cross-language project, publication-request, receipt, and plan-only planner/plan-validator tests using the shared GPP examples. It is a local demonstration, not an authenticated or networked execution service.
+- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, 6 GIC protocol tests, and 13 registry tests; JavaScript GPP adds 25 cross-language project/publication/receipt/planner tests; JavaScript UPBE 0.1 now adds a matching workflow validator and plan-only planner with 7 tests. These are local reference implementations, not authenticated or networked execution services.
 - GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, baseline conformance requirements, and a language-independent node implementation guide. GIC is a data contract, not a replacement transport.
 - Consent grants with scope, expiry, revocation, and cumulative budgets.
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
@@ -23,8 +23,8 @@ Last reviewed: 2026-12-22
 
 ## Test inventory and verification
 
-- Python suite inventory: 10 consent-store, 29 core, 25 GIC-contract, 32 reference-MCP, 16 artifact-packaging, 28 GPP publication-contract, 9 GPP receipt, 10 registry/planner, 15 secure-MCP, 15 signed-consent, 15 GPP publication-planner, 5 publication-adapter, and 8 UPBE workflow tests (217 total). JavaScript suite: 6 GIC, 13 registry, 13 GPP contract, 6 GPP receipt, and 10 GPP planner/plan-validation tests (48 total).
-- The current 217-test Python suite and 48-test JavaScript suite have not been executed successfully in this session. A shared `gic-plan-request.json` fixture is consumed by both language-specific planner tests. The local container has Node.js 22 and Python 3.13, but cloning the public repository failed because DNS/network access was unavailable; no local execution of repository tests is claimed. Test presence is not test success.
+- Python suite inventory: 10 consent-store, 29 core, 25 GIC-contract, 32 reference-MCP, 16 artifact-packaging, 28 GPP publication-contract, 9 GPP receipt, 10 registry/planner, 15 secure-MCP, 15 signed-consent, 15 GPP publication-planner, 5 publication-adapter, and 12 UPBE workflow tests (221 total). JavaScript suite: 6 GIC, 13 registry, 13 GPP contract, 6 GPP receipt, 10 GPP planner/plan-validation, and 7 UPBE tests (55 total). These are test inventories, not passing-test counts.
+- The current 221-test Python suite and 55-test JavaScript suite have not been executed successfully in this session. A shared `gic-plan-request.json` fixture is consumed by both language-specific planner tests. The local container has Node.js 22 and Python 3.13, but cloning the public repository failed because DNS/network access was unavailable; no local execution of repository tests is claimed. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - Recent test workflow runs through 359 continue to fail before test execution can be observed. The latest inspected completed run 359 (ID 51052587452) failed; runner/job details still need inspection to determine whether any test steps started. No successful full-suite result is established. Run 166 (ID 51044703407) covered the exact-byte registry hardening commit; it also failed before exposing any test steps. The runner allocation/provisioning issue remains unresolved; no test assertion failure has been observed. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
@@ -58,6 +58,7 @@ A passing test suite validates only the tested reference implementation. It does
 
 ## UPBE 0.1 plan-only workflow foundation
 
-- Added `gii/build.py`, `schemas/upbe-build-workflow-0.1.schema.json`, `examples/upbe-build-workflow-0.1.json`, `tests/test_upbe.py`, and `docs/UPBE_0.1.md`.
-- Added `gii validate-upbe-workflow` and `gii plan-upbe-build` CLI commands. The planner emits deterministic topological layers and explicitly marks the plan unauthorized and non-executing.
-- UPBE 0.1 does not invoke models, tools, remote nodes, or external publication. Its eight tests are inventory only until executed successfully.
+- Added `gii/build.py`, `schemas/upbe-build-workflow-0.1.schema.json`, `examples/upbe-build-workflow-0.1.json`, `tests/test_upbe.py`, and `docs/UPBE_0.1.md`, plus CLI validation/planning commands.
+- Added a dependency-free JavaScript reference implementation in `reference-node-js/src/upbe.mjs` with matching plan-only behavior and shared-fixture tests.
+- Both validators reject unknown fields and verify that internal artifact consumers depend transitively on their producer. Plans remain unauthorized and non-executing.
+- Python has 12 UPBE tests and JavaScript has 7; neither suite has been executed successfully in this session. UPBE does not invoke models, tools, remote nodes, or external publication.
