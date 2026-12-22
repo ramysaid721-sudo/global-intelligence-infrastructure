@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlsplit
+import re
 
 GIC_VERSION = "1.0"
 
@@ -167,3 +169,41 @@ def require_valid(validator, document: Any) -> None:
     errors = validator(document)
     if errors:
         raise ValueError("; ".join(errors))
+
+
+def validate_registry_entry(document: Any) -> list[str]:
+    """Validate GIC 1.0 registry metadata; this does not authenticate publishers."""
+    errors: list[str] = []
+    data = _object(document, "registry entry", errors)
+    if data is None:
+        return errors
+    if data.get("gic_version") != GIC_VERSION:
+        errors.append(f"gic_version must equal {GIC_VERSION}")
+    for field in ("registry_entry_id", "node_id", "manifest_uri"):
+        _nonempty(data.get(field), field, errors)
+    uri = data.get("manifest_uri")
+    if isinstance(uri, str) and uri.strip():
+        try:
+            parsed = urlsplit(uri)
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                errors.append("manifest_uri must be a valid absolute HTTP(S) URI")
+        except ValueError:
+            errors.append("manifest_uri must be a valid absolute HTTP(S) URI")
+    digest = data.get("manifest_digest")
+    if not isinstance(digest, str) or re.fullmatch(r"[a-f0-9]{64}", digest) is None:
+        errors.append("manifest_digest must be 64 lowercase hexadecimal characters")
+    for field in ("published_at", "expires_at"):
+        _timestamp(data.get(field), field, errors)
+    status = data.get("status")
+    if not isinstance(status, str) or status not in {"active", "withdrawn"}:
+        errors.append("status must be active or withdrawn")
+    published = data.get("published_at")
+    expires = data.get("expires_at")
+    try:
+        published_dt = datetime.fromisoformat(published.replace("Z", "+00:00"))
+        expires_dt = datetime.fromisoformat(expires.replace("Z", "+00:00"))
+        if published_dt.tzinfo is not None and expires_dt.tzinfo is not None and expires_dt <= published_dt:
+            errors.append("expires_at must be later than published_at")
+    except (AttributeError, TypeError, ValueError):
+        pass
+    return errors
