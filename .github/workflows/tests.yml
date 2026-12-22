@@ -44,6 +44,7 @@ jobs:
       - run: python -m gii.cli validate-gpp-project examples/gpp-project-manifest.json
       - run: python -m gii.cli validate-gpp-publication examples/gpp-publication-request.json
       - run: python -m gii.cli validate-gpp-receipt examples/gpp-publication-receipt.json
+      - run: python -m gii.cli plan-gpp-publication examples/gpp-project-manifest.json examples/gpp-publication-request.json
       - run: python -m json.tool examples/gic-registry-entry.json > /dev/null
       - run: python -m json.tool examples/gic-plan-request.json > /dev/null
       - run: python -m json.tool schemas/gic-registry-entry-1.0.schema.json > /dev/null
