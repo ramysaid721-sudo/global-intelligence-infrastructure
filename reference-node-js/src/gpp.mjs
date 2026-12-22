@@ -208,3 +208,29 @@ export function buildPublicationPlan(manifest, request) {
     external_side_effects_performed: false
   };
 }
+
+export function assembleProjectManifest(metadata, artifacts) {
+  if (!isObject(metadata)) throw new TypeError("project metadata must be an object");
+  if (!Array.isArray(artifacts) || artifacts.length === 0) throw new TypeError("artifacts must be a non-empty list");
+  const createdBy = metadata.created_by_node_id;
+  const provenance = metadata.provenance ?? {
+    created_by_node_id: createdBy,
+    model_ids: [],
+    source_task_ids: []
+  };
+  const manifest = {
+    gpp_version: GPP_VERSION,
+    project_id: metadata.project_id,
+    title: metadata.title,
+    description: metadata.description,
+    license: metadata.license,
+    visibility: metadata.visibility,
+    created_by_node_id: createdBy,
+    artifacts,
+    provenance,
+    publication_policy: metadata.publication_policy
+  };
+  const errors = validateProjectManifest(manifest);
+  if (errors.length) throw new TypeError("invalid project metadata or artifact records: " + errors.join("; "));
+  return manifest;
+}
