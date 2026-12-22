@@ -117,6 +117,14 @@ class GPPPublicationRequestTests(unittest.TestCase):
         self.request["access_token"] = "never-store-this"
         self.assertTrue(validate_publication_request(self.request))
 
+    def test_rejects_nested_secret_fields(self):
+        self.request["target"]["credentials"] = {"token": "hidden"}
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_unhashable_target_enums_without_crashing(self):
+        self.request["target"]["platform"] = []
+        self.assertTrue(validate_publication_request(self.request))
+
     def test_rejects_missing_idempotency_key(self):
         del self.request["idempotency_key"]
         self.assertTrue(validate_publication_request(self.request))
