@@ -91,6 +91,13 @@ class ProjectionTests(unittest.TestCase):
             "percent escape" in error
             for error in validate_projection_context(context, WORKFLOW)
         ))
+        for invalid in ("https://", "https:/missing-authority/path"):
+            context = copy.deepcopy(CONTEXT)
+            context["workflow_ref"] = invalid
+            self.assertTrue(any(
+                "valid URI-reference" in error
+                for error in validate_projection_context(context, WORKFLOW)
+            ))
 
     def test_deterministic_ids_and_digest(self):
         first = project_workflow_to_gic(WORKFLOW, CONTEXT)
