@@ -13,7 +13,7 @@ UPBE 0.1 is a contract and plan generator only. It does not invoke models, execu
 - ACE may provide owner-controlled memory references. Private memory is not embedded or shared by default.
 
 ## Workflow and graph semantics
-The canonical fixture is `examples/upbe-build-workflow-0.1.json`; its JSON Schema is `schemas/upbe-build-workflow-0.1.schema.json`. Python and JavaScript reference validators implement the same structural contract and plan-only scheduling behavior.
+The canonical fixture is `examples/upbe-build-workflow-0.1.json`; its JSON Schema is `schemas/upbe-build-workflow-0.1.schema.json`; the expected plan is shared in `examples/upbe-build-plan-0.1.json`. Python and JavaScript reference validators implement the same structural contract and plan-only scheduling behavior.
 
 The dependency graph must be acyclic. Every internal artifact consumed by a stage must be produced by a different stage in that stage's transitive dependency ancestry. This prevents a plan from consuming an artifact before its producer stage is complete. References not produced inside the workflow are treated as external references; their existence and authorization are not verified.
 
