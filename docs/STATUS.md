@@ -19,7 +19,7 @@ Last reviewed: 2026-12-22
 - 29 core tests, 32 reference MCP adapter tests, and 7 secure MCP facade tests are present (68 total).
 - The current 68-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- The latest completed test workflow inspected in this review (run 51033792976, run number 108) failed before test execution could be observed; its job has `runner_id=0`, an empty `steps` array, and no downloadable logs. Runs 51033716475 and 51033710270 failed in the same pre-execution manner. Newer runs 51035174921 (run 109) and 51035182038 (run 110) were still queued when checked; their jobs had no runner assignment yet.
+- The latest completed test workflows inspected in this review (runs 51035174921 and 51035182038, run numbers 109 and 110) failed before test execution could be observed; earlier run 108 has the same pre-execution failure pattern. The available job details for runs 106–110 contain no executed steps or downloadable logs. Run 111 (51035378891) was queued when last checked.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
 - Test runs 51033792976, 51033716475, 51033710270 and earlier test run 51029931614, as well as probe run 51029931661, completed as failures without executing steps. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
@@ -28,7 +28,7 @@ Last reviewed: 2026-12-22
 
 - MCP is a limited stdio subset, not full protocol conformance. Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
 - MCP state and GII core state are in memory and disappear when the process exits.
-- The default MCP facade is read-only and does not claim to authenticate callers. Its allowlist is enforced before dispatch for requests with an ID, and JSON-RPC notifications receive no response. Blocked mutating calls do not reach the underlying reference handler. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
+- The default MCP facade is read-only and does not claim to authenticate callers. Its allowlist is enforced before dispatch for both JSON-RPC requests and notifications. Disallowed notifications receive no response, as required by JSON-RPC, and neither requests nor notifications reach the underlying mutating handler. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
 - Consent grants are not cryptographically signed; there is no key management or replay protection.
 - Evidence digests detect later mutation in the current process but do not establish source authenticity or independent scientific verification.
 - Audit hash chaining is mutable in memory and is not immutable or remotely anchored.
