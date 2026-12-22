@@ -42,7 +42,10 @@ class ProjectionTests(unittest.TestCase):
         result = project_workflow_to_gic(WORKFLOW, context)
         by_stage = {t["input"]["stage_ref"]: t for t in result["tasks"]}
         self.assertTrue(all(t["consent"]["grant_ref"] == "opaque:grant:123" for t in by_stage.values()))
-        self.assertTrue(all("required_scopes" in t["constraints"] for t in result["tasks"]))
+        by_capability = {t["target"]["capability_id"]: t for t in result["tasks"]}
+        for target in context["targets"]:
+            stage = next(s for s in WORKFLOW["stages"] if s["stage_id"] == target["stage_id"])
+            self.assertEqual(by_capability[target["capability_id"]]["constraints"]["required_scopes"], stage["required_scopes"])
         self.assertEqual(result["consent_status"], "unverified")
 
     def test_optional_target_restrictions_are_preserved(self):
@@ -73,6 +76,8 @@ class ProjectionTests(unittest.TestCase):
             self.assertTrue(validate_projection_context(context, WORKFLOW))
         context = copy.deepcopy(CONTEXT)
         context["timeout_seconds"] = 0
+        self.assertTrue(validate_projection_context(context, WORKFLOW))
+        context["timeout_seconds"] = 1.5
         self.assertTrue(validate_projection_context(context, WORKFLOW))
 
     def test_deterministic_ids_and_digest(self):
