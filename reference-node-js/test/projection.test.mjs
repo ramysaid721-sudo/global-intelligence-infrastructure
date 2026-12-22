@@ -96,4 +96,9 @@ test("malformed workflow URI percent escapes are rejected", () => {
   const ctx = structuredClone(context);
   ctx.workflow_ref = "https://example.invalid/bad%ZZ";
   assert.ok(validateProjectionContext(ctx, workflow).some(e => e.includes("percent escape")));
+  for (const invalid of ["https://", "https:/missing-authority/path"]) {
+    ctx = structuredClone(context);
+    ctx.workflow_ref = invalid;
+    assert.ok(validateProjectionContext(ctx, workflow).some(e => e.includes("valid URI-reference")));
+  }
 });
