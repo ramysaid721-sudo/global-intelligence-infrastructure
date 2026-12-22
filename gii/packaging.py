@@ -19,7 +19,10 @@ def _resolve_artifact(root: Path, relative_path: str) -> tuple[Path | None, str 
         return None, "artifact path must not be absolute or contain dot segments"
     if str(pure) != relative_path:
         return None, "artifact path must be normalized"
-    base = root.resolve(strict=True)
+    try:
+        base = root.resolve(strict=True)
+    except OSError:
+        return None, "project root does not exist or cannot be resolved"
     candidate = base.joinpath(*pure.parts)
     try:
         resolved = candidate.resolve(strict=True)
@@ -41,6 +44,8 @@ def build_artifact_records(root: str | Path, relative_paths: Iterable[str]) -> l
     records = []
     seen: set[str] = set()
     for relative_path in relative_paths:
+        if not isinstance(relative_path, str):
+            raise ValueError("artifact paths must be strings")
         if relative_path in seen:
             raise ValueError(f"duplicate artifact path: {relative_path}")
         seen.add(relative_path)
