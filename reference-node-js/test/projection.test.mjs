@@ -9,9 +9,11 @@ const read = name => JSON.parse(readFileSync(
 ));
 const workflow = read("upbe-build-workflow-0.1.json");
 const context = read("upbe-gic-projection-0.1.json");
+const golden = read("upbe-gic-projection-0.1.golden.json");
 
 test("shared projection example creates one valid GIC envelope per stage", () => {
   const result = projectWorkflowToGic(workflow, context);
+  assert.deepEqual(result, golden);
   assert.equal(result.tasks.length, workflow.stages.length);
   assert.ok(result.tasks.every(task => task.gic_version === "1.0"));
   assert.deepEqual(result.parallel_layers[0], ["architecture", "research"]);
