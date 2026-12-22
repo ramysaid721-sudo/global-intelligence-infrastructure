@@ -1,8 +1,11 @@
 import unittest
+import tempfile
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
+from gii.consent_store import SQLiteConsentStateStore
 from gii.security import (
     ConsentVerificationError,
     ConsentVerifier,
@@ -141,6 +144,31 @@ class SignedConsentTests(unittest.TestCase):
             results = list(pool.map(attempt, range(40)))
         self.assertEqual(results.count("allowed"), 1)
         self.assertEqual(results.count("denied"), 39)
+
+    def test_sqlite_store_persists_replay_guard_across_verifier_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "state.sqlite3"
+            first = ConsentVerifier(self.key, state_store=SQLiteConsentStateStore(path))
+            kwargs = dict(
+                authenticated_owner_id="owner-1", subject_id="agent-1",
+                scope="research:read", operation_id="durable-op", now=self.now,
+            )
+            first.verify(self.envelope, **kwargs)
+            second = ConsentVerifier(self.key, state_store=SQLiteConsentStateStore(path))
+            with self.assertRaises(ConsentVerificationError):
+                second.verify(self.envelope, **kwargs)
+
+    def test_sqlite_store_rejects_revoked_consent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = SQLiteConsentStateStore(Path(directory) / "state.sqlite3")
+            store.revoke_consent(self.envelope.nonce, revoked_at=self.now.isoformat())
+            verifier = ConsentVerifier(self.key, state_store=store)
+            with self.assertRaises(ConsentVerificationError):
+                verifier.verify(
+                    self.envelope, authenticated_owner_id="owner-1",
+                    subject_id="agent-1", scope="research:read",
+                    operation_id="revoked-op", now=self.now,
+                )
 
     def test_different_operations_can_use_same_grant(self):
         for operation_id in ("op-1", "op-2"):
