@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gii:gpp:schemas:publication-plan:1.0",
+  "title": "GPP Publication Plan 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "gpp_version",
+    "plan_id",
+    "publication_id",
+    "idempotency_key",
+    "project_id",
+    "platform",
+    "operation",
+    "repository_name",
+    "visibility",
+    "artifact_count",
+    "steps",
+    "approval_required",
+    "approval_status",
+    "execution_authorized",
+    "plan_only",
+    "external_side_effects_performed"
+  ],
+  "properties": {
+    "gpp_version": {
+      "const": "1.0"
+    },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "publication_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "platform": {
+      "enum": [
+        "github",
+        "gitlab",
+        "huggingface",
+        "generic"
+      ]
+    },
+    "operation": {
+      "enum": [
+        "create_repository",
+        "create_branch",
+        "commit_files",
+        "open_pull_request",
+        "create_release",
+        "update_existing_project"
+      ]
+    },
+    "repository_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "private",
+        "unlisted"
+      ]
+    },
+    "artifact_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step_id",
+          "action",
+          "side_effect",
+          "requires_human_approval"
+        ],
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$"
+          },
+          "action": {
+            "type": "string",
+            "minLength": 1
+          },
+          "side_effect": {
+            "type": "boolean"
+          },
+          "requires_human_approval": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "approval_required": {
+      "const": true
+    },
+    "approval_status": {
+      "const": "pending"
+    },
+    "execution_authorized": {
+      "const": false
+    },
+    "plan_only": {
+      "const": true
+    },
+    "external_side_effects_performed": {
+      "const": false
+    }
+  }
+}
