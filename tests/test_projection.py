@@ -99,6 +99,8 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(len(first["projection_digest"]), 64)
         self.assertEqual(len({t["task_id"] for t in first["tasks"]}), len(first["tasks"]))
         self.assertEqual(len({t["idempotency_key"] for t in first["tasks"]}), len(first["tasks"]))
+        expected = (ROOT / "examples/upbe-gic-projection-0.1.sha256").read_text(encoding="ascii").strip()
+        self.assertEqual(first["projection_digest"], expected)
 
     def test_explicit_mapping_never_inferred_from_role(self):
         context = copy.deepcopy(CONTEXT)
