@@ -73,10 +73,14 @@ def validate_project_manifest(document: Any) -> list[str]:
     provenance = _object(data.get("provenance"), "provenance", errors)
     if provenance is not None:
         _string(provenance.get("created_by_node_id"), "provenance.created_by_node_id", errors)
+        if provenance.get("created_by_node_id") != data.get("created_by_node_id"):
+            errors.append("provenance.created_by_node_id must match created_by_node_id")
         _string_list(provenance.get("model_ids", []), "provenance.model_ids", errors)
         _string_list(provenance.get("source_task_ids", []), "provenance.source_task_ids", errors)
     policy = _object(data.get("publication_policy"), "publication_policy", errors)
     if policy is not None:
+        if visibility == "public" and policy.get("allow_public_release") is not True:
+            errors.append("public visibility requires publication_policy.allow_public_release=true")
         if policy.get("human_approval_required") is not True:
             errors.append("publication_policy.human_approval_required must be true")
         if not isinstance(policy.get("allow_public_release"), bool):
@@ -114,7 +118,7 @@ def validate_publication_request(document: Any) -> list[str]:
             errors.append("approval.required must be true")
     if data.get("execution_authorized") is not False:
         errors.append("execution_authorized must be false in a publication proposal")
-    forbidden = {"credentials", "access_token", "secret", "password", "private_key", "authorization"}
+    forbidden = {"credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"}
     def contains_secret_key(value: Any) -> bool:
         if isinstance(value, dict):
             return any(str(key).lower() in forbidden or contains_secret_key(item) for key, item in value.items())
