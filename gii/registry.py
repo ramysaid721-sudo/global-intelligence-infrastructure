@@ -20,6 +20,9 @@ def _parse_time(value: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+_DEFAULT_QUERY = object()
+
+
 def _utc_now(value: datetime | None) -> datetime:
     current = value or datetime.now(timezone.utc)
     if current.tzinfo is None:
@@ -85,10 +88,10 @@ class LocalCapabilityRegistry:
 
     def search(
         self,
-        query: Any = None,
+        query: Any = _DEFAULT_QUERY,
         now: datetime | None = None,
     ) -> list[dict[str, Any]]:
-        if query is None:
+        if query is _DEFAULT_QUERY:
             query = {}
         if not isinstance(query, dict):
             return []
