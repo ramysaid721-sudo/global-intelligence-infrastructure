@@ -5,7 +5,7 @@ Last reviewed: 2026-12-22
 ## Published implementation
 
 - Dependency-free Python reference core, CLI, package metadata, schemas, example manifests, tests, and Apache-2.0 license.
-- GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, baseline conformance requirements, and a language-independent node implementation guide. GIC is a data contract, not a replacement transport.
+- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, and 3 tests using shared fixtures. It is a local demonstration, not an authenticated or networked execution service.\n- GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, baseline conformance requirements, and a language-independent node implementation guide. GIC is a data contract, not a replacement transport.
 - Consent grants with scope, expiry, revocation, and cumulative budgets.
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
@@ -21,7 +21,7 @@ Last reviewed: 2026-12-22
 ## Test inventory and verification
 
 - 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, 15 signed-consent tests, 10 SQLite consent-store tests, and 15 GIC contract tests are present (108 Python tests total). The JavaScript reference node adds 3 Node.js tests against the shared GIC fixtures.
-- The current 106-test suite has not been executed successfully in this session. Test presence is not test success.
+- The current 108-test Python suite and 3-test JavaScript suite have not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - Test workflow runs 112–145 have continued to fail before test execution could be observed. The latest inspected run 145 (ID 51043205350) returned no jobs, so no test steps or assertions were observed. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
