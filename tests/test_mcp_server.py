@@ -194,6 +194,9 @@ class MCPServerTests(unittest.TestCase):
         names = {tool["name"] for tool in result["tools"]}
         self.assertIn("gii.task.authorize", names)
         self.assertIn("gii.audit.verify", names)
+        self.assertIn("gii.gpp.project.validate", names)
+        self.assertIn("gii.gpp.publication.validate", names)
+        self.assertIn("gii.gpp.receipt.validate", names)
 
     def test_task_requires_grant_before_start(self):
         task = self.call("gii.task.create", {
