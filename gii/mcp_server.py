@@ -143,10 +143,7 @@ class GIIStdioServer:
             self.engine.create_task(task)
             data = {"task_id": task.task_id, "state": task.state.value, "owner_id": task.owner_id}
         elif name == "gii.task.plan":
-            task = self.engine.tasks[args["task_id"]]
-            task.transition(TaskState.CLASSIFIED)
-            task.transition(TaskState.PLANNED)
-            self.engine._audit("task_planned", task.task_id)
+            task = self.engine.plan_task(args["task_id"])
             data = {"task_id": task.task_id, "state": task.state.value}
         elif name == "gii.task.authorize":
             units = args.get("units", 1)
@@ -178,9 +175,8 @@ class GIIStdioServer:
         if method == "notifications/initialized" or method.startswith("notifications/"):
             return None
         if method == "initialize":
-            requested = params.get("protocolVersion", PROTOCOL_VERSION)
             return {"jsonrpc": "2.0", "id": request_id, "result": {
-                "protocolVersion": requested if isinstance(requested, str) else PROTOCOL_VERSION,
+                "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {"tools": {"listChanged": False}},
                 "serverInfo": SERVER_INFO,
             }}
