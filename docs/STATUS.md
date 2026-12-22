@@ -62,3 +62,11 @@ A passing test suite validates only the tested reference implementation. It does
 - Added a dependency-free JavaScript reference implementation in `reference-node-js/src/upbe.mjs` with matching plan-only behavior and shared-fixture tests.
 - Both validators reject unknown fields and verify that internal artifact consumers depend transitively on their producer. Plans remain unauthorized and non-executing.
 - Python has 16 UPBE tests and JavaScript has 9; neither suite has been executed successfully in this session. UPBE does not invoke models, tools, remote nodes, or external publication.
+
+
+## UPBE-to-GIC projection design
+
+- Added `docs/UPBE_GIC_PROJECTION_DESIGN.md` as a proposed, versioned mapping contract. It deliberately keeps UPBE 0.1 and GIC 1.0 unchanged.
+- The design requires an explicit target capability mapping for every stage; stage roles are not treated as capability identifiers.
+- It specifies reference-only GIC task inputs, explicit issuer/timestamp/data-class context, deterministic task and idempotency identifiers, GIC envelope validation, preserved topological layers, and pending/unverified authorization state.
+- This is documentation only. No projector, schema, CLI command, dispatch, or execution path has been implemented. Test inventories are unchanged.
