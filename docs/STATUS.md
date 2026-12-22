@@ -9,14 +9,15 @@ Last reviewed: 2026-12-22
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
 - Separate `task:share` consent is required before a recorded task can be shared.
-- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Modern requests validate `protocolVersion`, `clientCapabilities`, and non-empty `clientInfo`; legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
+- Minimal MCP stdio reference adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Modern requests validate `protocolVersion`, `clientCapabilities`, and non-empty `clientInfo`; legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
+- Default `gii-mcp` CLI entrypoint now uses a read-only security facade exposing only `gii.status` and `gii.audit.verify`. Mutating and execution tools are blocked because the reference adapter does not authenticate owner identity. The lower-level `GIIStdioServer` remains a development/test adapter and must not be exposed to untrusted clients.
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
 - GitHub Actions test workflow scoped to source/test changes, plus a manual-only permissionless hosted-runner diagnostic workflow.
 
 ## Test inventory and verification
 
-- 29 core tests and 32 MCP adapter tests are present (61 total).
-- The current 61-test suite has not been executed successfully in this session. Test presence is not test success.
+- 29 core tests, 32 reference MCP adapter tests, and 5 secure MCP facade tests are present (66 total).
+- The current 66-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - The latest test workflow for the current code (run 51030359089, attempts 1 and 2) failed before any test step ran. Both attempts have empty step lists and no downloadable logs. The preceding runs 51030328087 and 51030336191 failed in the same pre-step manner.
 - The latest completed runner probe inspected (run 51029931661) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
@@ -37,8 +38,8 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 61 tests, manifest validation, and compilation.
-2. Validate the modern and legacy MCP paths against maintained official SDK clients and expand protocol conformance before claiming MCP compatibility beyond the implemented subset.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 66 tests, manifest validation, and compilation.
+2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
 3. Add authenticated identities, signed consent grants, replay protection, and a durable append-only audit store.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
 5. Implement and test real ICIF-Next and ACE adapters against canonical source versions.
