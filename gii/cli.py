@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-from .contracts import (
+from .publication import validate_project_manifest, validate_publication_request\nfrom .contracts import (
     validate_node_manifest,
     validate_task_envelope,
     validate_task_result,
@@ -36,7 +36,7 @@ def main():
         ("validate-gic-node", "GIC node manifest"),
         ("validate-gic-task", "GIC task envelope"),
         ("validate-gic-result", "GIC task result"),
-        ("validate-gic-registry-entry", "GIC registry entry"),
+        ("validate-gic-registry-entry", "GIC registry entry"),\n        ("validate-gpp-project", "GPP project manifest"),\n        ("validate-gpp-publication", "GPP publication request"),
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
