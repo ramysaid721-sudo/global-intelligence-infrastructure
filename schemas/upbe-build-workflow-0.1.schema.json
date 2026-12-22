@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gii:upbe:schemas:build-workflow:0.1",
+  "title": "UPBE Build Workflow 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "upbe_version",
+    "build_id",
+    "idempotency_key",
+    "project_id",
+    "goal",
+    "created_by_node_id",
+    "stages",
+    "budget",
+    "privacy",
+    "execution_policy"
+  ],
+  "properties": {
+    "upbe_version": {
+      "const": "0.1"
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_by_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage_id",
+          "role",
+          "task",
+          "input_refs",
+          "output_artifact_refs",
+          "depends_on",
+          "required_scopes",
+          "acceptance_criteria",
+          "side_effect",
+          "requires_human_review"
+        ],
+        "properties": {
+          "stage_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "strategic_planner",
+              "systems_architect",
+              "researcher",
+              "software_engineer",
+              "ai_ml_engineer",
+              "database_engineer",
+              "security_reviewer",
+              "code_reviewer",
+              "testing_verification",
+              "performance_optimizer",
+              "documentation",
+              "integration_engineer",
+              "human_approver"
+            ]
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "output_artifact_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required_scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "acceptance_criteria": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "side_effect": {
+            "const": false
+          },
+          "requires_human_review": {
+            "const": true
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_stages",
+        "max_retries_per_stage"
+      ],
+      "properties": {
+        "max_stages": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_retries_per_stage": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "private_data_shared_by_default",
+        "input_mode"
+      ],
+      "properties": {
+        "private_data_shared_by_default": {
+          "const": false
+        },
+        "input_mode": {
+          "enum": [
+            "references_only",
+            "public_inline"
+          ]
+        }
+      }
+    },
+    "execution_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_only",
+        "execution_authorized",
+        "human_approval_required",
+        "external_side_effects_performed"
+      ],
+      "properties": {
+        "plan_only": {
+          "const": true
+        },
+        "execution_authorized": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        },
+        "external_side_effects_performed": {
+          "const": false
+        }
+      }
+    }
+  }
+}
