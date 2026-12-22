@@ -22,7 +22,7 @@ A GIC registry entry contains:
 - `registry_entry_id`: unique identifier for this publication.
 - `status`: `active` or `withdrawn`.
 
-The digest detects content mismatch; it does not authenticate the publisher. The Python and JavaScript implementations expose structural registry-entry validators; only the JavaScript prototype currently implements the in-memory registry operations.
+The digest detects content mismatch; it does not authenticate the publisher. Both Python and JavaScript reference implementations validate registry entries. Each now includes a process-local in-memory registry and a plan-only one-step planner; neither implementation authenticates publishers or persists records.
 A registry implementation should retain publication history and tombstones,
 apply expiry, rate limits, abuse controls, and privacy-preserving logs. Do not
 publish private endpoints, personal memory, secrets, or sensitive capability
@@ -93,4 +93,4 @@ these values.
 
 ## Implementation status
 
-The discovery and planner rules above are the normative design contract. The JavaScript reference package currently implements a process-local registry and a plan-only one-step planner. Registration parses the exact UTF-8 JSON bytes whose SHA-256 digest is supplied, validates that parsed manifest, and stores that parsed object; it does not trust a separate caller-supplied capability object. The node exposes optional read-only registry search. The planner filters declared capability/version, protocol, scopes, data class, and expiry; it preserves task and idempotency identifiers and always returns `execution_authorized: false` with `consent_status: unverified`. There is still no hosted/authenticated registry, durable publication service, distributed query service, DAG scheduler, or remote execution network.
+The discovery and planner rules above are the normative design contract. The Python and JavaScript reference packages implement process-local registries and plan-only one-step planners. Registration parses the exact UTF-8 JSON bytes whose SHA-256 digest is supplied, validates that parsed manifest, and stores that parsed object; it does not trust a separate caller-supplied capability object. The node exposes optional read-only registry search. The planner filters declared capability/version, protocol, scopes, data class, and expiry; it preserves task and idempotency identifiers and always returns `execution_authorized: false` with `consent_status: unverified`. There is still no hosted/authenticated registry, durable publication service, distributed query service, DAG scheduler, or remote execution network.
