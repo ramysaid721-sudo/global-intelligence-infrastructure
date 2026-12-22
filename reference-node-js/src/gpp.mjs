@@ -91,12 +91,12 @@ export function validatePublicationReceipt(document) {
   if (!["create_repository", "create_branch", "commit_files", "open_pull_request", "create_release", "update_existing_project"].includes(document.operation)) errors.push("operation is not supported");
   if (!["succeeded", "failed", "partial"].includes(document.status)) errors.push("status must be succeeded, failed, or partial");
   if (nonempty(document.completed_at)) {
-    const pattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+    const pattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
     if (!pattern.test(document.completed_at) || Number.isNaN(Date.parse(document.completed_at))) errors.push("completed_at must be an ISO-8601 timestamp with timezone");
   }
   if (document.status === "succeeded") {
     for (const field of ["repository_url", "revision_id", "approval_ref"]) if (!nonempty(document[field])) errors.push(field + " must be a non-empty string");
-    if (nonempty(document.repository_url) && !/^https?:\\/\\/[^\\s/]+/i.test(document.repository_url)) errors.push("repository_url must be an absolute HTTP(S) URL");
+    if (nonempty(document.repository_url) && !/^https?:\/\/[^\s/]+/i.test(document.repository_url)) errors.push("repository_url must be an absolute HTTP(S) URL");
   }
   const artifacts = document.artifacts ?? [];
   if (!Array.isArray(artifacts)) errors.push("artifacts must be a list");
