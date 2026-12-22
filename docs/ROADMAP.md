@@ -23,3 +23,10 @@
 
 ## Acceptance gate for production
 No production claim until identity, cryptographic authorization, durable audit, secure storage, adapter conformance, revocation under active jobs, rate limits, observability, backup/restore, and independent security review pass.
+
+
+## GIC interoperability expansion
+
+- Added a dependency-free JavaScript reference implementation of GIC 1.0 with local read-only discovery and health methods.
+- Added a registry-entry schema and example plus a capability-registry/planner design contract.
+- Next: run cross-language positive and negative conformance vectors locally and in CI, then design an authenticated registry publication and query service without mixing discovery with trust or execution.
