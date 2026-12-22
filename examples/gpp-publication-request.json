@@ -8,7 +8,8 @@
     "platform": "github",
     "operation": "create_repository",
     "repository_name": "gii-interoperable-research-toolkit",
-    "visibility": "private"
+    "visibility": "private",
+    "namespace": "example-owner"
   },
   "approval": {
     "required": true,
