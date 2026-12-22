@@ -290,6 +290,8 @@ class GIIStdioServer:
                 if not isinstance(arguments, dict):
                     return self._rpc_error(request_id, -32602, "tools/call arguments must be an object")
                 tool_name = params["name"]
+                if tool_name not in {tool["name"] for tool in TOOLS}:
+                    return self._rpc_error(request_id, -32602, "Unknown tool: " + tool_name)
             else:
                 tool_name = params.get("name")
                 arguments = params.get("arguments", {})
