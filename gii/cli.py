@@ -12,7 +12,10 @@ from .contracts import (
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt, validate_publication_plan
 from .packaging import build_project_manifest, verify_artifact_records
 from .publication_planner import build_publication_plan
-from .build import (\n    validate_build_workflow, build_workflow_plan, build_plan_digest,\n)
+from .build import (
+    validate_build_workflow, build_workflow_plan, build_plan_digest,
+)
+from .projection import project_workflow_to_gic, validate_projection_context
 
 
 def _validate_json(path: str, validator, label: str) -> int:
@@ -58,7 +61,15 @@ def main():
     plan_publication.add_argument("manifest")
     plan_publication.add_argument("request")
     plan_build = sub.add_parser("plan-upbe-build")
-    plan_build.add_argument("workflow")\n    digest_build = sub.add_parser("digest-upbe-build")\n    digest_build.add_argument("workflow")
+    plan_build.add_argument("workflow")
+    validate_projection = sub.add_parser("validate-upbe-gic")
+    validate_projection.add_argument("workflow")
+    validate_projection.add_argument("context")
+    plan_projection = sub.add_parser("plan-upbe-gic")
+    plan_projection.add_argument("workflow")
+    plan_projection.add_argument("context")
+    digest_build = sub.add_parser("digest-upbe-build")
+    digest_build.add_argument("workflow")
     verify_artifacts = sub.add_parser("verify-gpp-artifacts")
     verify_artifacts.add_argument("root")
     verify_artifacts.add_argument("manifest")
@@ -116,6 +127,25 @@ def main():
             print(f"could not build UPBE plan: {exc}", file=sys.stderr)
             return 1
         print(json.dumps(plan, indent=2, sort_keys=True))
+        return 0
+    if args.command in ("validate-upbe-gic", "plan-upbe-gic"):
+        try:
+            workflow = json.loads(Path(args.workflow).read_text(encoding="utf-8"))
+            context = json.loads(Path(args.context).read_text(encoding="utf-8"))
+            errors = validate_build_workflow(workflow) + validate_projection_context(context, workflow)
+            if errors:
+                print("invalid UPBE-GIC projection context:")
+                for error in errors:
+                    print(f"- {error}")
+                return 1
+            if args.command == "validate-upbe-gic":
+                print("UPBE-GIC projection context structure OK (identity, capability claims, consent, and authorization remain unverified)")
+                return 0
+            projection = project_workflow_to_gic(workflow, context)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"could not build UPBE-GIC projection: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(projection, indent=2, sort_keys=True))
         return 0
     if args.command == "verify-gpp-artifacts":
         try:
