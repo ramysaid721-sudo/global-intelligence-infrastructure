@@ -40,7 +40,21 @@ def main():
         item.add_argument("path")
     args = parser.parse_args()
     if args.command == "validate-manifest":
-        return _validate_json(args.path, validate_node_manifest, "GIC node manifest")
+        try:
+            data = json.loads(Path(args.path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"could not read JSON: {exc}", file=sys.stderr)
+            return 2
+        required = {"schema_version", "name", "capabilities", "protocols"}
+        if not isinstance(data, dict):
+            print("invalid legacy manifest: root must be an object")
+            return 1
+        missing = sorted(required - data.keys())
+        if missing:
+            print("invalid legacy manifest; missing: " + ", ".join(missing))
+            return 1
+        print("legacy manifest structure OK (not a trust or authorization validation)")
+        return 0
     if args.command == "validate-gic-node":
         return _validate_json(args.path, validate_node_manifest, "GIC node manifest")
     if args.command == "validate-gic-task":
