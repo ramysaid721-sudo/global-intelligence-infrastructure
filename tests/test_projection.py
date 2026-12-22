@@ -82,6 +82,14 @@ class ProjectionTests(unittest.TestCase):
         context["timeout_seconds"] = 1.5
         self.assertTrue(validate_projection_context(context, WORKFLOW))
 
+    def test_malformed_workflow_reference_rejected(self):
+        context = copy.deepcopy(CONTEXT)
+        context["workflow_ref"] = "https://example.invalid/bad%ZZ"
+        self.assertTrue(any(
+            "percent escape" in error
+            for error in validate_projection_context(context, WORKFLOW)
+        ))
+
     def test_deterministic_ids_and_digest(self):
         first = project_workflow_to_gic(WORKFLOW, CONTEXT)
         second = project_workflow_to_gic(copy.deepcopy(WORKFLOW), copy.deepcopy(CONTEXT))
