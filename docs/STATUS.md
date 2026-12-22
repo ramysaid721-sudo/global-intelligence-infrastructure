@@ -18,8 +18,8 @@ Last reviewed: 2026-12-22
 - 28 core tests and 28 MCP adapter tests are present (56 total).
 - The current 56-test suite has not been executed successfully in this session. Do not treat test presence as test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and recent task-lifecycle changes.
-- GitHub Actions test runs through run 81 have repeatedly failed before any job steps execute. The latest inspected test job (run 81) has an empty step list.
-- A separate `runner-probe.yml` workflow uses `ubuntu-latest`, no third-party actions, and `permissions: {}`. Its inspected runs (including runs 1–3 and 13) also failed before executing steps.
+- GitHub Actions test runs through run 82 have repeatedly failed before any job steps execute. The latest inspected test job (run 82) has `steps: null` and no downloadable log URL.
+- A separate `runner-probe.yml` workflow uses `ubuntu-latest`, no third-party actions, and `permissions: {}`. Its inspected runs (including runs 1–3, 13, and 14) also failed before executing steps; the latest probe job likewise has `steps: null` and no downloadable log URL.
 - The repository is public, active, and not archived or disabled; both workflows are active. The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations.
 - This evidence strongly points to a hosted-runner provisioning or account/repository eligibility issue rather than a test assertion failure. The exact cause remains unknown; cloud CI is unverified.
 
@@ -31,7 +31,7 @@ Last reviewed: 2026-12-22
 - Consent grants are not cryptographically signed; there is no key management or replay protection.
 - Evidence digests detect later mutation in the current process but do not establish source authenticity or independent scientific verification.
 - Audit hash chaining is mutable in memory and is not immutable or remotely anchored.
-- The new engine lifecycle methods are reference-core APIs; they are not yet exposed as MCP tools.
+- MCP currently exposes task creation, planning, authorization, and start. Evidence verification, recording, sharing, failure, rejection, and cancellation remain available only through the Python reference-core API, not MCP tools.
 - No production identity provider, durable encrypted memory, production database, distributed compute network, or globally running federation exists.
 - ICIF-Next and ACE source trees have not been merged; live adapters for them are not implemented.
 
