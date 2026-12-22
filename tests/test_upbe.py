@@ -148,7 +148,7 @@ class UPBEWorkflowTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             canonical_plan_json({"unsafe": 1.5})
         with self.assertRaises(ValueError):
-            canonical_plan_json({"unsafe": "\\ud800"})
+            canonical_plan_json({"unsafe": "\ud800"})
 
     def test_missing_required_scopes_is_rejected(self):
         data = copy.deepcopy(EXAMPLE)
