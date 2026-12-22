@@ -66,7 +66,7 @@ A passing test suite validates only the tested reference implementation. It does
 
 ## UPBE-to-GIC projection 0.1
 
-- Added the Python projector `gii/projection.py` and JavaScript projector `reference-node-js/src/projection.mjs`, plus matching Python and JavaScript conformance tests.
+- Added the Python projector `gii/projection.py` and JavaScript projector `reference-node-js/src/projection.mjs`, plus matching Python and JavaScript conformance tests that compare the complete projection against a shared golden JSON vector, including every task ID, idempotency key, stage reference, layer, and projection digest.
 - Each UPBE stage requires exactly one explicit capability mapping. Stage roles are never translated into capabilities. Missing, duplicate, unknown, or malformed mappings are rejected.
 - The projector emits GIC 1.0 envelopes with reference-only inputs, explicit issuer/timestamp/data-class context, unchanged required scopes, optional target restrictions, optional opaque consent reference, deterministic domain-separated SHA-256 task/idempotency identifiers, and preserved topological layers.
 - Every generated envelope is passed through the existing GIC task-envelope validator. Projection output is plan-only, execution unauthorized, approval pending, consent unverified, and external-side-effect-free.
