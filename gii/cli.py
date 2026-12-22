@@ -9,7 +9,7 @@ from .contracts import (
     validate_task_result,
     validate_registry_entry,
 )
-from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt
+from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt, validate_publication_plan
 from .packaging import build_project_manifest, verify_artifact_records
 from .publication_planner import build_publication_plan
 
@@ -43,6 +43,7 @@ def main():
         ("validate-gpp-project", "GPP project manifest"),
         ("validate-gpp-publication", "GPP publication request"),
         ("validate-gpp-receipt", "GPP publication receipt"),
+        ("validate-gpp-plan", "GPP publication plan"),
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
@@ -122,6 +123,7 @@ def main():
         "validate-gpp-project": (validate_project_manifest, "GPP project manifest"),
         "validate-gpp-publication": (validate_publication_request, "GPP publication request"),
         "validate-gpp-receipt": (validate_publication_receipt, "GPP publication receipt"),
+        "validate-gpp-plan": (validate_publication_plan, "GPP publication plan"),
     }
     validator, label = validators[args.command]
     return _validate_json(args.path, validator, label)
