@@ -18,9 +18,9 @@ Last reviewed: 2026-12-22
 - 29 core tests and 31 MCP adapter tests are present (60 total).
 - The current 60-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- The latest completed test workflow inspected for the current code (run 51029875495) failed before any test step ran. Its job has an empty step list and no downloadable logs.
-- The latest completed runner probe inspected (run 51029875497) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
-- Newer workflow runs triggered by workflow-file changes were queued at the time of inspection; they must not be reported as successful or failed until their final status is confirmed.
+- The latest completed test workflow inspected for the current code (run 51029931614) failed before any test step ran. Its job has an empty step list and no downloadable logs.
+- The latest completed runner probe inspected (run 51029931661) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
+- Run 51029931614 and probe run 51029931661 both later completed as failures without executing steps. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
 - The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations. The exact cause remains unknown; cloud CI is unverified. No evidence currently shows that the test assertions themselves failed.
 ## Current implementation boundaries
