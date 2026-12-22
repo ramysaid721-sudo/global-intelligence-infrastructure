@@ -12,7 +12,7 @@ authors = [{name = "GII contributors"}]
 
 [project.scripts]
 gii = "gii.cli:main"
-gii-mcp = "gii.mcp_server:main"
+gii-mcp = "gii.secure_mcp_server:main"
 
 [tool.setuptools]
 packages = ["gii"]
