@@ -68,6 +68,29 @@ class MCPServerTests(unittest.TestCase):
         })
         self.assertTrue(result["isError"])
 
+    def test_tool_schema_rejects_unknown_arguments(self):
+        result = self.call("gii.status", {"unexpected": True})
+        self.assertTrue(result["isError"])
+        self.assertIn("unknown argument", result["content"][0]["text"])
+
+    def test_tool_schema_rejects_missing_required_arguments(self):
+        result = self.call("gii.task.create", {"owner_id": "alice"})
+        self.assertTrue(result["isError"])
+        self.assertIn("missing required", result["content"][0]["text"])
+
+    def test_tool_schema_rejects_boolean_as_integer(self):
+        result = self.call("gii.task.authorize", {
+            "task_id": "task", "grant_id": "grant", "units": True,
+        })
+        self.assertTrue(result["isError"])
+        self.assertIn("must be of type integer", result["content"][0]["text"])
+
+    def test_invalid_jsonrpc_params_return_invalid_request(self):
+        result = self.server.handle({
+            "jsonrpc": "2.0", "id": 7, "method": "tools/list", "params": [],
+        })
+        self.assertEqual(result["error"]["code"], -32600)
+
     def test_unknown_tool_returns_tool_error(self):
         result = self.call("gii.not-a-tool")
         self.assertTrue(result["isError"])
