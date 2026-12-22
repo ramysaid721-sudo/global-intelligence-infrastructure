@@ -131,6 +131,13 @@ class GIIEngine:
         self.tasks[task.task_id] = task
         self._audit("task_created", task.task_id)
         return task
+    def plan_task(self, task_id: str) -> Task:
+        task = self.tasks[task_id]
+        task.transition(TaskState.CLASSIFIED)
+        task.transition(TaskState.PLANNED)
+        self._audit("task_planned", task_id)
+        return task
+
     def authorize_task(self, task_id: str, grant_id: str, units: int = 1) -> None:
         task = self.tasks[task_id]
         grant = self.grants[grant_id]
