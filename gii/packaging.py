@@ -6,9 +6,12 @@ from __future__ import annotations
 
 import hashlib
 import mimetypes
+import re
 from pathlib import Path, PurePosixPath
 import stat
 from typing import Any, Iterable
+
+_SAFE_RELATIVE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*(?:^|/)\\.(?:/|$))(?!.*//)[A-Za-z0-9._@+/-]+$")
 
 
 def _resolve_artifact(root: Path, relative_path: str) -> tuple[Path | None, str | None]:
@@ -40,6 +43,8 @@ def _resolve_artifact(root: Path, relative_path: str) -> tuple[Path | None, str 
 
 def build_artifact_records(root: str | Path, relative_paths: Iterable[str]) -> list[dict[str, Any]]:
     """Hash selected files beneath root and return deterministic GPP artifact records."""
+    if isinstance(relative_paths, (str, bytes)):
+        raise ValueError("relative_paths must be an iterable of path strings, not a single string")
     base = Path(root)
     records = []
     seen: set[str] = set()
