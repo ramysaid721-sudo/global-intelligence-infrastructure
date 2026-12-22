@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gii.foundation/schemas/gic-task-envelope-1.0.json",
+  "$id": "urn:gii:gic:schemas:task-envelope:1.0",
   "title": "GII Task Envelope 1.0",
   "type": "object",
   "additionalProperties": true,
