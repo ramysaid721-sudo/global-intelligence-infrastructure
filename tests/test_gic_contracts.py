@@ -141,3 +141,23 @@ class GICRegistryEntryTests(unittest.TestCase):
     def test_rejects_unknown_status(self):
         self.entry["status"] = "trusted"
         self.assertTrue(validate_registry_entry(self.entry))
+
+
+class GICTimestampParityTests(unittest.TestCase):
+    def test_rejects_space_separator_instead_of_iso_t(self):
+        task = {
+            "gic_version": "1.0", "task_id": "t", "idempotency_key": "k",
+            "created_at": "2026-12-22 10:00:00Z",
+            "issuer": {"node_id": "n"}, "target": {"capability_id": "c"},
+            "input": {},
+        }
+        self.assertTrue(validate_task_envelope(task))
+
+    def test_rejects_impossible_calendar_date(self):
+        task = {
+            "gic_version": "1.0", "task_id": "t", "idempotency_key": "k",
+            "created_at": "2026-02-30T10:00:00Z",
+            "issuer": {"node_id": "n"}, "target": {"capability_id": "c"},
+            "input": {},
+        }
+        self.assertTrue(validate_task_envelope(task))
