@@ -18,14 +18,14 @@ consents. A real deployment therefore needs an owner-controlled signing
 service or asymmetric signatures, secure key storage/rotation, and a verified
 identity-to-key binding.
 
-Replay tracking is in-memory and owner-scoped by operation ID, so re-signing a
-fresh envelope does not permit the same operation ID to be used again in the
-same verifier process. Check-and-reserve is protected by a process-local lock,
-so concurrent threads in that process cannot both reserve the same operation.
-It resets after process restart and does not coordinate separate processes or
-hosts. Production use requires a durable transactional store with a uniqueness
-constraint, multi-instance replay protection, and persistent revocation state. The module is not currently wired into MCP and does not
-enable write or execution tools. The default MCP facade remains read-only.
+The verifier can use `SQLiteConsentStateStore` for durable, single-host
+operation reservations and revocation checks. The SQLite implementation uses
+a transaction and a unique owner/operation key, and is tested for concurrent
+connections and persistence across verifier restarts. Without a configured
+store, the verifier uses its process-local lock/set fallback. SQLite is not a
+distributed database; it does not provide authenticated identity, secure key
+custody, durable task outcome state, or a complete production authorization
+service. The default MCP facade remains read-only.
 
 ## Covered reference checks
 
