@@ -79,18 +79,7 @@ class SafePlannerTests(unittest.TestCase):
         self.registry = LocalCapabilityRegistry()
         self.registry.register(make_entry(), MANIFEST_BYTES, NOW)
         self.planner = SafePlanner(self.registry)
-        self.request = {
-            "plan_id": "plan-001",
-            "task_id": "task-001",
-            "idempotency_key": "operation-001",
-            "goal": "Find relevant literature",
-            "capability_id": "research.literature_search",
-            "protocol_id": "https-json",
-            "required_scopes": ["research:read"],
-            "data_class": "public",
-            "input_ref": "vault://owner/item-001",
-            "timeout_seconds": 45,
-        }
+        self.request = json.loads((ROOT / "examples" / "gic-plan-request.json").read_text(encoding="utf-8"))
 
     def test_proposes_without_authorizing_and_preserves_identifiers(self):
         plan = self.planner.plan(self.request, NOW)
