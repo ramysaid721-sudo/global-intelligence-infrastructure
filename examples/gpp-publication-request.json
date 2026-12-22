@@ -1,0 +1,18 @@
+{
+  "gpp_version": "1.0",
+  "publication_id": "publication-demo-001",
+  "idempotency_key": "publish-project-demo-001",
+  "project_id": "urn:gii:project:demo-toolkit",
+  "requested_by_node_id": "urn:gii:node:example-builder",
+  "target": {
+    "platform": "github",
+    "operation": "create_repository",
+    "repository_name": "gii-interoperable-research-toolkit",
+    "visibility": "private"
+  },
+  "approval": {
+    "required": true,
+    "status": "pending"
+  },
+  "execution_authorized": false
+}
