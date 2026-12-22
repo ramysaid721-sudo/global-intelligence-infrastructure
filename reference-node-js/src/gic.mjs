@@ -10,7 +10,9 @@ const timestamp = value => {
   const [, ys, mos, ds, hs, mis, ss, , , ohs, oms] = match;
   const y = Number(ys), mo = Number(mos), d = Number(ds);
   const h = Number(hs), mi = Number(mis), s = Number(ss);
-  const date = new Date(Date.UTC(y, mo - 1, d));
+  const date = new Date(0);
+  date.setUTCFullYear(y, mo - 1, d);
+  date.setUTCHours(0, 0, 0, 0);
   if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return false;
   if (h > 23 || mi > 59 || s > 59) return false;
   if (ohs !== undefined && (Number(ohs) > 23 || Number(oms) > 59)) return false;
