@@ -41,6 +41,7 @@ class MCPServerTests(unittest.TestCase):
         server = GIIStdioServer()
         params = {"_meta": {
             "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientInfo": {"name": "GII tests", "version": "1.0"},
             "io.modelcontextprotocol/clientCapabilities": {},
         }}
         response = server.handle({"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": params})
@@ -106,6 +107,15 @@ class MCPServerTests(unittest.TestCase):
         self.assertFalse(response["result"]["isError"] if "isError" in response["result"] else False)
         self.assertEqual(response["result"]["structuredContent"]["production_ready"], False)
         self.assertEqual(response["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "0.4.0")
+
+    def test_modern_request_without_client_info_is_rejected(self):
+        response = self.server.handle({"jsonrpc": "2.0", "id": 11, "method": "tools/list", "params": {
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientCapabilities": {},
+            }}})
+        self.assertEqual(response["error"]["code"], -32602)
+        self.assertIn("clientInfo", response["error"]["message"])
 
     def test_modern_request_without_client_capabilities_is_rejected(self):
         response = self.server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {
