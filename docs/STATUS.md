@@ -5,7 +5,7 @@ Last reviewed: 2026-12-22
 ## Published implementation
 
 - Dependency-free Python reference core, CLI, package metadata, schemas, example manifests, tests, and Apache-2.0 license.
-- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, and 19 GIC tests; the JavaScript GPP module adds 13 cross-language project, publication-request, and receipt tests using the shared GPP examples. It is a local demonstration, not an authenticated or networked execution service.
+- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, and 19 GIC tests; the JavaScript GPP module adds 14 cross-language project, publication-request, and receipt tests using the shared GPP examples. It is a local demonstration, not an authenticated or networked execution service.
 - GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, baseline conformance requirements, and a language-independent node implementation guide. GIC is a data contract, not a replacement transport.
 - Consent grants with scope, expiry, revocation, and cumulative budgets.
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
