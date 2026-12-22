@@ -157,3 +157,17 @@ class GIIEngine:
         digest = sha256(f"{previous}|{timestamp}|{event}|{ref}".encode()).hexdigest()
         self.audit.append({"timestamp": timestamp, "event": event, "ref": ref,
                            "previous_hash": previous, "hash": digest})
+
+    def verify_audit(self) -> bool:
+        """Check the in-memory hash chain for accidental or unauthorized edits."""
+        previous = "0" * 64
+        for record in self.audit:
+            if record.get("previous_hash") != previous:
+                return False
+            expected = sha256(
+                f"{previous}|{record.get('timestamp')}|{record.get('event')}|{record.get('ref')}".encode()
+            ).hexdigest()
+            if record.get("hash") != expected:
+                return False
+            previous = expected
+        return True
