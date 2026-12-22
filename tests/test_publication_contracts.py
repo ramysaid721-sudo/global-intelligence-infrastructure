@@ -1,0 +1,126 @@
+import json
+import unittest
+from pathlib import Path
+
+from gii.publication import validate_project_manifest, validate_publication_request
+
+
+class GPPProjectManifestTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = {
+            "gpp_version": "1.0",
+            "project_id": "urn:gii:project:demo",
+            "title": "Demo project",
+            "description": "A demonstrator",
+            "license": "Apache-2.0",
+            "visibility": "private",
+            "created_by_node_id": "urn:gii:node:builder",
+            "artifacts": [{
+                "path": "src/main.py",
+                "media_type": "text/x-python",
+                "sha256": "a" * 64,
+                "size_bytes": 123
+            }],
+            "provenance": {
+                "created_by_node_id": "urn:gii:node:builder",
+                "model_ids": ["model-a"],
+                "source_task_ids": ["task-a"]
+            },
+            "publication_policy": {
+                "human_approval_required": True,
+                "allow_public_release": False
+            }
+        }
+
+    def test_valid_project_manifest(self):
+        self.assertEqual(validate_project_manifest(self.manifest), [])
+
+    def test_shared_project_manifest_example(self):
+        path = Path(__file__).parents[1] / "examples" / "gpp-project-manifest.json"
+        self.assertEqual(validate_project_manifest(json.loads(path.read_text())), [])
+
+    def test_rejects_unknown_contract_version(self):
+        self.manifest["gpp_version"] = "2.0"
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_empty_artifacts(self):
+        self.manifest["artifacts"] = []
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_absolute_artifact_path(self):
+        self.manifest["artifacts"][0]["path"] = "/etc/passwd"
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_parent_directory_traversal(self):
+        self.manifest["artifacts"][0]["path"] = "src/../../secret.txt"
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_duplicate_artifact_paths(self):
+        self.manifest["artifacts"].append(dict(self.manifest["artifacts"][0]))
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_malformed_digest(self):
+        self.manifest["artifacts"][0]["sha256"] = "xyz"
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_rejects_boolean_size(self):
+        self.manifest["artifacts"][0]["size_bytes"] = True
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+    def test_requires_human_approval_policy(self):
+        self.manifest["publication_policy"]["human_approval_required"] = False
+        self.assertTrue(validate_project_manifest(self.manifest))
+
+
+class GPPPublicationRequestTests(unittest.TestCase):
+    def setUp(self):
+        self.request = {
+            "gpp_version": "1.0",
+            "publication_id": "pub-001",
+            "idempotency_key": "publish-001",
+            "project_id": "urn:gii:project:demo",
+            "requested_by_node_id": "urn:gii:node:builder",
+            "target": {
+                "platform": "github",
+                "operation": "create_repository",
+                "repository_name": "demo-project",
+                "visibility": "private"
+            },
+            "approval": {"required": True, "status": "pending"},
+            "execution_authorized": False
+        }
+
+    def test_valid_publication_proposal(self):
+        self.assertEqual(validate_publication_request(self.request), [])
+
+    def test_shared_publication_request_example(self):
+        path = Path(__file__).parents[1] / "examples" / "gpp-publication-request.json"
+        self.assertEqual(validate_publication_request(json.loads(path.read_text())), [])
+
+    def test_rejects_unknown_platform(self):
+        self.request["target"]["platform"] = "unknown"
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_unknown_operation(self):
+        self.request["target"]["operation"] = "merge_main"
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_approval_not_pending(self):
+        self.request["approval"]["status"] = "approved"
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_execution_authorized_proposal(self):
+        self.request["execution_authorized"] = True
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_embedded_credentials(self):
+        self.request["access_token"] = "never-store-this"
+        self.assertTrue(validate_publication_request(self.request))
+
+    def test_rejects_missing_idempotency_key(self):
+        del self.request["idempotency_key"]
+        self.assertTrue(validate_publication_request(self.request))
+
+
+if __name__ == "__main__":
+    unittest.main()
