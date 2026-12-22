@@ -13,8 +13,9 @@ Last reviewed: 2026-12-22
 ## Verification evidence
 
 - The original foundation archive passed 15/15 unit tests and manifest validation.
-- After task-authorization hardening, the updated source passed 18/18 unit tests and manifest validation in a local review checkout.
-- GitHub Actions run #13 was observed queued for the latest test commit; its final result still needs confirmation.
+- The hardened source passed 21/21 unit tests, manifest validation, and Python bytecode compilation in a local review checkout.
+- GitHub Actions runs were created but failed before a runner was assigned: job metadata showed runner_id=0 and no executed steps. This does not establish a code-test failure; remote CI remains unverified.
+- The workflow runner label was changed from ubuntu-latest to ubuntu-22.04 as a troubleshooting step; the new run has not yet been confirmed.
 
 ## Not implemented
 
@@ -27,7 +28,7 @@ Last reviewed: 2026-12-22
 
 ## Next steps
 
-- Confirm GitHub Actions run #13 passes on the published tree.
+- Diagnose GitHub Actions runner allocation and obtain one successful remote CI run.
 - Review workflow and dependency supply-chain risks.
 - Add integration tests for consent expiry, revocation, owner isolation, and audit integrity.
 - Implement authenticated identities and cryptographically signed consent grants.
