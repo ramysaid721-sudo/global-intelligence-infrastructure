@@ -1,0 +1,34 @@
+{
+  "projection_version": "0.1",
+  "issued_at": "2026-12-22T12:00:00Z",
+  "issuer_node_id": "urn:gii:node:example-planner",
+  "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json",
+  "targets": [
+    {
+      "stage_id": "research",
+      "capability_id": "urn:gii:capability:public-research"
+    },
+    {
+      "stage_id": "architecture",
+      "capability_id": "urn:gii:capability:systems-architecture"
+    },
+    {
+      "stage_id": "implementation",
+      "capability_id": "urn:gii:capability:software-implementation"
+    },
+    {
+      "stage_id": "security_review",
+      "capability_id": "urn:gii:capability:security-review"
+    },
+    {
+      "stage_id": "verification",
+      "capability_id": "urn:gii:capability:software-verification"
+    },
+    {
+      "stage_id": "packaging",
+      "capability_id": "urn:gii:capability:technical-documentation"
+    }
+  ],
+  "data_class": "public",
+  "timeout_seconds": 3600
+}
