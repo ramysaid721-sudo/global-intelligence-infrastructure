@@ -4,7 +4,7 @@
   "title": "GII Interoperable Research Toolkit",
   "description": "A small example project manifest demonstrating portable artifacts and provenance.",
   "license": "Apache-2.0",
-  "visibility": "public",
+  "visibility": "private",
   "created_by_node_id": "urn:gii:node:example-builder",
   "artifacts": [
     {
