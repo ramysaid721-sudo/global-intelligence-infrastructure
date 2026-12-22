@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GII Manifest",
+  "type": "object",
+  "required": ["schema_version", "name", "capabilities", "protocols"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "name": {"type": "string"},
+    "description": {"type": "string"},
+    "capabilities": {"type": "array", "items": {"type": "string"}},
+    "protocols": {"type": "array", "items": {"type": "string"}},
+    "endpoints": {"type": "object"},
+    "privacy": {"type": "object"},
+    "autonomy_level": {"type": "string", "enum": ["A0", "A1", "A2", "A3", "A4", "A5"]}
+  },
+  "additionalProperties": false
+}
