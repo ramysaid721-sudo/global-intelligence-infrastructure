@@ -242,7 +242,7 @@ export function validateBuildWorkflow(document) {
       "budget", errors
     );
     for (const field of ["max_stages", "max_retries_per_stage"]) {
-      if (!Number.isSafeInteger(budget[field]) || budget[field] < 0) {
+      if (!Number.isSafeInteger(budget[field]) || budget[field] < 0 || budget[field] > Number.MAX_SAFE_INTEGER) {
         errors.push(
           "budget." + field + " must be a non-negative integer"
         );
@@ -365,4 +365,69 @@ export function buildWorkflowPlan(document) {
       };
     })),
   };
+}
+
+function validateCanonicalValue(value, path = "$") {
+  if (value === null || typeof value === "boolean") return;
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value)) {
+      throw new TypeError(path + " must be a safe integer in UPBE digests");
+    }
+    return;
+  }
+  if (typeof value === "string") {
+    for (let index = 0; index < value.length; index += 1) {
+      const code = value.charCodeAt(index);
+      if (code >= 0xd800 && code <= 0xdbff) {
+        const next = value.charCodeAt(index + 1);
+        if (!(next >= 0xdc00 && next <= 0xdfff)) {
+          throw new TypeError(path + " contains an unpaired Unicode surrogate");
+        }
+        index += 1;
+      } else if (code >= 0xdc00 && code <= 0xdfff) {
+        throw new TypeError(path + " contains an unpaired Unicode surrogate");
+      }
+    }
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) =>
+      validateCanonicalValue(item, path + "[" + index + "]")
+    );
+    return;
+  }
+  if (isObject(value)) {
+    for (const [key, item] of Object.entries(value)) {
+      validateCanonicalValue(key, path + ".<key>");
+      validateCanonicalValue(item, path + "." + key);
+    }
+    return;
+  }
+  throw new TypeError(path + " contains a value outside the UPBE digest profile");
+}
+
+function canonicalizeValue(value) {
+  if (Array.isArray(value)) {
+    return "[" + value.map(canonicalizeValue).join(",") + "]";
+  }
+  if (isObject(value)) {
+    return "{" + Object.keys(value).sort().map(key =>
+      JSON.stringify(key) + ":" + canonicalizeValue(value[key])
+    ).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+/** GII restricted canonical JSON: sorted keys, ordered arrays, no floats. */
+export function canonicalPlanJson(plan) {
+  validateCanonicalValue(plan);
+  return canonicalizeValue(plan);
+}
+
+/** SHA-256 digest of the generated plan, never of a caller-supplied digest. */
+export function buildPlanDigest(document) {
+  const plan = buildWorkflowPlan(document);
+  return createHash("sha256")
+    .update(canonicalPlanJson(plan), "utf8")
+    .digest("hex");
 }
