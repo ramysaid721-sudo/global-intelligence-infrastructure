@@ -29,3 +29,6 @@ jobs:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
       - run: python -m gii.cli validate-manifest examples/gii-manifest.json
+      - run: python -m gii.cli validate-gic-node examples/gic-node-manifest.json
+      - run: python -m gii.cli validate-gic-task examples/gic-task-envelope.json
+      - run: python -m gii.cli validate-gic-result examples/gic-task-result.json
