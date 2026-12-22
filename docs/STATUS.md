@@ -37,7 +37,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 56 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 58 tests, manifest validation, and compilation.
 2. Validate the modern and legacy MCP paths against maintained official SDK clients and expand protocol conformance before claiming MCP compatibility beyond the implemented subset.
 3. Add authenticated identities, signed consent grants, replay protection, and a durable append-only audit store.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
