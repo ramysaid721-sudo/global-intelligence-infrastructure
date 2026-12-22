@@ -29,8 +29,7 @@ Send one JSON request per line:
 {"id":"discover-1","method":"gii.node.discover"}
 ```
 
-The node responds with one JSON object per input line. It exposes only health
-and manifest discovery. Task execution, authorization, consent verification,
+The node responds with one JSON object per input line. It exposes health and manifest discovery; when an in-memory registry is injected by the host, it also exposes read-only `gii.registry.search`. Task execution, authorization, consent verification,
 identity, persistence, and network transport are intentionally absent.
 
 ## Security boundary
