@@ -1,7 +1,21 @@
 name: tests
 on:
   push:
+    paths:
+      - "gii/**"
+      - "tests/**"
+      - "schemas/**"
+      - "examples/**"
+      - "pyproject.toml"
+      - ".github/workflows/tests.yml"
   pull_request:
+    paths:
+      - "gii/**"
+      - "tests/**"
+      - "schemas/**"
+      - "examples/**"
+      - "pyproject.toml"
+      - ".github/workflows/tests.yml"
   workflow_dispatch:
 permissions:
   contents: read
