@@ -8,7 +8,7 @@ GII is an open, consent-based architecture for coordinating AI models, agents, r
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, GIC 1.0 interoperability contracts, GPP 1.0 project packaging/publication proposals, JSON Schemas and validators, onboarding and adapter contracts, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
+The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, GIC 1.0 interoperability contracts, GPP 1.0 project packaging/publication proposals, UPBE 0.1 plan-only project-build workflows, Python and JavaScript validators/planners, JSON Schemas and examples, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
 
 ## Quick start
 
@@ -63,7 +63,7 @@ This is a reference foundation, not a globally running federation, autonomous re
 - ACE is represented by a privacy boundary and reference interface, not a production memory service.
 - The private browser-automation project remains separate; no private source or secrets are included.
 
-See [GPP 1.0 project and publication contract](docs/GPP_1.0.md), [GPP node implementation guide](docs/BUILD_A_GII_NODE.md), [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registry and planner contract](docs/CAPABILITY_REGISTRY_AND_PLANNER.md), [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Build a GII Node](docs/BUILD_A_GII_NODE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
+See [AI agent collaboration protocol](docs/AI_COLLABORATION.md), [UPBE 0.1 build workflow](docs/UPBE_0.1.md), [GPP 1.0 project and publication contract](docs/GPP_1.0.md), [GPP node implementation guide](docs/BUILD_A_GII_NODE.md), [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registry and planner contract](docs/CAPABILITY_REGISTRY_AND_PLANNER.md), [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Build a GII Node](docs/BUILD_A_GII_NODE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
 
 
 The Python and JavaScript reference packages also include local, in-memory GIC registries
