@@ -23,6 +23,11 @@ class ConsentTests(unittest.TestCase):
         with self.assertRaises(AuthorizationError): g.authorize("alice", "memory:read", 1)
     def test_negative_units(self):
         with self.assertRaises(ValueError): grant().authorize("alice", "memory:read", -1)
+    def test_non_integer_units_are_rejected(self):
+        for invalid in (True, 1.5):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(TypeError):
+                    grant().authorize("alice", "memory:read", invalid)
 
 class TaskTests(unittest.TestCase):
     def test_authorization_gate(self):
