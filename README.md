@@ -8,7 +8,7 @@ GII is an open, consent-based architecture for coordinating AI models, agents, r
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, and a GitHub Actions workflow.
+The repository now contains the dependency-free Python reference core, task and consent models with execution-time consent revalidation, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, and a GitHub Actions workflow.
 
 ## Quick start
 
