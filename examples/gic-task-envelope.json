@@ -1,0 +1,29 @@
+{
+  "gic_version": "1.0",
+  "task_id": "task-demo-0001",
+  "idempotency_key": "operation-demo-0001",
+  "created_at": "2026-12-22T11:00:00Z",
+  "issuer": {
+    "node_id": "urn:gii:node:planner-demo"
+  },
+  "target": {
+    "capability_id": "research.literature_search",
+    "capability_version": "1.0"
+  },
+  "input": {
+    "question": "Summarize the main findings in the supplied public papers",
+    "sources": [
+      "https://example.org/paper-a"
+    ]
+  },
+  "constraints": {
+    "required_scopes": [
+      "research:read"
+    ],
+    "timeout_seconds": 120,
+    "data_class": "public"
+  },
+  "consent": {
+    "grant_ref": "opaque-reference-to-externally-verified-grant"
+  }
+}
