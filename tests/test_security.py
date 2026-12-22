@@ -1,4 +1,5 @@
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
@@ -118,6 +119,28 @@ class SignedConsentTests(unittest.TestCase):
                 operation_id="op-fixed",
                 now=self.now,
             )
+
+    def test_concurrent_duplicate_operation_is_reserved_once(self):
+        verifier = ConsentVerifier(self.key)
+
+        def attempt(_):
+            try:
+                verifier.verify(
+                    self.envelope,
+                    authenticated_owner_id="owner-1",
+                    subject_id="agent-1",
+                    scope="research:read",
+                    operation_id="concurrent-op",
+                    now=self.now,
+                )
+                return "allowed"
+            except ConsentVerificationError:
+                return "denied"
+
+        with ThreadPoolExecutor(max_workers=12) as pool:
+            results = list(pool.map(attempt, range(40)))
+        self.assertEqual(results.count("allowed"), 1)
+        self.assertEqual(results.count("denied"), 39)
 
     def test_different_operations_can_use_same_grant(self):
         for operation_id in ("op-1", "op-2"):
