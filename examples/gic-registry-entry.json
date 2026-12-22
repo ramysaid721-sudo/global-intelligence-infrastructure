@@ -1,0 +1,10 @@
+{
+  "gic_version": "1.0",
+  "registry_entry_id": "registry-entry-demo-0001",
+  "node_id": "urn:gii:node:example-research-agent",
+  "manifest_uri": "https://example.org/gii/manifest.json",
+  "manifest_digest": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "published_at": "2026-12-22T11:00:00Z",
+  "expires_at": "2027-01-22T11:00:00Z",
+  "status": "active"
+}
