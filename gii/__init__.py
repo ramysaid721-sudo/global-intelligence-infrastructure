@@ -1,5 +1,6 @@
 from .core import ConsentGrant, EvidenceRecord, GIIEngine, MemoryVault, Task, TaskState
 from .registry import LocalCapabilityRegistry, SafePlanner
+from .publication import GPP_VERSION, validate_project_manifest, validate_publication_request
 from .contracts import (
     GIC_VERSION,
     validate_node_manifest,
@@ -11,5 +12,5 @@ from .contracts import (
 __all__ = [
     "ConsentGrant", "EvidenceRecord", "GIIEngine", "MemoryVault", "Task", "TaskState",
     "GIC_VERSION", "validate_node_manifest", "validate_task_envelope",
-    "validate_task_result", "validate_registry_entry", "LocalCapabilityRegistry", "SafePlanner",
+    "validate_task_result", "validate_registry_entry", "LocalCapabilityRegistry", "SafePlanner",\n    "GPP_VERSION", "validate_project_manifest", "validate_publication_request",
 ]
