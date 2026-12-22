@@ -111,6 +111,14 @@ class MCPServerTests(unittest.TestCase):
         })
         self.assertEqual(result["error"]["code"], -32600)
 
+    def test_null_and_boolean_request_ids_are_rejected(self):
+        for invalid_id in (None, True):
+            with self.subTest(invalid_id=invalid_id):
+                result = self.server.handle({
+                    "jsonrpc": "2.0", "id": invalid_id, "method": "ping",
+                })
+                self.assertEqual(result["error"]["code"], -32600)
+
 
 if __name__ == "__main__":
     unittest.main()
