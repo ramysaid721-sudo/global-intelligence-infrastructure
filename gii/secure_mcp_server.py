@@ -21,6 +21,20 @@ class SecureGIIStdioServer:
         self._server = GIIStdioServer(engine=engine)
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any] | None:
+        # Enforce the allowlist BEFORE dispatch; post-dispatch filtering is too late.
+        if isinstance(message, dict) and message.get("method") == "tools/call":
+            params = message.get("params", {})
+            name = params.get("name") if isinstance(params, dict) else None
+            if name not in SAFE_TOOL_NAMES:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": message.get("id"),
+                    "error": {
+                        "code": -32601,
+                        "message": "Tool not available in the read-only security profile",
+                    },
+                }
+
         response = self._server.handle(message)
         if not isinstance(response, dict) or "result" not in response:
             return response
@@ -39,18 +53,6 @@ class SecureGIIStdioServer:
             ]
             response = dict(response)
             response["result"] = safe_result
-        elif method == "tools/call":
-            params = message.get("params", {})
-            name = params.get("name") if isinstance(params, dict) else None
-            if name not in SAFE_TOOL_NAMES:
-                return {
-                    "jsonrpc": "2.0",
-                    "id": response.get("id"),
-                    "error": {
-                        "code": -32601,
-                        "message": "Tool not available in the read-only security profile",
-                    },
-                }
         elif method == "server/discover":
             safe_result = dict(result)
             safe_result["instructions"] = (
