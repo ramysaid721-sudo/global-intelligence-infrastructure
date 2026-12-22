@@ -34,7 +34,9 @@ test("registers only a matching, structurally valid manifest and exact-byte dige
 
 test("rejects node identity mismatch and expired entries", () => {
   const registry = createLocalRegistry();
-  assert.equal(registry.register(entry(), Buffer.from(JSON.stringify({ ...manifest, node_id: "urn:other" })), now).ok, false);
+  const mismatchedBytes = Buffer.from(JSON.stringify({ ...manifest, node_id: "urn:other" }));
+  const mismatchedEntry = { ...entry(), manifest_digest: createHash("sha256").update(mismatchedBytes).digest("hex") };
+  assert.deepEqual(registry.register(mismatchedEntry, mismatchedBytes, now).errors, ["registry node_id does not match manifest node_id"]);
   assert.equal(registry.register({ ...entry(), expires_at: "2026-12-22T11:59:00Z" }, bytes, now).ok, false);
 });
 
