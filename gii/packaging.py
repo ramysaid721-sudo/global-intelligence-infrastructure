@@ -94,3 +94,43 @@ def verify_artifact_records(root: str | Path, records: Any) -> list[str]:
         if record.get("size_bytes") != len(raw):
             errors.append(f"artifacts[{index}].size_bytes does not match file bytes")
     return errors
+
+
+def assemble_project_manifest(metadata: Any, artifacts: Any) -> dict[str, Any]:
+    """Assemble and validate a GPP manifest from metadata and verified artifact records."""
+    from .publication import GPP_VERSION, validate_project_manifest
+
+    if not isinstance(metadata, dict):
+        raise ValueError("project metadata must be an object")
+    if not isinstance(artifacts, list) or not artifacts:
+        raise ValueError("artifacts must be a non-empty list")
+    created_by = metadata.get("created_by_node_id")
+    provenance = metadata.get("provenance")
+    if provenance is None:
+        provenance = {"created_by_node_id": created_by, "model_ids": [], "source_task_ids": []}
+    manifest = {
+        "gpp_version": GPP_VERSION,
+        "project_id": metadata.get("project_id"),
+        "title": metadata.get("title"),
+        "description": metadata.get("description"),
+        "license": metadata.get("license"),
+        "visibility": metadata.get("visibility"),
+        "created_by_node_id": created_by,
+        "artifacts": artifacts,
+        "provenance": provenance,
+        "publication_policy": metadata.get("publication_policy"),
+    }
+    errors = validate_project_manifest(manifest)
+    if errors:
+        raise ValueError("invalid project metadata or artifact records: " + "; ".join(errors))
+    return manifest
+
+
+def build_project_manifest(
+    root: str | Path,
+    metadata: Any,
+    relative_paths: Iterable[str],
+) -> dict[str, Any]:
+    """Hash selected project files and assemble a validated GPP 1.0 manifest."""
+    artifacts = build_artifact_records(root, relative_paths)
+    return assemble_project_manifest(metadata, artifacts)
