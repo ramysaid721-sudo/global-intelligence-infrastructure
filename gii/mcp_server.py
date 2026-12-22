@@ -12,6 +12,7 @@ from typing import Any
 
 from .core import ConsentGrant, GIIEngine, Task, TaskState
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt
+from .publication_planner import build_publication_plan
 
 MODERN_PROTOCOL_VERSION = "2026-07-28"
 LEGACY_PROTOCOL_VERSION = "2025-11-25"
@@ -49,6 +50,11 @@ TOOLS = [
         "name": "gii.gpp.publication.validate",
         "description": "Stateless structural validation of a pending GPP 1.0 publication proposal. Does not execute platform actions.",
         "inputSchema": _schema({"request": {"type": "object"}}, ["request"]),
+    },
+    {
+        "name": "gii.gpp.publication.plan",
+        "description": "Create a stateless, non-executable GPP publication plan. Never contacts a platform or performs side effects.",
+        "inputSchema": _schema({"manifest": {"type": "object"}, "request": {"type": "object"}}, ["manifest", "request"]),
     },
     {
         "name": "gii.gpp.receipt.validate",
@@ -251,6 +257,11 @@ class GIIStdioServer:
         elif name == "gii.gpp.publication.validate":
             errors = validate_publication_request(args["request"])
             data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
+        elif name == "gii.gpp.publication.plan":
+            try:
+                data = build_publication_plan(args["manifest"], args["request"])
+            except ValueError as exc:
+                data = {"valid": False, "plan_only": True, "execution_authorized": False, "errors": [str(exc)]}
         elif name == "gii.gpp.receipt.validate":
             errors = validate_publication_receipt(args["receipt"])
             data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
