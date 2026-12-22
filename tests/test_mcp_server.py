@@ -61,6 +61,19 @@ class MCPServerTests(unittest.TestCase):
         })
         self.assertEqual(response["error"]["code"], -32600)
 
+    def test_legacy_request_metadata_is_allowed_after_handshake(self):
+        server = GIIStdioServer()
+        server.handle({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": self.legacy_initialize_params(),
+        })
+        server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        response = server.handle({
+            "jsonrpc": "2.0", "id": 2, "method": "tools/list",
+            "params": {"_meta": {"progressToken": "legacy-progress-token"}},
+        })
+        self.assertIn("tools", response["result"])
+
     def test_legacy_requests_wait_for_initialized_notification(self):
         server = GIIStdioServer()
         server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
