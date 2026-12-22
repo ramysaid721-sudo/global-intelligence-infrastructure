@@ -158,6 +158,8 @@ def validate_publication_receipt(document: Any) -> list[str]:
         errors.append("status must be succeeded, failed, or partial")
     completed_at = data.get("completed_at")
     if isinstance(completed_at, str):
+        if _TIMESTAMP.fullmatch(completed_at) is None:
+            errors.append("completed_at must be an ISO-8601 timestamp with timezone")
         try:
             parsed = datetime.fromisoformat(completed_at.replace("Z", "+00:00"))
             if parsed.tzinfo is None:
