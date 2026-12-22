@@ -71,6 +71,10 @@ class GPPProjectManifestTests(unittest.TestCase):
         self.manifest["artifacts"][0]["size_bytes"] = True
         self.assertTrue(validate_project_manifest(self.manifest))
 
+    def test_rejects_secret_fields_in_project_manifest(self):
+        self.manifest["metadata"] = {"api_key": "not-allowed"}
+        self.assertTrue(validate_project_manifest(self.manifest))
+
     def test_rejects_public_visibility_without_public_release_permission(self):
         self.manifest["visibility"] = "public"
         self.assertTrue(validate_project_manifest(self.manifest))
