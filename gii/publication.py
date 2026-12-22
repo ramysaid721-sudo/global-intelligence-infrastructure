@@ -69,7 +69,7 @@ def validate_project_manifest(document: Any) -> list[str]:
             if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
                 errors.append(f"artifacts[{i}].sha256 must be 64 lowercase hexadecimal characters")
             size = artifact.get("size_bytes")
-            if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+            if not isinstance(size, int) or isinstance(size, bool) or size < 0 or size > 9007199254740991:
                 errors.append(f"artifacts[{i}].size_bytes must be a non-negative integer")
     provenance = _object(data.get("provenance"), "provenance", errors)
     if provenance is not None:
@@ -174,7 +174,7 @@ def validate_publication_receipt(document: Any) -> list[str]:
         if isinstance(url, str) and url.strip():
             try:
                 parsed_url = urlsplit(url)
-                if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc or not parsed_url.hostname:
+                if parsed_url.scheme.lower() not in {"http", "https"} or not parsed_url.netloc or not parsed_url.hostname:
                     errors.append("repository_url must be an absolute HTTP(S) URL")
             except ValueError:
                 errors.append("repository_url must be an absolute HTTP(S) URL")
