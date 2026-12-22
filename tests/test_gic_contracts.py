@@ -70,6 +70,10 @@ class GICContractTests(unittest.TestCase):
         self.manifest["privacy"] = {}
         self.assertTrue(validate_node_manifest(self.manifest))
 
+    def test_manifest_rejects_malformed_data_classes(self):
+        self.manifest["privacy"]["data_classes"] = "public"
+        self.assertTrue(validate_node_manifest(self.manifest))
+
     def test_valid_task_envelope(self):
         self.assertEqual(validate_task_envelope(self.task), [])
 
