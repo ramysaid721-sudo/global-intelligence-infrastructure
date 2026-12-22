@@ -111,25 +111,29 @@ export function validateRegistryEntry(d) {
 
 /**
  * Process-local discovery registry for tests and local prototypes.
- * manifestBytes must be the exact UTF-8 bytes whose digest is in the entry.
+ * manifestBytes must be the exact UTF-8 JSON bytes whose digest is in the entry; the registry parses those same bytes.
  * This registry is neither authenticated nor persistent nor distributed.
  */
 export function createLocalRegistry() {
   const records = new Map();
   return Object.freeze({
-    register(entry, manifest, manifestBytes, now = Date.now()) {
+    register(entry, manifestBytes, now = Date.now()) {
       const errors = validateRegistryEntry(entry);
       if (errors.length) return { ok: false, errors };
-      if (!isObject(manifest) || validateNodeManifest(manifest).length) return { ok: false, errors: ["manifest is structurally invalid"] };
-      if (manifest.node_id !== entry.node_id) return { ok: false, errors: ["registry node_id does not match manifest node_id"] };
       if (entry.status !== "active") return { ok: false, errors: ["only active entries can be registered"] };
       if (Date.parse(entry.expires_at) <= now) return { ok: false, errors: ["registry entry is expired"] };
       if (typeof manifestBytes !== "string" && !Buffer.isBuffer(manifestBytes)) return { ok: false, errors: ["manifestBytes must be UTF-8 text or Buffer"] };
-      const actual = createHash("sha256").update(manifestBytes).digest("hex");
+      const raw = Buffer.isBuffer(manifestBytes) ? Buffer.from(manifestBytes) : Buffer.from(manifestBytes, "utf8");
+      const actual = createHash("sha256").update(raw).digest("hex");
       if (actual !== entry.manifest_digest) return { ok: false, errors: ["manifest digest mismatch"] };
+      let manifest;
+      try { manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw)); }
+      catch { return { ok: false, errors: ["manifest bytes are not valid UTF-8 JSON"] }; }
+      if (!isObject(manifest) || validateNodeManifest(manifest).length) return { ok: false, errors: ["manifest is structurally invalid"] };
+      if (manifest.node_id !== entry.node_id) return { ok: false, errors: ["registry node_id does not match manifest node_id"] };
       const key = entry.registry_entry_id;
       if (records.has(key)) return { ok: false, errors: ["registry_entry_id already exists"] };
-      records.set(key, { entry: structuredClone(entry), manifest: structuredClone(manifest) });
+      records.set(key, { entry: structuredClone(entry), manifest });
       return { ok: true, registry_entry_id: key };
     },
     withdraw(registryEntryId) {
