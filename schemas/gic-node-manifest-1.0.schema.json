@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://gii.foundation/schemas/gic-node-manifest-1.0.json",
+  "$id": "urn:gii:gic:schemas:node-manifest:1.0",
   "title": "GII Node Manifest 1.0",
   "type": "object",
   "additionalProperties": true,
