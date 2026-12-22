@@ -5,6 +5,11 @@ import { buildPublicationPlan } from "../src/gpp.mjs";
 
 const read = name => JSON.parse(readFileSync(new URL("../../examples/" + name, import.meta.url), "utf8"));
 
+test("matches the shared GPP publication plan fixture exactly", () => {
+  const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
+  assert.deepEqual(plan, read("gpp-publication-plan.json"));
+});
+
 test("builds a non-executable plan from shared GPP fixtures", () => {
   const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
   assert.equal(plan.plan_only, true);
