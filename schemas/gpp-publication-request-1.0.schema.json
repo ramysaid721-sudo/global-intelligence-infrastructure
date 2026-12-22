@@ -40,7 +40,8 @@
         "platform",
         "operation",
         "repository_name",
-        "visibility"
+        "visibility",
+        "namespace"
       ],
       "properties": {
         "platform": {
@@ -71,6 +72,44 @@
             "private",
             "unlisted"
           ]
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "branch_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "commit_message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "head_branch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "base_branch": {
+              "type": "string",
+              "minLength": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "tag_name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "release_title": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true
         }
       }
     },
@@ -92,5 +131,102 @@
     "execution_authorized": {
       "const": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "create_branch"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "required": [
+              "branch_name"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "commit_files"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "required": [
+              "branch_name",
+              "commit_message"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "open_pull_request"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "required": [
+              "head_branch",
+              "base_branch",
+              "title"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "create_release"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "required": [
+              "tag_name",
+              "release_title"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "update_existing_project"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "options": {
+            "required": [
+              "branch_name",
+              "commit_message"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
