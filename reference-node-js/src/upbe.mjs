@@ -402,7 +402,7 @@ function validateCanonicalValue(value, path = "$") {
       throw new TypeError(path + " must be a plain JSON object");
     }
     for (const [key, item] of Object.entries(value)) {
-      if (!/^[\\x00-\\x7f]*$/.test(key)) {
+      if ([...key].some(char => char.charCodeAt(0) > 0x7f)) {
         throw new TypeError(path + " object keys must be ASCII strings");
       }
       validateCanonicalValue(key, path + ".<key>");
