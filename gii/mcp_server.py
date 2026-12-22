@@ -259,9 +259,10 @@ class GIIStdioServer:
             data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
         elif name == "gii.gpp.publication.plan":
             try:
-                data = build_publication_plan(args["manifest"], args["request"])
+                plan = build_publication_plan(args["manifest"], args["request"])
+                data = {"valid": True, "plan": plan, "errors": []}
             except ValueError as exc:
-                data = {"valid": False, "plan_only": True, "execution_authorized": False, "errors": [str(exc)]}
+                data = {"valid": False, "plan": None, "plan_only": True, "execution_authorized": False, "errors": [str(exc)]}
         elif name == "gii.gpp.receipt.validate":
             errors = validate_publication_receipt(args["receipt"])
             data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
