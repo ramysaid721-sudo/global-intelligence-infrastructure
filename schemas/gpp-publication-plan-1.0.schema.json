@@ -113,7 +113,31 @@
             },
             "uniqueItems": true
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "side_effect": {
+                  "const": true
+                }
+              },
+              "required": [
+                "side_effect"
+              ]
+            },
+            "then": {
+              "properties": {
+                "requires_human_approval": {
+                  "const": true
+                }
+              },
+              "required": [
+                "requires_human_approval"
+              ]
+            }
+          }
+        ]
       }
     },
     "approval_required": {
