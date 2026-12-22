@@ -12,8 +12,13 @@ from typing import Any
 
 from .core import ConsentGrant, GIIEngine, Task, TaskState
 
-PROTOCOL_VERSION = "2025-03-26"
-SERVER_INFO = {"name": "gii-reference-server", "version": "0.3.0"}
+MODERN_PROTOCOL_VERSION = "2026-07-28"
+LEGACY_PROTOCOL_VERSION = "2025-03-26"
+SUPPORTED_PROTOCOL_VERSIONS = [MODERN_PROTOCOL_VERSION, LEGACY_PROTOCOL_VERSION]
+SERVER_INFO = {"name": "gii-reference-server", "version": "0.4.0"}
+META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
+META_CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+META_SERVER_INFO = "io.modelcontextprotocol/serverInfo"
 
 
 def _schema(properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
@@ -94,6 +99,22 @@ class GIIStdioServer:
     def __init__(self, engine: GIIEngine | None = None):
         self.engine = engine or GIIEngine()
 
+    @staticmethod
+    def _modern_result(data: dict[str, Any], *, cacheable: bool = False) -> dict[str, Any]:
+        result = dict(data)
+        result["resultType"] = "complete"
+        result["_meta"] = {META_SERVER_INFO: SERVER_INFO}
+        if cacheable:
+            result["ttlMs"] = 30_000
+            result["cacheScope"] = "public"
+        return result
+
+    @staticmethod
+    def _rpc_error(request_id: Any, code: int, message: str, data: Any = None) -> dict[str, Any]:
+        error = {"code": code, "message": message}
+        if data is not None:
+            error["data"] = data
+        return {"jsonrpc": "2.0", "id": request_id, "error": error}
     @staticmethod
     def _validate_tool_arguments(name: str, args: Any) -> None:
         """Enforce the advertised tool input schemas at the server boundary."""
@@ -210,45 +231,75 @@ class GIIStdioServer:
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any] | None:
         if not isinstance(message, dict):
-            return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}}
+            return self._rpc_error(None, -32600, "Invalid request")
         request_id = message.get("id")
         method = message.get("method")
         params = message.get("params", {})
-
         if message.get("jsonrpc") != "2.0" or not isinstance(method, str) or not isinstance(params, dict):
-            return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32600, "message": "invalid request"}}
-        if "id" in message and (
-            request_id is None
-            or isinstance(request_id, bool)
-            or not isinstance(request_id, (str, int))
-        ):
-            return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}}
+            return self._rpc_error(request_id, -32600, "Invalid request")
+        if "id" in message and (request_id is None or isinstance(request_id, bool) or not isinstance(request_id, (str, int))):
+            return self._rpc_error(None, -32600, "Invalid request")
+        if "id" not in message or method.startswith("notifications/"):
+            return None
 
-        # JSON-RPC notifications have no id and must never receive a response.
-        if "id" not in message:
-            return None
-        if method == "notifications/initialized" or method.startswith("notifications/"):
-            return None
+        request_meta = params.get("_meta")
+        requested_version = request_meta.get(META_PROTOCOL_VERSION) if isinstance(request_meta, dict) else None
+        modern = requested_version == MODERN_PROTOCOL_VERSION
+
+        if method == "server/discover":
+            if not isinstance(request_meta, dict):
+                return self._rpc_error(request_id, -32602, "Missing required request _meta")
+            if requested_version != MODERN_PROTOCOL_VERSION:
+                return self._rpc_error(request_id, -32022, "Unsupported protocol version", {"supported": SUPPORTED_PROTOCOL_VERSIONS, "requested": requested_version})
+            if not isinstance(request_meta.get(META_CLIENT_CAPABILITIES), dict):
+                return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
+            result = {"resultType": "complete", "supportedVersions": SUPPORTED_PROTOCOL_VERSIONS,
+                "capabilities": {"tools": {}},
+                "instructions": "GII exposes consent-gated reference tools. It does not execute arbitrary code or provide production security.",
+                "_meta": {META_SERVER_INFO: SERVER_INFO}, "ttlMs": 30_000, "cacheScope": "public"}
+            return {"jsonrpc": "2.0", "id": request_id, "result": result}
+
+        if modern and not isinstance(request_meta.get(META_CLIENT_CAPABILITIES), dict):
+            return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
+        if isinstance(request_meta, dict) and requested_version not in SUPPORTED_PROTOCOL_VERSIONS:
+            return self._rpc_error(request_id, -32022, "Unsupported protocol version", {"supported": SUPPORTED_PROTOCOL_VERSIONS, "requested": requested_version})
         if method == "initialize":
-            return {"jsonrpc": "2.0", "id": request_id, "result": {
-                "protocolVersion": PROTOCOL_VERSION,
-                "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": SERVER_INFO,
-            }}
+            if request_meta is not None:
+                return self._rpc_error(request_id, -32601, "initialize is not part of the stateless protocol")
+            requested = params.get("protocolVersion", LEGACY_PROTOCOL_VERSION)
+            if requested not in SUPPORTED_PROTOCOL_VERSIONS:
+                return self._rpc_error(request_id, -32602, "Unsupported legacy protocol version")
+            return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": LEGACY_PROTOCOL_VERSION,
+                "capabilities": {"tools": {"listChanged": False}}, "serverInfo": SERVER_INFO}}
         if method == "ping":
+            if modern:
+                return self._rpc_error(request_id, -32601, "ping is not part of the stateless protocol")
             return {"jsonrpc": "2.0", "id": request_id, "result": {}}
         if method == "tools/list":
-            return {"jsonrpc": "2.0", "id": request_id, "result": {"tools": TOOLS}}
+            result = self._modern_result({"tools": TOOLS}, cacheable=True) if modern else {"tools": TOOLS}
+            return {"jsonrpc": "2.0", "id": request_id, "result": result}
         if method == "tools/call":
+            if modern:
+                if not isinstance(params.get("name"), str):
+                    return self._rpc_error(request_id, -32602, "tools/call requires a string name")
+                arguments = params.get("arguments", {})
+                if not isinstance(arguments, dict):
+                    return self._rpc_error(request_id, -32602, "tools/call arguments must be an object")
+                tool_name = params["name"]
+            else:
+                tool_name = params.get("name")
+                arguments = params.get("arguments", {})
             try:
-                result = self._tool_call(params.get("name"), params.get("arguments", {}))
+                result = self._tool_call(tool_name, arguments)
+                if modern:
+                    result = self._modern_result(result)
                 return {"jsonrpc": "2.0", "id": request_id, "result": result}
             except (KeyError, ValueError, TypeError, PermissionError, LookupError) as exc:
-                return {"jsonrpc": "2.0", "id": request_id, "result": {
-                    "isError": True, "content": [{"type": "text", "text": str(exc)}]}}
-        return {"jsonrpc": "2.0", "id": request_id,
-                "error": {"code": -32601, "message": f"method not found: {method}"}}
-
+                error_result = {"isError": True, "content": [{"type": "text", "text": str(exc)}]}
+                if modern:
+                    error_result = self._modern_result(error_result)
+                return {"jsonrpc": "2.0", "id": request_id, "result": error_result}
+        return self._rpc_error(request_id, -32601, "Method not found: " + method)
 
 def main() -> None:
     server = GIIStdioServer()
