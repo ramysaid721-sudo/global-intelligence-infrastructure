@@ -71,6 +71,40 @@ class SQLiteConsentStateStoreTests(unittest.TestCase):
             "reserved",
         )
 
+    def test_operation_lifecycle_and_result_reference_persist(self):
+        self.store.reserve_if_active(
+            owner_id="owner", operation_id="op-lifecycle", consent_nonce="nonce"
+        )
+        self.store.transition_operation(
+            owner_id="owner", operation_id="op-lifecycle", new_status="running"
+        )
+        self.store.transition_operation(
+            owner_id="owner", operation_id="op-lifecycle",
+            new_status="completed", result_ref="result://record-1"
+        )
+        reopened = SQLiteConsentStateStore(self.path)
+        state = reopened.get_operation(owner_id="owner", operation_id="op-lifecycle")
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(state["result_ref"], "result://record-1")
+
+    def test_terminal_operation_cannot_be_restarted(self):
+        self.store.reserve_if_active(
+            owner_id="owner", operation_id="op-terminal", consent_nonce="nonce"
+        )
+        self.store.transition_operation(
+            owner_id="owner", operation_id="op-terminal", new_status="failed"
+        )
+        with self.assertRaises(ValueError):
+            self.store.transition_operation(
+                owner_id="owner", operation_id="op-terminal", new_status="running"
+            )
+
+    def test_transition_requires_existing_reservation(self):
+        with self.assertRaises(KeyError):
+            self.store.transition_operation(
+                owner_id="owner", operation_id="missing", new_status="running"
+            )
+
     def test_memory_database_is_rejected(self):
         with self.assertRaises(ValueError):
             SQLiteConsentStateStore(":memory:")
