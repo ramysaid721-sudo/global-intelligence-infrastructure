@@ -4,6 +4,7 @@ from gii.contracts import (
     validate_node_manifest,
     validate_task_envelope,
     validate_task_result,
+    validate_registry_entry,
     require_valid,
 )
 
@@ -107,3 +108,36 @@ class GICContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GICRegistryEntryTests(unittest.TestCase):
+    def setUp(self):
+        self.entry = {
+            "gic_version": "1.0",
+            "registry_entry_id": "entry-001",
+            "node_id": "urn:gii:node:example",
+            "manifest_uri": "https://example.org/manifest.json",
+            "manifest_digest": "a" * 64,
+            "published_at": "2026-12-22T10:00:00Z",
+            "expires_at": "2027-01-22T10:00:00Z",
+            "status": "active",
+        }
+
+    def test_valid_registry_entry(self):
+        self.assertEqual(validate_registry_entry(self.entry), [])
+
+    def test_rejects_malformed_digest(self):
+        self.entry["manifest_digest"] = "xyz"
+        self.assertTrue(validate_registry_entry(self.entry))
+
+    def test_rejects_non_http_manifest_uri(self):
+        self.entry["manifest_uri"] = "file:///etc/passwd"
+        self.assertTrue(validate_registry_entry(self.entry))
+
+    def test_rejects_expiry_before_publication(self):
+        self.entry["expires_at"] = "2026-12-21T10:00:00Z"
+        self.assertTrue(validate_registry_entry(self.entry))
+
+    def test_rejects_unknown_status(self):
+        self.entry["status"] = "trusted"
+        self.assertTrue(validate_registry_entry(self.entry))
