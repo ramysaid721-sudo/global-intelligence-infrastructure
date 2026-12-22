@@ -48,8 +48,11 @@ export function validateProjectionContext(context, workflow) {
       errors.push("workflow_ref contains an invalid percent escape");
     }
     try {
-      const absolute = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(context.workflow_ref);
-      if (absolute) new URL(context.workflow_ref);
+      const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(context.workflow_ref)?.[1]?.toLowerCase();
+      if ((scheme === "http" || scheme === "https") && !/^https?:\\/\\/[^/?#]+/i.test(context.workflow_ref)) {
+        throw new TypeError("HTTP(S) URI references require an authority host");
+      }
+      if (scheme) new URL(context.workflow_ref);
       else new URL(context.workflow_ref, "https://gii.invalid/");
     } catch {
       errors.push("workflow_ref must be a valid URI-reference");
