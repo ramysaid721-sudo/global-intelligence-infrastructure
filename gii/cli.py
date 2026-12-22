@@ -12,7 +12,7 @@ from .contracts import (
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt, validate_publication_plan
 from .packaging import build_project_manifest, verify_artifact_records
 from .publication_planner import build_publication_plan
-from .build import validate_build_workflow, build_workflow_plan
+from .build import (\n    validate_build_workflow, build_workflow_plan, build_plan_digest,\n)
 
 
 def _validate_json(path: str, validator, label: str) -> int:
@@ -58,7 +58,7 @@ def main():
     plan_publication.add_argument("manifest")
     plan_publication.add_argument("request")
     plan_build = sub.add_parser("plan-upbe-build")
-    plan_build.add_argument("workflow")
+    plan_build.add_argument("workflow")\n    digest_build = sub.add_parser("digest-upbe-build")\n    digest_build.add_argument("workflow")
     verify_artifacts = sub.add_parser("verify-gpp-artifacts")
     verify_artifacts.add_argument("root")
     verify_artifacts.add_argument("manifest")
@@ -98,6 +98,15 @@ def main():
             print(f"could not build GPP publication plan: {exc}", file=sys.stderr)
             return 1
         print(json.dumps(plan, indent=2, sort_keys=True))
+        return 0
+    if args.command == "digest-upbe-build":
+        try:
+            workflow = json.loads(Path(args.workflow).read_text(encoding="utf-8"))
+            digest = build_plan_digest(workflow)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"could not digest UPBE plan: {exc}", file=sys.stderr)
+            return 1
+        print(digest)
         return 0
     if args.command == "plan-upbe-build":
         try:
