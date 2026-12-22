@@ -40,4 +40,5 @@ No production claim until identity, cryptographic authorization, durable audit, 
 ## UPBE 0.1 foundation
 
 - Added a language-neutral plan-only project-build workflow contract, JSON Schema, portable example, Python structural/DAG validator, deterministic parallel-layer planner, CLI validation/planning commands, and negative tests.
-- Next: cross-language UPBE conformance vectors, explicit artifact producer/consumer dependency checks, immutable plan digests for approval binding, and a non-executing orchestration interface. Runtime dispatch remains out of scope until identity, consent, sandboxing, idempotency, and audit controls are production-grade.
+- Added a dependency-free JavaScript UPBE 0.1 validator and plan-only planner; Python and JavaScript now enforce transitive artifact producer/consumer dependencies and closed-schema field validation against the shared workflow example.
+- Next: shared positive/negative cross-language conformance vectors, a specified canonical JSON profile and immutable plan digest for approval binding, and a non-executing orchestration interface. Runtime dispatch remains out of scope until identity, consent, sandboxing, idempotency, and audit controls are production-grade.
