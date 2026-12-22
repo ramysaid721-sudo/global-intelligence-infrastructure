@@ -129,6 +129,13 @@ class GPPPublicationRequestTests(unittest.TestCase):
         self.request["execution_authorized"] = True
         self.assertTrue(validate_publication_request(self.request))
 
+
+    def test_rejects_directory_and_windows_separator_paths(self):
+        for bad_path in ("folder/", "folder\\\\secret.txt"):
+            manifest = deepcopy(self.manifest)
+            manifest["artifacts"][0]["path"] = bad_path
+            self.assertTrue(validate_project_manifest(manifest))
+
     def test_rejects_embedded_credentials(self):
         self.request["access_token"] = "never-store-this"
         self.assertTrue(validate_publication_request(self.request))
