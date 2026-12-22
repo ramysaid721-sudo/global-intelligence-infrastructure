@@ -26,7 +26,7 @@ No adapter may infer permission from a model's capability declaration, a manifes
 
 ## Current implementation
 
-The repository contains dependency-free Python structural validators, JSON Schemas, examples, tests, and CLI checks for GPP 1.0. The local packager hashes selected files beneath a project root and verifies exact byte sizes and SHA-256 digests, rejecting absolute paths, traversal, missing files, and symlink escapes. These utilities do not create archives, connect to external platforms, authenticate users, resolve approval, upload files, open pull requests, or execute publication operations.
+The repository contains dependency-free Python structural validators, JSON Schemas, examples, tests, and CLI checks for GPP 1.0. The local packager hashes selected files beneath a project root and verifies exact byte sizes and SHA-256 digests, rejecting absolute paths, traversal, missing files, and symlink escapes. Both Python and JavaScript validators share the project, publication-request, and receipt examples. The receipt schema requires platform actor, time, idempotency, and (on success) repository, revision, and approval references. These utilities do not create archives, connect to external platforms, authenticate users, resolve approval, upload files, open pull requests, or execute publication operations.
 
 ## Conformance
 
