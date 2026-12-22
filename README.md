@@ -1,20 +1,21 @@
 # Global Intelligence Infrastructure (GII)
 
 **Status:** open-source reference foundation / alpha  
-**Foundation version:** 0.2.1  
+**Foundation version:** 0.3.0  
 **License:** Apache-2.0
 
 GII is an open, consent-based architecture for coordinating AI models, agents, research workflows, evidence, tools, projects, and people.
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models with execution-time consent revalidation, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, and a GitHub Actions workflow.
+The repository now contains the dependency-free Python reference core, task and consent models with execution-time consent revalidation, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, a minimal MCP stdio reference adapter, and a GitHub Actions workflow.
 
 ## Quick start
 
 ```bash
 python -m unittest discover -s tests -v
 python -m gii.cli validate-manifest examples/gii-manifest.json
+python -m gii.mcp_server  # starts the local MCP stdio server
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
@@ -42,7 +43,7 @@ No agent can grant itself new authority, silently expand scope, or erase audit r
 
 ## Important limitations
 
-This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, MCP server, A2A service, or live compute marketplace. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
+This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The new MCP stdio adapter is a local development integration only; its state is in-memory and it has no authenticated caller identity. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
 
 ## Project boundaries
 
@@ -50,4 +51,4 @@ This is a reference foundation, not a globally running federation, autonomous re
 - ACE is represented by a privacy boundary and reference interface, not a production memory service.
 - The private browser-automation project remains separate; no private source or secrets are included.
 
-See [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), and [engineering status](docs/STATUS.md).
+See [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
