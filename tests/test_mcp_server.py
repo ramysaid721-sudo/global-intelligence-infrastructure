@@ -116,6 +116,13 @@ class MCPServerTests(unittest.TestCase):
             }}})
         self.assertEqual(response["error"]["code"], -32602)
         self.assertIn("clientInfo", response["error"]["message"])
+        discovery = self.server.handle({"jsonrpc": "2.0", "id": 12, "method": "server/discover", "params": {
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientCapabilities": {},
+            }}})
+        self.assertEqual(discovery["error"]["code"], -32602)
+        self.assertIn("clientInfo", discovery["error"]["message"])
 
     def test_modern_request_without_client_capabilities_is_rejected(self):
         response = self.server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {
