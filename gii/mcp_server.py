@@ -19,6 +19,7 @@ SUPPORTED_PROTOCOL_VERSIONS = [MODERN_PROTOCOL_VERSION, *LEGACY_COMPATIBLE_VERSI
 SERVER_INFO = {"name": "gii-reference-server", "version": "0.4.0"}
 META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
 META_CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+META_CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
 META_SERVER_INFO = "io.modelcontextprotocol/serverInfo"
 
 
@@ -267,6 +268,12 @@ class GIIStdioServer:
                 return self._rpc_error(request_id, -32022, "Unsupported protocol version", {"supported": SUPPORTED_PROTOCOL_VERSIONS, "requested": requested_version})
             if not isinstance(request_meta.get(META_CLIENT_CAPABILITIES), dict):
                 return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
+            client_info = request_meta.get(META_CLIENT_INFO)
+            if not isinstance(client_info, dict) or not all(
+                isinstance(client_info.get(key), str) and client_info[key].strip()
+                for key in ("name", "version")
+            ):
+                return self._rpc_error(request_id, -32602, "Missing clientInfo with non-empty name and version in request _meta")
             result = {"resultType": "complete", "supportedVersions": SUPPORTED_PROTOCOL_VERSIONS,
                 "capabilities": {"tools": {}},
                 "instructions": "GII exposes consent-gated reference tools. It does not execute arbitrary code or provide production security.",
@@ -275,6 +282,13 @@ class GIIStdioServer:
 
         if modern and not isinstance(request_meta.get(META_CLIENT_CAPABILITIES), dict):
             return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
+        if modern:
+            client_info = request_meta.get(META_CLIENT_INFO)
+            if not isinstance(client_info, dict) or not all(
+                isinstance(client_info.get(key), str) and client_info[key].strip()
+                for key in ("name", "version")
+            ):
+                return self._rpc_error(request_id, -32602, "Missing clientInfo with non-empty name and version in request _meta")
         if not modern and method != "initialize" and not self.legacy_ready:
             return self._rpc_error(request_id, -32600, "Legacy initialize handshake and initialized notification required")
         if method == "initialize":
