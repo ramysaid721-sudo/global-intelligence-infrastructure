@@ -11,7 +11,7 @@ import sys
 from typing import Any
 
 from .core import ConsentGrant, GIIEngine, Task, TaskState
-from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt
+from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt, validate_publication_plan
 from .publication_planner import build_publication_plan
 
 MODERN_PROTOCOL_VERSION = "2026-07-28"
@@ -55,6 +55,11 @@ TOOLS = [
         "name": "gii.gpp.publication.plan",
         "description": "Create a stateless, non-executable GPP publication plan. Never contacts a platform or performs side effects.",
         "inputSchema": _schema({"manifest": {"type": "object"}, "request": {"type": "object"}}, ["manifest", "request"]),
+    },
+    {
+        "name": "gii.gpp.publication.plan.validate",
+        "description": "Validate the safety invariants of a non-executable GPP publication plan.",
+        "inputSchema": _schema({"plan": {"type": "object"}}, ["plan"]),
     },
     {
         "name": "gii.gpp.receipt.validate",
@@ -263,6 +268,9 @@ class GIIStdioServer:
                 data = {"valid": True, "plan": plan, "errors": []}
             except ValueError as exc:
                 data = {"valid": False, "plan": None, "plan_only": True, "execution_authorized": False, "errors": [str(exc)]}
+        elif name == "gii.gpp.publication.plan.validate":
+            errors = validate_publication_plan(args["plan"])
+            data = {"valid": not errors, "errors": errors, "execution_authorized": False}
         elif name == "gii.gpp.receipt.validate":
             errors = validate_publication_receipt(args["receipt"])
             data = {"valid": not errors, "gpp_version": "1.0", "errors": errors}
