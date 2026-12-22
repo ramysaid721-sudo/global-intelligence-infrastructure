@@ -19,11 +19,11 @@ Last reviewed: 2026-12-22
 - The MCP adapter now enforces the input schemas it advertises: required properties, rejection of additional properties, primitive types (including rejecting booleans where integers are required), minimum lengths/counts, and string array items. Invalid non-object JSON-RPC params and unsupported JSON-RPC versions are rejected as invalid requests; JSON-RPC notifications without an id receive no response.
 - GitHub Actions runs 20–24 failed before a runner was assigned. Run 24 showed runner_id=0 and an empty steps array; this does not establish a code-test failure.
 - Runs 25–28 also completed with failure before runner allocation. The latest inspected job (run 28) had runner_id=0, an empty steps array, and no runner name. The repeated pattern across both ubuntu-latest and ubuntu-22.04 strongly indicates a GitHub Actions runner provisioning/availability issue, but the exact platform-side cause is not exposed by the available job metadata.
-- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. The exact GitHub-side provisioning cause is still unknown. Runs 29–38 were observed completing as failures with empty job-step arrays. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
+- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. The exact GitHub-side provisioning cause is still unknown. Runs 29–40 were observed completing as failures with empty job-step arrays. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
 
 ## Current implementation boundaries
 
-- The MCP adapter implements initialize, ping, tools/list, and tools/call over stdio. It is a local reference integration, not a production MCP service.
+- The MCP adapter implements the legacy `2025-03-26` initialize/ping/tools methods over stdio. It is a local reference integration, not a production MCP service; the current `2026-07-28` stateless protocol is not implemented yet.
 - MCP server state is in-memory and is lost at process exit.
 - MCP callers are not authenticated; owner and subject fields are data, not identity proof.
 - Consent grants are not cryptographically signed; there is no key management or replay protection.
@@ -34,8 +34,8 @@ Last reviewed: 2026-12-22
 
 ## Next steps
 
-- Confirm whether queued runs 29 and 30 receive GitHub-hosted runners and execute the test steps.
-- Obtain a successful remote CI run and diagnose any runner-allocation failures.
+- Diagnose the persistent GitHub Actions job-provisioning failure through repository/account-side checks; the available connector exposes no runner allocation logs.
+- Obtain a successful remote CI run and execute the test steps before claiming cloud verification.
 - Execute the newly added MCP adapter tests and expand protocol conformance tests against target MCP clients.
 - Review workflow and dependency supply-chain risks.
 - Add cryptographically signed consent grants, authenticated caller identities, and replay protection.
