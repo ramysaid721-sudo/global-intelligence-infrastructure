@@ -17,6 +17,8 @@ test("builds a non-executable plan from shared GPP fixtures", () => {
   assert.equal(plan.external_side_effects_performed, false);
   assert.equal(plan.approval_status, "pending");
   assert.equal(plan.artifact_count, 2);
+  assert.equal(plan.namespace, "example-owner");
+  assert.deepEqual(plan.options, {});
   assert.deepEqual(plan.steps.map(step => step.action), [
     "validate_contracts", "verify_artifact_bytes", "resolve_owner_approval",
     "authenticate_authorized_actor", "verify_target_access_and_scopes",
