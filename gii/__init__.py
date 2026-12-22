@@ -19,5 +19,4 @@ __all__ = [
     "validate_task_result", "validate_registry_entry", "LocalCapabilityRegistry", "SafePlanner",
     "GPP_VERSION", "validate_project_manifest", "validate_publication_request", "validate_publication_receipt", "validate_publication_plan",
     "build_artifact_records", "verify_artifact_records", "assemble_project_manifest", "build_project_manifest", "build_publication_plan",
-    "PROJECTION_VERSION", "validate_projection_context", "project_workflow_to_gic",
 ]
