@@ -84,3 +84,13 @@ See [Build a GII Node](BUILD_A_GII_NODE.md) for a step-by-step implementation gu
 7. Only then enable narrowly scoped execution.
 
 See [Conformance](GIC_CONFORMANCE.md) for the baseline test vectors.
+
+
+## Registry and planning boundary
+
+The [Capability Registry and Planner Contract](CAPABILITY_REGISTRY_AND_PLANNER.md)
+defines a registry entry, discovery metadata, trust labels, and safe plan output.
+A registry is an untrusted discovery index; it cannot authenticate a node or
+approve execution. The example registry record and schema are
+`examples/gic-registry-entry.json` and
+`schemas/gic-registry-entry-1.0.schema.json`.
