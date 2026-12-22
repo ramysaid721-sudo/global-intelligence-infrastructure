@@ -13,6 +13,7 @@ import hashlib
 import hmac
 import json
 import secrets
+from threading import Lock
 from typing import Iterable
 
 
@@ -93,6 +94,7 @@ class ConsentVerifier:
             raise ValueError("HMAC key must contain at least 32 bytes")
         self._key = key
         self._used_operations: set[tuple[str, str]] = set()
+        self._replay_lock = Lock()
 
     def verify(
         self,
@@ -143,6 +145,8 @@ class ConsentVerifier:
         # Operation IDs are owner-scoped, not nonce-scoped: issuing a fresh
         # envelope must not make the same operation executable a second time.
         replay_key = (authenticated_owner_id, operation_id)
-        if replay_key in self._used_operations:
-            raise ConsentVerificationError("operation replay detected")
-        self._used_operations.add(replay_key)
+        # Atomic only within this process; production needs a durable store.
+        with self._replay_lock:
+            if replay_key in self._used_operations:
+                raise ConsentVerificationError("operation replay detected")
+            self._used_operations.add(replay_key)
