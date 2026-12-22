@@ -22,7 +22,7 @@ The projection therefore takes two explicit inputs:
 
 ## Projection context contract
 
-A future `UPBE-GIC-Projection 0.1` request should contain:
+The initial context schema and illustrative fixture are published at `schemas/upbe-gic-projection-0.1.schema.json` and `examples/upbe-gic-projection-0.1.json`. A future `UPBE-GIC-Projection 0.1` request should contain:
 
 | Field | Requirement | Meaning |
 |---|---|---|
@@ -37,7 +37,7 @@ A future `UPBE-GIC-Projection 0.1` request should contain:
 | `consent_grant_ref` | Optional | Opaque consent reference; never treated as verified authorization |
 | `timeout_seconds` | Optional, positive | Requested task timeout |
 
-The target list must cover every workflow stage exactly once. Missing, duplicate, or unknown stage mappings are validation errors. No fallback from role names to capability IDs is permitted.
+The example capability identifiers are illustrative and are not advertised by real nodes. The target list must cover every workflow stage exactly once. Missing, duplicate, or unknown stage mappings are validation errors. No fallback from role names to capability IDs is permitted.
 
 ## Deterministic mapping
 
