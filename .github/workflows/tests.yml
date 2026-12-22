@@ -11,6 +11,7 @@ on:
       - "reference-node-js/**"
       - "docs/GII_REFERENCE_NODE.md"
       - "docs/CAPABILITY_REGISTRY_AND_PLANNER.md"
+      - "docs/GPP_1.0.md"
   pull_request:
     paths:
       - "gii/**"
