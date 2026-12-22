@@ -1,6 +1,6 @@
 # GII MCP stdio reference adapter
 
-The repository includes a minimal, dependency-free Model Context Protocol (MCP) server over standard input/output. It currently targets the legacy `2025-03-26` protocol revision; it is not yet upgraded to the `2026-07-28` stateless protocol revision.
+The repository includes a minimal, dependency-free Model Context Protocol (MCP) server over standard input/output. It now has a limited stateless implementation for MCP `2026-07-28` and retains a legacy `2025-03-26` initialize-handshake path.
 
 ## Run
 
@@ -44,6 +44,11 @@ Run it only in a trusted local environment. Do not expose it as a network servic
 
 ## Protocol scope
 
-The adapter implements the legacy MCP JSON-RPC initialization, ping, tools/list, and tools/call methods over stdio. The current MCP specification revision `2026-07-28` removes the initialize/initialized handshake and ping, and adds `server/discover` plus per-request protocol metadata. This adapter has not yet implemented that revision. It intentionally does not claim full MCP specification conformance; validate against the target MCP client and its supported protocol revision before relying on it.
+The adapter supports these protocol paths over stdio:
 
-Specification references: https://modelcontextprotocol.io/specification/2026-07-28/basic and https://modelcontextprotocol.io/specification/2026-07-28/changelog
+- Modern `2026-07-28`: `server/discover`, `tools/list`, and `tools/call`, with per-request protocol metadata, required client capabilities, `resultType`, server identity metadata, and cache hints on discovery/list results.
+- Legacy `2025-03-26`: `initialize`, `ping`, `tools/list`, and `tools/call`, with the initialize handshake required before legacy requests.
+
+This is deliberately a limited subset, not full MCP conformance. It does not implement Streamable HTTP, `subscriptions/listen`, resources, prompts, multi-round-trip requests, pagination, or extensions. The stateless protocol's current schema requires `_meta` on every modern request; its protocol version and client capabilities are validated per request. Unknown modern tool names return JSON-RPC Invalid Params, while invalid tool arguments are returned as tool execution errors.
+
+Specification references: https://modelcontextprotocol.io/specification/2026-07-28 and https://modelcontextprotocol.org/specification/2026-07-28/schema
