@@ -23,6 +23,15 @@ class SecureMCPServerTests(unittest.TestCase):
         names = {tool["name"] for tool in response["result"]["tools"]}
         self.assertEqual(names, set(SAFE_TOOL_NAMES))
 
+    def test_blocked_tool_notification_does_not_receive_response(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "method": "tools/call",
+            "params": {"name": "gii.task.create", "arguments": {}},
+        })
+        self.assertIsNone(response)
+        self.assertEqual(self.engine.tasks, {})
+        self.assertEqual(self.engine.audit, [])
+
     def test_task_creation_is_blocked(self):
         response = self.server.handle({
             "jsonrpc": "2.0", "id": 3, "method": "tools/call",
