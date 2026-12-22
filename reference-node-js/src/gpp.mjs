@@ -17,7 +17,7 @@ const strictTimestamp = value => {
   if (ohs !== undefined && (Number(ohs) > 23 || Number(oms) > 59)) return false;
   return !Number.isNaN(Date.parse(value));
 };
-const safePath = value => nonempty(value) && !value.endsWith("/") && !value.includes("\\\\") &&
+const safePath = value => nonempty(value) && !value.endsWith("/") && !value.includes("\\") &&
   /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))(?!.*(?:^|\/)\.(?:\/|$))(?!.*\/\/)[A-Za-z0-9._@+\/-]+$/.test(value);
 
 export function validateProjectManifest(document) {
