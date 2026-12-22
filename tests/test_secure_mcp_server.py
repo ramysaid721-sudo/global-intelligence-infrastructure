@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 
 from gii.core import GIIEngine
 from gii.secure_mcp_server import SAFE_TOOL_NAMES, SecureGIIStdioServer
@@ -103,6 +105,57 @@ class SecureMCPServerTests(unittest.TestCase):
             }},
         })
         self.assertIn("Read-only", response["result"]["instructions"])
+
+
+    def _fixture(self, name):
+        path = Path(__file__).parents[1] / "examples" / name
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def test_gpp_validation_tools_are_advertised_in_secure_profile(self):
+        response = self.server.handle({"jsonrpc": "2.0", "id": 20, "method": "tools/list"})
+        names = {tool["name"] for tool in response["result"]["tools"]}
+        self.assertTrue({
+            "gii.gpp.project.validate",
+            "gii.gpp.publication.validate",
+            "gii.gpp.receipt.validate",
+        }.issubset(names))
+
+    def test_gpp_project_validation_is_stateless_and_read_only(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 21, "method": "tools/call",
+            "params": {"name": "gii.gpp.project.validate", "arguments": {
+                "manifest": self._fixture("gpp-project-manifest.json")
+            }},
+        })
+        self.assertTrue(response["result"]["structuredContent"]["valid"])
+        self.assertEqual(self.engine.tasks, {})
+        self.assertEqual(self.engine.grants, {})
+        self.assertEqual(self.engine.audit, [])
+
+    def test_gpp_publication_and_receipt_validation_are_stateless(self):
+        request = self.server.handle({
+            "jsonrpc": "2.0", "id": 22, "method": "tools/call",
+            "params": {"name": "gii.gpp.publication.validate", "arguments": {
+                "request": self._fixture("gpp-publication-request.json")
+            }},
+        })
+        receipt = self.server.handle({
+            "jsonrpc": "2.0", "id": 23, "method": "tools/call",
+            "params": {"name": "gii.gpp.receipt.validate", "arguments": {
+                "receipt": self._fixture("gpp-publication-receipt.json")
+            }},
+        })
+        self.assertTrue(request["result"]["structuredContent"]["valid"])
+        self.assertTrue(receipt["result"]["structuredContent"]["valid"])
+        self.assertEqual(self.engine.audit, [])
+
+    def test_secure_profile_still_blocks_publication_side_effects(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 24, "method": "tools/call",
+            "params": {"name": "gii.gpp.publish", "arguments": {}},
+        })
+        self.assertEqual(response["error"]["code"], -32601)
+        self.assertEqual(self.engine.audit, [])
 
 
 if __name__ == "__main__":
