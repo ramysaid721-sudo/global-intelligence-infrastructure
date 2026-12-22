@@ -73,7 +73,11 @@ class Task:
     grant_id: str | None = None
     history: list[str] = field(default_factory=list)
     def transition(self, new_state: TaskState, *, _authority: object | None = None) -> None:
-        if new_state in {TaskState.AUTHORIZED, TaskState.RUNNING} and _authority is not _ENGINE_TOKEN:
+        engine_managed = {
+            TaskState.AUTHORIZED, TaskState.RUNNING, TaskState.VERIFIED,
+            TaskState.RECORDED, TaskState.SHARED, TaskState.FAILED,
+        }
+        if new_state in engine_managed and _authority is not _ENGINE_TOKEN:
             raise AuthorizationError("this transition must be performed by GIIEngine")
         if new_state not in _ALLOWED[self.state]:
             raise ValueError(f"invalid transition: {self.state} -> {new_state}")
