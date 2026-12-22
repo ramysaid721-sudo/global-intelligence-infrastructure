@@ -8,7 +8,7 @@ facade. It advertises only:
 - `gii.status`
 - `gii.audit.verify`
 
-It blocks task creation, consent-grant creation, authorization, and execution.
+It blocks task creation, consent-grant creation, authorization, and execution before dispatch reaches the underlying reference handler. This ordering is security-critical: filtering a response after dispatch would not undo a mutation already performed.
 
 ## Why this boundary exists
 
