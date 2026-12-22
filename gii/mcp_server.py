@@ -99,6 +99,7 @@ class GIIStdioServer:
     def __init__(self, engine: GIIEngine | None = None):
         self.engine = engine or GIIEngine()
         self.legacy_initialized = False
+        self.legacy_ready = False
 
     @staticmethod
     def _modern_result(data: dict[str, Any], *, cacheable: bool = False) -> dict[str, Any]:
@@ -240,7 +241,11 @@ class GIIStdioServer:
             return self._rpc_error(request_id, -32600, "Invalid request")
         if "id" in message and (request_id is None or isinstance(request_id, bool) or not isinstance(request_id, (str, int))):
             return self._rpc_error(None, -32600, "Invalid request")
-        if "id" not in message or method.startswith("notifications/"):
+        if "id" not in message:
+            if method == "notifications/initialized" and self.legacy_initialized:
+                self.legacy_ready = True
+            return None
+        if method.startswith("notifications/"):
             return None
 
         request_meta = params.get("_meta")
@@ -270,8 +275,8 @@ class GIIStdioServer:
             return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
         if isinstance(request_meta, dict) and requested_version not in SUPPORTED_PROTOCOL_VERSIONS:
             return self._rpc_error(request_id, -32022, "Unsupported protocol version", {"supported": SUPPORTED_PROTOCOL_VERSIONS, "requested": requested_version})
-        if request_meta is None and method != "initialize" and not self.legacy_initialized:
-            return self._rpc_error(request_id, -32600, "Legacy initialize handshake required")
+        if request_meta is None and method != "initialize" and not self.legacy_ready:
+            return self._rpc_error(request_id, -32600, "Legacy initialize handshake and initialized notification required")
         if method == "initialize":
             if request_meta is not None:
                 return self._rpc_error(request_id, -32601, "initialize is not part of the stateless protocol")
