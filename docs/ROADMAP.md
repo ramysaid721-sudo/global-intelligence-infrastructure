@@ -4,18 +4,19 @@
 - Unified architecture and project boundaries.
 - Dependency-free core contracts.
 - Consent, task-state, evidence, and owner-isolated memory reference logic.
-- JSON schemas, manifest, onboarding docs, CI, and unit tests.
+- JSON schemas, manifest, onboarding docs, CI workflow, and unit tests.
+- Minimal local MCP stdio adapter for the legacy `2025-03-26` protocol revision, with consent-gated task tools and server-side input validation.
 
 ## Next engineering milestones
-1. Obtain canonical ICIF-Next source package; merge via adapter, not wholesale replacement.
-2. Obtain ACE source/specification and confirm whether `chatvault-memory` is ACE or only a related storage utility.
-3. Add signed identity and grant verification (cryptographic keys, replay protection, canonical serialization).
-4. Implement persistent audit storage and encrypted ACE backend.
-5. Implement MCP server/client and A2A adapter with integration tests.
-6. Add provider adapters one at a time; never use mock success as evidence of real connectivity.
-7. Add sandboxed worker protocol and resource metering.
-8. Independent security review and threat modeling before public production deployment.
-9. Publish the new public GitHub repository and enable CI.
+1. Upgrade the MCP adapter to the current `2026-07-28` stateless protocol while preserving explicitly tested legacy compatibility; add protocol conformance tests.
+2. Restore reliable CI verification; investigate GitHub Actions runner allocation, then require green test and manifest-validation jobs.
+3. Obtain canonical ICIF-Next source package; implement a tested adapter rather than wholesale replacement.
+4. Obtain ACE source/specification and confirm whether `chatvault-memory` is ACE or only a related storage utility.
+5. Add signed identity and grant verification (cryptographic keys, replay protection, canonical serialization).
+6. Implement persistent audit storage and an encrypted ACE backend with export, deletion, retention, and recovery tests.
+7. Implement A2A adapter and integration tests; add provider adapters one at a time and never treat mock success as real connectivity.
+8. Add sandboxed worker protocol, resource metering, and consent-based compute federation.
+9. Independent security review and threat modeling before public production deployment.
 
 ## Acceptance gate for production
 No production claim until identity, cryptographic authorization, durable audit, secure storage, adapter conformance, revocation under active jobs, rate limits, observability, backup/restore, and independent security review pass.
