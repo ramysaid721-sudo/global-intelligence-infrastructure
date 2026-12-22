@@ -136,6 +136,18 @@ class GPPPublicationRequestTests(unittest.TestCase):
             manifest["artifacts"][0]["path"] = bad_path
             self.assertTrue(validate_project_manifest(manifest))
 
+    def test_requires_operation_specific_target_options(self):
+        request = deepcopy(self.request)
+        request["target"]["operation"] = "open_pull_request"
+        self.assertTrue(validate_publication_request(request))
+        request["target"]["options"] = {"head_branch": "feature", "base_branch": "main", "title": "Improve project"}
+        self.assertEqual(validate_publication_request(request), [])
+
+    def test_requires_target_namespace(self):
+        request = deepcopy(self.request)
+        del request["target"]["namespace"]
+        self.assertTrue(validate_publication_request(request))
+
     def test_rejects_embedded_credentials(self):
         self.request["access_token"] = "never-store-this"
         self.assertTrue(validate_publication_request(self.request))
