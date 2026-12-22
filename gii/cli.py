@@ -10,7 +10,7 @@ from .contracts import (
     validate_registry_entry,
 )
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt
-from .packaging import verify_artifact_records
+from .packaging import build_project_manifest, verify_artifact_records
 from .publication_planner import build_publication_plan
 
 
@@ -46,6 +46,11 @@ def main():
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
+    build_manifest = sub.add_parser("build-gpp-manifest")
+    build_manifest.add_argument("root")
+    build_manifest.add_argument("metadata")
+    build_manifest.add_argument("output")
+    build_manifest.add_argument("paths", nargs="+")
     plan_publication = sub.add_parser("plan-gpp-publication")
     plan_publication.add_argument("manifest")
     plan_publication.add_argument("request")
@@ -68,6 +73,16 @@ def main():
             print("invalid legacy manifest; missing: " + ", ".join(missing))
             return 1
         print("legacy manifest structure OK (not a trust or authorization validation)")
+        return 0
+    if args.command == "build-gpp-manifest":
+        try:
+            metadata = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
+            manifest = build_project_manifest(args.root, metadata, args.paths)
+            Path(args.output).write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"could not build GPP project manifest: {exc}", file=sys.stderr)
+            return 1
+        print(f"GPP project manifest written to {args.output}")
         return 0
     if args.command == "plan-gpp-publication":
         try:
