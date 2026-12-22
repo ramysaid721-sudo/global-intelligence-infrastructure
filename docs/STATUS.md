@@ -19,20 +19,20 @@ Last reviewed: 2026-12-22
 - 29 core tests, 32 reference MCP adapter tests, and 5 secure MCP facade tests are present (66 total).
 - The current 66-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- The latest test workflow for the current code (run 51030359089, attempts 1 and 2) failed before any test step ran. Both attempts have empty step lists and no downloadable logs. The preceding runs 51030328087 and 51030336191 failed in the same pre-step manner.
+- The latest test workflow observed during this review (run 51031005070) failed before any test step ran; its job has an empty step list and no downloadable logs. Runs 51030966328, 51030972519, and 51030986346 failed in the same pre-step manner.
 - The latest completed runner probe inspected (run 51029931661) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
-- Test run 51029931614 and probe run 51029931661 completed as failures without executing steps. A newer test run (51030359089) was queued at the last check. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
+- Test run 51029931614 and probe run 51029931661 completed as failures without executing steps. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
 - The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations. The exact cause remains unknown; cloud CI is unverified. No evidence currently shows that the test assertions themselves failed.
 ## Current implementation boundaries
 
 - MCP is a limited stdio subset, not full protocol conformance. Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
 - MCP state and GII core state are in memory and disappear when the process exits.
-- MCP callers are not authenticated. Owner and subject fields are data, not identity proof.
+- The default MCP facade is read-only and does not claim to authenticate callers. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
 - Consent grants are not cryptographically signed; there is no key management or replay protection.
 - Evidence digests detect later mutation in the current process but do not establish source authenticity or independent scientific verification.
 - Audit hash chaining is mutable in memory and is not immutable or remotely anchored.
-- MCP currently exposes task creation, planning, authorization, and start. Evidence verification, recording, sharing, failure, rejection, and cancellation remain available only through the Python reference-core API, not MCP tools.
+- The default MCP facade does not expose mutating tools. The lower-level development adapter exposes task creation, planning, authorization, and start without authenticated identity and must remain isolated. Evidence verification, recording, sharing, failure, rejection, and cancellation remain available only through the Python reference-core API, not MCP tools.
 - No production identity provider, durable encrypted memory, production database, distributed compute network, or globally running federation exists.
 - ICIF-Next and ACE source trees have not been merged; live adapters for them are not implemented.
 
