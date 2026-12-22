@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildPublicationPlan } from "../src/gpp.mjs";
+
+const read = name => JSON.parse(readFileSync(new URL("../../examples/" + name, import.meta.url), "utf8"));
+
+test("builds a non-executable plan from shared GPP fixtures", () => {
+  const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
+  assert.equal(plan.plan_only, true);
+  assert.equal(plan.execution_authorized, false);
+  assert.equal(plan.external_side_effects_performed, false);
+  assert.equal(plan.approval_status, "pending");
+  assert.equal(plan.artifact_count, 2);
+  assert.deepEqual(plan.steps.map(step => step.action), [
+    "validate_contracts", "verify_artifact_bytes", "resolve_owner_approval",
+    "authenticate_authorized_actor", "verify_target_access_and_scopes",
+    "execute_create_repository", "verify_remote_state",
+    "emit_publication_receipt", "append_audit_event"
+  ]);
+});
+
+test("rejects project ID mismatch and visibility escalation", () => {
+  const manifest = read("gpp-project-manifest.json");
+  const request = read("gpp-publication-request.json");
+  assert.throws(() => buildPublicationPlan(manifest, { ...request, project_id: "other" }));
+  assert.throws(() => buildPublicationPlan(manifest, { ...request, target: { ...request.target, visibility: "public" } }));
+});
+
+test("rejects invalid proposals and public release without permission", () => {
+  const manifest = read("gpp-project-manifest.json");
+  const request = read("gpp-publication-request.json");
+  assert.throws(() => buildPublicationPlan(manifest, { ...request, execution_authorized: true }));
+  const publicManifest = { ...manifest, visibility: "public", publication_policy: { ...manifest.publication_policy, allow_public_release: false } };
+  const publicRequest = { ...request, target: { ...request.target, visibility: "public" } };
+  assert.throws(() => buildPublicationPlan(publicManifest, publicRequest));
+});
