@@ -36,6 +36,9 @@ def _string_list(value: Any, name: str, errors: list[str], *, minimum: int = 0) 
 def _timestamp(value: Any, name: str, errors: list[str]) -> None:
     _nonempty(value, name, errors)
     if isinstance(value, str) and value.strip():
+        if re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})", value) is None:
+            errors.append(f"{name} must be an ISO-8601 timestamp with timezone")
+            return
         try:
             parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
             if parsed.tzinfo is None:
