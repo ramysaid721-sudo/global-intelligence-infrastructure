@@ -17,7 +17,7 @@ A valid signature is not proof that a human is who they claim to be. A valid ide
 
 The current Python core accepts owner and subject identifiers as ordinary values. The lower-level MCP adapter can create grants and tasks using caller-supplied owner identifiers. The default secure MCP facade blocks mutating tools and exposes only status and audit verification.
 
-The separate `gii.security` HMAC-SHA256 module is a reference verifier only. It is not integrated with the core or MCP. Its replay set is process-local, non-durable, and not safe for concurrent multi-process enforcement. It does not provide identity, secure key custody, key rotation, revocation persistence, or an atomic authorization transaction.
+The separate `gii.security` HMAC-SHA256 module is a reference verifier only. It is not integrated with the core or MCP. It can optionally use `gii.consent_store.SQLiteConsentStateStore` for durable single-host revocation checks and atomic owner-scoped operation reservations across local processes. The default in-memory fallback is process-local. The SQLite store is not distributed and does not provide identity, secure key custody, key rotation, durable task outcomes, or a complete authorization transaction.
 
 **Therefore: do not expose mutating tools to untrusted clients and do not describe this design as production-secure.**
 
@@ -185,6 +185,6 @@ A security review must examine the transport, identity provider integration, key
 
 ## 12. Non-goals and open decisions
 
-This design does not select an identity provider, database, key-management service, hosting platform, signature algorithm, or retention period. Those choices require deployment requirements and threat-model review. It does not authorize arbitrary code execution, unrestricted agent delegation, cross-user memory access, or silent sharing.
+This design does not select an identity provider, production database, key-management service, hosting platform, signature algorithm, or retention period. A SQLite single-host reference state store has since been added, but it is not a production or distributed database. Those choices require deployment requirements and threat-model review. It does not authorize arbitrary code execution, unrestricted agent delegation, cross-user memory access, or silent sharing.
 
 The architecture is intentionally provider-neutral and should remain usable by self-hosted and low-resource deployments. Provider neutrality must not weaken identity assurance or security controls.
