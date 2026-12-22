@@ -15,7 +15,7 @@ The repository now contains the dependency-free Python reference core, task and 
 ```bash
 python -m unittest discover -s tests -v
 python -m gii.cli validate-manifest examples/gii-manifest.json
-python -m gii.mcp_server  # starts the local MCP stdio server
+gii-mcp  # starts the read-only MCP stdio profile
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
@@ -43,7 +43,7 @@ No agent can grant itself new authority, silently expand scope, or erase audit r
 
 ## Important limitations
 
-This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The MCP stdio adapter implements a limited subset of modern MCP 2026-07-28 (`server/discover`, `tools/list`, `tools/call`) and legacy 2025-11-25 / 2025-03-26 handshake methods. It is a local development integration only; its state is in-memory and it has no authenticated caller identity. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
+This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The default `gii-mcp` command runs a read-only facade exposing status and audit verification only. The lower-level MCP reference adapter implements a limited subset of modern MCP 2026-07-28 (`server/discover`, `tools/list`, `tools/call`) and legacy 2025-11-25 / 2025-03-26 handshake methods; it accepts caller-supplied owner identifiers and has no authenticated identity boundary, so its mutating tools are restricted to isolated development and tests. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
 
 ## Project boundaries
 
