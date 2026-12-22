@@ -337,6 +337,8 @@ def _validate_plan_dependencies(data: dict[str, Any], errors: list[str]) -> None
                 errors.append("steps.depends_on must be a list of step ID strings")
             else:
                 dependencies_by_id[step_id] = dependencies
+                if len(dependencies) != len(set(dependencies)):
+                    errors.append("step dependencies must be unique")
                 if step_id in dependencies:
                     errors.append("a step cannot depend on itself")
         if step.get("side_effect") is True and step.get("requires_human_approval") is not True:
