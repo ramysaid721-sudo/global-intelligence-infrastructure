@@ -89,16 +89,19 @@ export function validateTaskResult(d) {
 }
 
 /** Discovery and health only: this reference node never executes task envelopes. */
-export function createReferenceNode(manifest) {
+export function createReferenceNode(manifest, options = {}) {
   const errors = validateNodeManifest(manifest);
   if (errors.length) throw new TypeError(errors.join("; "));
+  if (!isObject(options)) throw new TypeError("options must be an object");
+  const registry = options.registry;
   const manifestSnapshot = structuredClone(manifest);
   return Object.freeze({
     handle(request) {
       if (!isObject(request) || typeof request.method !== "string") return { id: request?.id ?? null, error: { code: "INVALID_REQUEST", message: "A JSON object with a method is required" } };
       if (request.method === "gii.node.discover") return { id: request.id ?? null, result: { gic_version: GIC_VERSION, manifest: structuredClone(manifestSnapshot) } };
       if (request.method === "gii.node.health") return { id: request.id ?? null, result: { status: "ready", mode: "read-only-discovery" } };
-      return { id: request.id ?? null, error: { code: "METHOD_NOT_SUPPORTED", message: "This reference node exposes discovery and health only" } };
+      if (request.method === "gii.registry.search" && registry && typeof registry.search === "function") return { id: request.id ?? null, result: { entries: registry.search(request.params ?? {}) } };
+      return { id: request.id ?? null, error: { code: "METHOD_NOT_SUPPORTED", message: "This reference node exposes read-only health, node discovery, and optional registry search" } };
     }
   });
 }
