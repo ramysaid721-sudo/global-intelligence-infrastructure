@@ -75,7 +75,8 @@ class Task:
     def transition(self, new_state: TaskState, *, _authority: object | None = None) -> None:
         engine_managed = {
             TaskState.AUTHORIZED, TaskState.RUNNING, TaskState.VERIFIED,
-            TaskState.RECORDED, TaskState.SHARED, TaskState.FAILED,
+            TaskState.RECORDED, TaskState.SHARED, TaskState.REJECTED,
+            TaskState.FAILED, TaskState.CANCELLED,
         }
         if new_state in engine_managed and _authority is not _ENGINE_TOKEN:
             raise AuthorizationError("this transition must be performed by GIIEngine")
@@ -128,6 +129,9 @@ class GIIEngine:
         self.grants: dict[str, ConsentGrant] = {}
         self.tasks: dict[str, Task] = {}
         self.audit: list[dict[str, str]] = []
+        self.evidence_records: dict[str, EvidenceRecord] = {}
+        self.evidence_digests: dict[str, str] = {}
+        self.task_evidence: dict[str, list[str]] = {}
     def add_grant(self, grant: ConsentGrant) -> None:
         self.grants[grant.grant_id] = grant
         self._audit("grant_created", grant.grant_id)
@@ -162,6 +166,73 @@ class GIIEngine:
         grant.authorize(subject_id=task.owner_id, scope=task.required_scope, units=0)
         task.transition(TaskState.RUNNING, _authority=_ENGINE_TOKEN)
         self._audit("task_started", task_id)
+    def verify_task(self, task_id: str, evidence: EvidenceRecord) -> None:
+        task = self.tasks[task_id]
+        if task.state != TaskState.RUNNING:
+            raise ValueError("task must be RUNNING before verification")
+        if not isinstance(evidence, EvidenceRecord):
+            raise TypeError("evidence must be an EvidenceRecord")
+        if not evidence.claim.strip() or not evidence.claim_type.strip() or not evidence.method.strip():
+            raise ValueError("evidence claim, claim_type, and method must be non-empty")
+        if not evidence.sources or not all(isinstance(source, str) and source.strip() for source in evidence.sources):
+            raise ValueError("verified evidence must include non-empty sources")
+        if evidence.verification_status != "verified":
+            raise AuthorizationError("evidence must be explicitly marked verified")
+        if evidence.record_id in self.evidence_records:
+            raise ValueError("evidence record already exists")
+        digest = evidence.digest()
+        self.evidence_records[evidence.record_id] = evidence
+        self.evidence_digests[evidence.record_id] = digest
+        self.task_evidence.setdefault(task_id, []).append(evidence.record_id)
+        task.transition(TaskState.VERIFIED, _authority=_ENGINE_TOKEN)
+        self._audit("task_verified", task_id)
+
+    def verify_evidence_integrity(self, evidence_id: str) -> bool:
+        evidence = self.evidence_records.get(evidence_id)
+        expected = self.evidence_digests.get(evidence_id)
+        return evidence is not None and expected is not None and evidence.digest() == expected
+
+    def record_task(self, task_id: str) -> None:
+        task = self.tasks[task_id]
+        if task.state != TaskState.VERIFIED:
+            raise ValueError("task must be VERIFIED before recording")
+        evidence_ids = self.task_evidence.get(task_id, [])
+        if not evidence_ids or not all(self.verify_evidence_integrity(item) for item in evidence_ids):
+            raise AuthorizationError("task evidence is missing or has changed")
+        task.transition(TaskState.RECORDED, _authority=_ENGINE_TOKEN)
+        self._audit("task_recorded", task_id)
+
+    def share_task(self, task_id: str, grant_id: str) -> None:
+        task = self.tasks[task_id]
+        if task.state != TaskState.RECORDED:
+            raise ValueError("task must be RECORDED before sharing")
+        grant = self.grants[grant_id]
+        if grant.owner_id != task.owner_id:
+            raise AuthorizationError("grant owner mismatch")
+        grant.authorize(subject_id=task.owner_id, scope="task:share", units=1)
+        task.transition(TaskState.SHARED, _authority=_ENGINE_TOKEN)
+        self._audit("task_shared", task_id)
+
+    def fail_task(self, task_id: str, reason: str) -> None:
+        task = self.tasks[task_id]
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("failure reason must be non-empty")
+        task.transition(TaskState.FAILED, _authority=_ENGINE_TOKEN)
+        reason_digest = sha256(reason.strip().encode()).hexdigest()
+        self._audit("task_failed", f"{task_id}:{reason_digest}")
+
+    def cancel_task(self, task_id: str) -> None:
+        task = self.tasks[task_id]
+        task.transition(TaskState.CANCELLED, _authority=_ENGINE_TOKEN)
+        self._audit("task_cancelled", task_id)
+
+    def reject_task(self, task_id: str, reason: str) -> None:
+        task = self.tasks[task_id]
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("rejection reason must be non-empty")
+        task.transition(TaskState.REJECTED, _authority=_ENGINE_TOKEN)
+        reason_digest = sha256(reason.strip().encode()).hexdigest()
+        self._audit("task_rejected", f"{task_id}:{reason_digest}")
     def _audit(self, event: str, ref: str) -> None:
         previous = self.audit[-1]["hash"] if self.audit else "0" * 64
         timestamp = utcnow().isoformat()
