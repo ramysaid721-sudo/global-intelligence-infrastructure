@@ -46,6 +46,9 @@ class GPPPublicationPlannerTests(unittest.TestCase):
         plan["steps"][0]["depends_on"] = ["09"]
         self.assertTrue(validate_publication_plan(plan))
         plan = build_publication_plan(MANIFEST, REQUEST)
+        plan["steps"][5]["depends_on"] = ["02", "02", "03", "04", "05"]
+        self.assertTrue(validate_publication_plan(plan))
+        plan = build_publication_plan(MANIFEST, REQUEST)
         plan["steps"][5]["depends_on"].remove("03")
         self.assertTrue(validate_publication_plan(plan))
 
