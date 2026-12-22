@@ -75,3 +75,10 @@ test("rejects future publication and safely handles malformed search queries", (
   registry.register(entry(), manifest, bytes, now);
   assert.deepEqual(registry.search(null, now), []);
 });
+
+test("rejects future publication and safely handles malformed search queries", () => {
+  const registry = createLocalRegistry();
+  assert.equal(registry.register({ ...entry(), published_at: "2026-12-23T00:00:00Z" }, manifest, bytes, now).ok, false);
+  registry.register(entry(), manifest, bytes, now);
+  assert.deepEqual(registry.search(null, now), []);
+});
