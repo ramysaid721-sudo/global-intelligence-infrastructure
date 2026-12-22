@@ -10,6 +10,7 @@ from .contracts import (
     validate_registry_entry,
 )
 from .publication import validate_project_manifest, validate_publication_request
+from .packaging import verify_artifact_records
 
 
 def _validate_json(path: str, validator, label: str) -> int:
@@ -43,6 +44,9 @@ def main():
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
+    verify_artifacts = sub.add_parser("verify-gpp-artifacts")
+    verify_artifacts.add_argument("root")
+    verify_artifacts.add_argument("manifest")
     args = parser.parse_args()
     if args.command == "validate-manifest":
         try:
@@ -59,6 +63,26 @@ def main():
             print("invalid legacy manifest; missing: " + ", ".join(missing))
             return 1
         print("legacy manifest structure OK (not a trust or authorization validation)")
+        return 0
+    if args.command == "verify-gpp-artifacts":
+        try:
+            manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"could not read JSON: {exc}", file=sys.stderr)
+            return 2
+        errors = validate_project_manifest(manifest)
+        if errors:
+            print("invalid GPP project manifest:")
+            for error in errors:
+                print(f"- {error}")
+            return 1
+        errors = verify_artifact_records(args.root, manifest["artifacts"])
+        if errors:
+            print("GPP artifact verification failed:")
+            for error in errors:
+                print(f"- {error}")
+            return 1
+        print("GPP artifact bytes match manifest digests and sizes")
         return 0
     validators = {
         "validate-gic-node": (validate_node_manifest, "GIC node manifest"),
