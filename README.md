@@ -58,9 +58,9 @@ This is a reference foundation, not a globally running federation, autonomous re
 See [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registry and planner contract](docs/CAPABILITY_REGISTRY_AND_PLANNER.md), [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Build a GII Node](docs/BUILD_A_GII_NODE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
 
 
-The JavaScript reference package also includes a local, in-memory GIC registry
-and a plan-only one-step planner. The registry verifies exact manifest bytes
-against SHA-256 digests and supports capability/protocol discovery, expiry, and
-withdrawal. The planner preserves task/idempotency identifiers and explicitly
-leaves execution unauthorized and consent unverified. Neither component is
+The Python and JavaScript reference packages also include local, in-memory GIC registries
+and plan-only one-step planners. The registry verifies exact manifest bytes
+against SHA-256 digests and support capability/protocol discovery, expiry, and
+withdrawal. The planners preserve task/idempotency identifiers and explicitly
+leave execution unauthorized and consent unverified. Neither implementation is
 authenticated, persistent, distributed, or hosted.
