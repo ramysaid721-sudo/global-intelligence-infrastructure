@@ -18,6 +18,7 @@ python -m gii.cli validate-manifest examples/gii-manifest.json
 gii validate-gic-node examples/gic-node-manifest.json
 gii validate-gic-task examples/gic-task-envelope.json
 gii validate-gic-result examples/gic-task-result.json
+gii validate-gic-registry-entry examples/gic-registry-entry.json
 gii-mcp  # starts the read-only MCP stdio profile
 ```
 
