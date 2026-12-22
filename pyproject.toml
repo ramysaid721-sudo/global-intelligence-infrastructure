@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gii-core"
-version = "0.2.1"
+version = "0.3.0"
 description = "Dependency-free reference core for Global Intelligence Infrastructure"
 requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
@@ -12,6 +12,7 @@ authors = [{name = "GII contributors"}]
 
 [project.scripts]
 gii = "gii.cli:main"
+gii-mcp = "gii.mcp_server:main"
 
 [tool.setuptools]
 packages = ["gii"]
