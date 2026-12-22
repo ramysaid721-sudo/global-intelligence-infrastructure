@@ -1,0 +1,19 @@
+{
+  "upbe_version": "0.1",
+  "build_id": "urn:gii:build:research-toolkit-demo",
+  "idempotency_key": "build-research-toolkit-demo-v1",
+  "project_id": "urn:gii:project:research-toolkit-demo",
+  "goal": "Produce a reviewed, documented, testable open-source research toolkit.",
+  "created_by_node_id": "urn:gii:node:example-planner",
+  "stages": [
+    {"stage_id":"research","role":"researcher","task":"Collect sources and produce a claim-evidence matrix.","input_refs":["ref:project-brief"],"output_artifact_refs":["artifact:research-matrix"],"depends_on":[],"required_scopes":["research:public_sources"],"acceptance_criteria":["Every material claim has a source.","Unknowns are explicit."],"side_effect":false,"requires_human_review":true},
+    {"stage_id":"architecture","role":"systems_architect","task":"Define component boundaries, interfaces, and threat model.","input_refs":["ref:project-brief","artifact:research-matrix"],"output_artifact_refs":["artifact:architecture"],"depends_on":[],"required_scopes":["project:design"],"acceptance_criteria":["Interfaces are versioned.","Trust boundaries are documented."],"side_effect":false,"requires_human_review":true},
+    {"stage_id":"implementation","role":"software_engineer","task":"Generate implementation from the approved architecture.","input_refs":["artifact:architecture","artifact:research-matrix"],"output_artifact_refs":["artifact:source"],"depends_on":["architecture","research"],"required_scopes":["project:write_artifacts"],"acceptance_criteria":["Implementation matches approved interfaces."],"side_effect":false,"requires_human_review":true},
+    {"stage_id":"security_review","role":"security_reviewer","task":"Independently review implementation and threat model.","input_refs":["artifact:architecture","artifact:source"],"output_artifact_refs":["artifact:security-report"],"depends_on":["architecture","research"],"required_scopes":["project:review"],"acceptance_criteria":["Findings include severity and remediation."],"side_effect":false,"requires_human_review":true},
+    {"stage_id":"verification","role":"testing_verification","task":"Run or specify tests and attach reproducible evidence.","input_refs":["artifact:source","artifact:security-report"],"output_artifact_refs":["artifact:test-report"],"depends_on":["implementation","security_review"],"required_scopes":["project:verify"],"acceptance_criteria":["Results include environment and exact command.","Unrun tests are labelled unverified."],"side_effect":false,"requires_human_review":true},
+    {"stage_id":"packaging","role":"documentation","task":"Assemble source, documentation, licenses, and verification evidence.","input_refs":["artifact:source","artifact:security-report","artifact:test-report"],"output_artifact_refs":["artifact:release-candidate"],"depends_on":["verification"],"required_scopes":["project:package"],"acceptance_criteria":["Included files have provenance and integrity hashes."],"side_effect":false,"requires_human_review":true}
+  ],
+  "budget": {"max_stages":12,"max_retries_per_stage":1},
+  "privacy": {"private_data_shared_by_default":false,"input_mode":"references_only"},
+  "execution_policy": {"plan_only":true,"execution_authorized":false,"human_approval_required":true,"external_side_effects_performed":false}
+}
