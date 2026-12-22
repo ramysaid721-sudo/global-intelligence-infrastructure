@@ -50,11 +50,13 @@ class MCPServerTests(unittest.TestCase):
         self.assertIn("tools", result["capabilities"])
         self.assertGreater(result["ttlMs"], 0)
         self.assertEqual(result["cacheScope"], "public")
+        self.assertEqual(result["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "0.4.0")
 
     def test_modern_tools_list_has_cache_hints_and_result_type(self):
         result = self.modern_request("tools/list")["result"]
         self.assertEqual(result["resultType"], "complete")
         self.assertEqual(result["cacheScope"], "public")
+        self.assertEqual(result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"], "gii-reference-server")
         self.assertTrue(result["tools"])
 
     def test_modern_tools_call_uses_current_parameter_shape(self):
@@ -62,10 +64,19 @@ class MCPServerTests(unittest.TestCase):
         self.assertEqual(response["result"]["resultType"], "complete")
         self.assertFalse(response["result"]["isError"] if "isError" in response["result"] else False)
         self.assertEqual(response["result"]["structuredContent"]["production_ready"], False)
+        self.assertEqual(response["result"]["_meta"]["io.modelcontextprotocol/serverInfo"]["version"], "0.4.0")
 
     def test_modern_request_without_client_capabilities_is_rejected(self):
         response = self.server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {
             "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}})
+        self.assertEqual(response["error"]["code"], -32602)
+
+    def test_modern_request_rejects_non_object_client_capabilities(self):
+        response = self.server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {
+            "_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientCapabilities": [],
+            }}})
         self.assertEqual(response["error"]["code"], -32602)
 
     def test_unsupported_protocol_version_returns_standard_error(self):
