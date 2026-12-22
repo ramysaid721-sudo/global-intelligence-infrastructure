@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from gii.build import build_workflow_plan, validate_build_workflow
+from gii.build import (\n    build_plan_digest, build_workflow_plan, canonical_plan_json,\n    validate_build_workflow,\n)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = json.loads(
@@ -137,6 +137,18 @@ class UPBEWorkflowTests(unittest.TestCase):
             )
         )
         self.assertEqual(build_workflow_plan(EXAMPLE), golden)
+
+    def test_plan_digest_is_deterministic_and_64_hex(self):
+        digest = build_plan_digest(EXAMPLE)
+        self.assertEqual(digest, build_plan_digest(copy.deepcopy(EXAMPLE)))
+        self.assertEqual(len(digest), 64)
+        self.assertTrue(all(char in "0123456789abcdef" for char in digest))
+
+    def test_canonical_json_rejects_floats_and_surrogates(self):
+        with self.assertRaises(ValueError):
+            canonical_plan_json({"unsafe": 1.5})
+        with self.assertRaises(ValueError):
+            canonical_plan_json({"unsafe": "\\ud800"})
 
     def test_missing_required_scopes_is_rejected(self):
         data = copy.deepcopy(EXAMPLE)
