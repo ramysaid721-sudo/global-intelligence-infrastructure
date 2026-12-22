@@ -9,7 +9,7 @@ Last reviewed: 2026-12-22
 - Example manifest and task, consent, evidence, and manifest schemas.
 - Architecture, governance, security, contribution, integration, MCP limitations, and status documentation.
 - ACE and ICIF adapter contracts, onboarding guide, roadmap, and agent instructions.
-- Apache-2.0 license and GitHub Actions test workflow.
+- Apache-2.0 license, GitHub Actions test workflow, and a minimal permissionless hosted-runner diagnostic workflow.
 
 ## Verification evidence
 
@@ -19,7 +19,9 @@ Last reviewed: 2026-12-22
 - The MCP adapter now enforces the input schemas it advertises: required properties, rejection of additional properties, primitive types (including rejecting booleans where integers are required), minimum lengths/counts, and string array items. Invalid non-object JSON-RPC params and unsupported JSON-RPC versions are rejected as invalid requests; JSON-RPC notifications without an id receive no response.
 - GitHub Actions runs 20–24 failed before a runner was assigned. Run 24 showed runner_id=0 and an empty steps array; this does not establish a code-test failure.
 - Runs 25–28 also completed with failure before runner allocation. The latest inspected job (run 28) had runner_id=0, an empty steps array, and no runner name. The repeated pattern across both ubuntu-latest and ubuntu-22.04 strongly indicates a GitHub Actions runner provisioning/availability issue, but the exact platform-side cause is not exposed by the available job metadata.
-- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. The exact GitHub-side provisioning cause is still unknown. Runs 29–68 were observed completing as failures with empty job-step arrays. The latest inspected jobs (runs 66–68) also had no executed steps; no successful test execution has been observed. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
+- The test workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above.
+- Added `.github/workflows/runner-probe.yml`, a deliberately minimal public-repository workflow using `ubuntu-latest`, no actions, and `permissions: {}`. On commit `cf2dbed9`, both the probe (run 1, job 157449541911) and normal tests (run 69, job 157449542528) failed before execution: both had `runner_id=0`, empty `runner_name`, and `steps=[]`. This strongly isolates the issue to hosted-runner allocation or account/repository-level eligibility rather than GII test code or third-party actions. The exact cause is still unknown.
+- GitHub's public status page reported Actions operational and no incident for 2026-12-22 at the time checked; this does not rule out account-specific restrictions or a localized provisioning issue. Runs 29–68 were observed completing as failures with empty job-step arrays. The latest inspected jobs (runs 66–68) also had no executed steps; no successful test execution has been observed. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
 
 ## Current implementation boundaries
 
@@ -34,7 +36,7 @@ Last reviewed: 2026-12-22
 
 ## Next steps
 
-- Diagnose the persistent GitHub Actions job-provisioning failure through repository/account-side checks; the available connector exposes no runner allocation logs.
+- Diagnose the hosted-runner allocation failure using the permissionless control workflow evidence; check repository/account Actions eligibility, billing/usage restrictions, and any run-level annotations in GitHub UI or Support. The connector cannot inspect account billing restrictions or check-run annotations.
 - Obtain a successful remote CI run and execute the test steps before claiming cloud verification.
 - Execute the 28 MCP adapter tests and expand protocol conformance tests against target MCP clients.
 - Review workflow and dependency supply-chain risks.
