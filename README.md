@@ -43,7 +43,7 @@ No agent can grant itself new authority, silently expand scope, or erase audit r
 
 ## Important limitations
 
-This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The MCP stdio adapter implements a limited subset of modern MCP 2026-07-28 (`server/discover`, `tools/list`, `tools/call`) and legacy 2025-03-26 handshake methods. It is a local development integration only; its state is in-memory and it has no authenticated caller identity. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
+This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The MCP stdio adapter implements a limited subset of modern MCP 2026-07-28 (`server/discover`, `tools/list`, `tools/call`) and legacy 2025-11-25 / 2025-03-26 handshake methods. It is a local development integration only; its state is in-memory and it has no authenticated caller identity. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
 
 ## Project boundaries
 
