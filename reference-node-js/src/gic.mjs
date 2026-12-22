@@ -87,3 +87,67 @@ export function createReferenceNode(manifest) {
     }
   });
 }
+
+import { createHash } from "node:crypto";
+
+const registryStatuses = new Set(["active", "withdrawn"]);
+
+/** Validate a registry pointer. This does not authenticate its publisher. */
+export function validateRegistryEntry(d) {
+  const e = [];
+  if (!isObject(d)) return ["registry entry must be an object"];
+  if (d.gic_version !== GIC_VERSION) e.push("gic_version must equal 1.0");
+  for (const k of ["registry_entry_id", "node_id", "manifest_uri"]) if (!nonempty(d[k])) e.push(`${k} must be a non-empty string`);
+  if (nonempty(d.manifest_uri)) {
+    try { const u = new URL(d.manifest_uri); if (!["https:", "http:"].includes(u.protocol)) e.push("manifest_uri must use HTTP(S)"); }
+    catch { e.push("manifest_uri must be a valid absolute URI"); }
+  }
+  if (typeof d.manifest_digest !== "string" || !/^[a-f0-9]{64}$/.test(d.manifest_digest)) e.push("manifest_digest must be 64 lowercase hexadecimal characters");
+  for (const k of ["published_at", "expires_at"]) if (!timestamp(d[k])) e.push(`${k} must be an ISO-8601 timestamp with timezone`);
+  if (!registryStatuses.has(d.status)) e.push("status must be active or withdrawn");
+  if (timestamp(d.published_at) && timestamp(d.expires_at) && Date.parse(d.expires_at) <= Date.parse(d.published_at)) e.push("expires_at must be later than published_at");
+  return e;
+}
+
+/**
+ * Process-local discovery registry for tests and local prototypes.
+ * manifestBytes must be the exact UTF-8 bytes whose digest is in the entry.
+ * This registry is neither authenticated nor persistent nor distributed.
+ */
+export function createLocalRegistry() {
+  const records = new Map();
+  return Object.freeze({
+    register(entry, manifest, manifestBytes, now = Date.now()) {
+      const errors = validateRegistryEntry(entry);
+      if (errors.length) return { ok: false, errors };
+      if (!isObject(manifest) || validateNodeManifest(manifest).length) return { ok: false, errors: ["manifest is structurally invalid"] };
+      if (manifest.node_id !== entry.node_id) return { ok: false, errors: ["registry node_id does not match manifest node_id"] };
+      if (entry.status !== "active") return { ok: false, errors: ["only active entries can be registered"] };
+      if (Date.parse(entry.expires_at) <= now) return { ok: false, errors: ["registry entry is expired"] };
+      if (typeof manifestBytes !== "string" && !Buffer.isBuffer(manifestBytes)) return { ok: false, errors: ["manifestBytes must be UTF-8 text or Buffer"] };
+      const actual = createHash("sha256").update(manifestBytes).digest("hex");
+      if (actual !== entry.manifest_digest) return { ok: false, errors: ["manifest digest mismatch"] };
+      const key = entry.registry_entry_id;
+      if (records.has(key)) return { ok: false, errors: ["registry_entry_id already exists"] };
+      records.set(key, { entry: structuredClone(entry), manifest: structuredClone(manifest) });
+      return { ok: true, registry_entry_id: key };
+    },
+    withdraw(registryEntryId) {
+      const record = records.get(registryEntryId);
+      if (!record) return { ok: false, error: "not found" };
+      record.entry.status = "withdrawn";
+      return { ok: true };
+    },
+    search(query = {}, now = Date.now()) {
+      const matches = [];
+      for (const { entry, manifest } of records.values()) {
+        if (entry.status !== "active" || Date.parse(entry.expires_at) <= now) continue;
+        if (query.node_id && entry.node_id !== query.node_id) continue;
+        if (query.capability_id && !manifest.capabilities.some(c => c.id === query.capability_id && (!query.capability_version || c.version === query.capability_version))) continue;
+        if (query.protocol_id && !manifest.protocols.some(p => p.id === query.protocol_id && (!query.protocol_version || p.version === query.protocol_version))) continue;
+        matches.push({ entry: structuredClone(entry), manifest: structuredClone(manifest), trust_level: "self-declared; digest-checked; publisher-unauthenticated" });
+      }
+      return matches;
+    }
+  });
+}
