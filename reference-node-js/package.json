@@ -1,0 +1,9 @@
+{
+  "name": "@gii/reference-node",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Dependency-free JavaScript reference node for GIC 1.0",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" }
+}
