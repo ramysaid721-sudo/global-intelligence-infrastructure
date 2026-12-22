@@ -5,33 +5,38 @@ Last reviewed: 2026-12-22
 ## Published to the public repository
 
 - Python reference core, CLI, package metadata, and unit tests.
+- Minimal dependency-free MCP stdio adapter with status, consent grant, task planning, authorization, start, and audit verification tools.
 - Example manifest and task, consent, evidence, and manifest schemas.
-- Architecture, governance, security, contribution, and integration documentation.
+- Architecture, governance, security, contribution, integration, MCP limitations, and status documentation.
 - ACE and ICIF adapter contracts, onboarding guide, roadmap, and agent instructions.
 - Apache-2.0 license and GitHub Actions test workflow.
 
 ## Verification evidence
 
 - The original foundation archive passed 15/15 unit tests and manifest validation.
-- The hardened source passed 21/21 unit tests, manifest validation, and Python bytecode compilation in a local review checkout.
-- GitHub Actions runs were created but failed before a runner was assigned: job metadata showed runner_id=0 and no executed steps. This does not establish a code-test failure; remote CI remains unverified.
-- The workflow runner label was changed from ubuntu-latest to ubuntu-22.04 as a troubleshooting step; the new run has not yet been confirmed.
+- The hardened 0.2.1 source passed 21/21 unit tests, manifest validation, and Python bytecode compilation in a local review checkout before the MCP adapter was added.
+- Seven MCP adapter tests have been added, but have not yet been executed in a local checkout in this session.
+- GitHub Actions runs 20–24 failed before a runner was assigned. Run 24 showed runner_id=0 and an empty steps array; this does not establish a code-test failure.
+- Runs 25 and 26 were queued at the latest inspection after the MCP and engine changes. Their outcome is not yet known.
+- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not yet confirmed successful.
 
-## Not implemented
+## Current implementation boundaries
 
-- No live MCP/A2A service or model-provider adapter.
+- The MCP adapter implements initialize, ping, tools/list, and tools/call over stdio. It is a local reference integration, not a production MCP service.
+- MCP server state is in-memory and is lost at process exit.
+- MCP callers are not authenticated; owner and subject fields are data, not identity proof.
+- Consent grants are not cryptographically signed; there is no key management or replay protection.
+- Audit hash chaining is mutable in memory and is not immutable storage.
 - Task authorization is revalidated at task start; direct task transitions into AUTHORIZED/RUNNING are blocked by the reference API.
-- No production identity provider, cryptographic grant signatures, key management, or replay protection.
-- ACE is not a durable encrypted memory service.
-- No distributed compute network, production database, or globally running federation.
-- ICIF-Next and ACE source trees have not been merged.
+- No production identity provider, durable encrypted memory, distributed compute network, production database, or globally running federation.
+- ICIF-Next and ACE source trees have not been merged; live adapters for them are not implemented.
 
 ## Next steps
 
-- Diagnose GitHub Actions runner allocation and obtain one successful remote CI run.
+- Obtain a successful remote CI run and diagnose any runner-allocation failures.
+- Execute the newly added MCP adapter tests and expand protocol conformance tests against target MCP clients.
 - Review workflow and dependency supply-chain risks.
-- Add integration tests for consent expiry, revocation, owner isolation, and audit integrity.
-- Implement authenticated identities and cryptographically signed consent grants.
+- Add cryptographically signed consent grants, authenticated caller identities, and replay protection.
 - Implement durable encrypted memory with export, deletion, retention, and recovery tests.
 - Build and test actual ICIF-Next and ACE adapters against canonical source versions.
 - Publish a tagged release only after CI and security review pass.
