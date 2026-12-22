@@ -1,0 +1,66 @@
+import unittest
+from datetime import datetime, timedelta, timezone
+from gii.core import (AuthorizationError, ConsentGrant, EvidenceRecord, GIIEngine,
+                      MemoryVault, Task, TaskState)
+
+def grant(owner="alice", scopes=None, budget=10, expiry=None):
+    return ConsentGrant(owner_id=owner, subject_id=owner, scopes=scopes or ["research:execute", "memory:read", "memory:write"],
+                        expires_at=expiry or datetime.now(timezone.utc) + timedelta(hours=1),
+                        cumulative_budget=budget)
+
+class ConsentTests(unittest.TestCase):
+    def test_scope_required(self):
+        with self.assertRaises(AuthorizationError): grant(scopes=["memory:read"]).authorize("alice", "compute:execute")
+    def test_expiry(self):
+        with self.assertRaises(AuthorizationError): grant(expiry=datetime.now(timezone.utc) - timedelta(seconds=1)).authorize("alice", "memory:read")
+    def test_revocation(self):
+        g = grant(); g.revoke()
+        with self.assertRaises(AuthorizationError): g.authorize("alice", "memory:read")
+    def test_subject_mismatch(self):
+        with self.assertRaises(AuthorizationError): grant().authorize("bob", "memory:read")
+    def test_cumulative_budget(self):
+        g = grant(budget=2); g.authorize("alice", "memory:read", 2)
+        with self.assertRaises(AuthorizationError): g.authorize("alice", "memory:read", 1)
+    def test_negative_units(self):
+        with self.assertRaises(ValueError): grant().authorize("alice", "memory:read", -1)
+
+class TaskTests(unittest.TestCase):
+    def test_authorization_gate(self):
+        engine = GIIEngine(); task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        with self.assertRaises(ValueError): task.transition(TaskState.RUNNING)
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        engine.add_grant(grant()); engine.authorize_task(task.task_id, next(iter(engine.grants)))
+        self.assertEqual(task.state, TaskState.AUTHORIZED)
+    def test_owner_mismatch(self):
+        engine = GIIEngine(); task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        g = grant(owner="bob"); engine.add_grant(g)
+        with self.assertRaises(AuthorizationError): engine.authorize_task(task.task_id, g.grant_id)
+    def test_terminal_state(self):
+        t = Task("alice", "r", "d", "research:execute"); t.transition(TaskState.REJECTED)
+        with self.assertRaises(ValueError): t.transition(TaskState.PLANNED)
+
+class MemoryTests(unittest.TestCase):
+    def test_owner_isolation(self):
+        vault = MemoryVault(); ga = grant("alice"); gb = grant("bob")
+        vault.put("alice", "secret", "A", ga)
+        self.assertIsNone(vault.get("bob", "secret", gb))
+    def test_cross_owner_write_denied(self):
+        with self.assertRaises(AuthorizationError): MemoryVault().put("bob", "x", "secret", grant("alice"))
+    def test_proposal_requires_acceptance(self):
+        vault = MemoryVault(); g = grant(); pid = vault.propose("alice", "goal", "new")
+        self.assertIsNone(vault.get("alice", "goal", g)); vault.accept("alice", pid, g)
+        self.assertEqual(vault.get("alice", "goal", g), "new")
+    def test_cross_owner_proposal_accept_denied(self):
+        pid = MemoryVault().propose("alice", "x", "v")
+        with self.assertRaises(AuthorizationError): MemoryVault().accept("bob", pid, grant("bob"))
+
+class EvidenceTests(unittest.TestCase):
+    def test_digest_stable(self):
+        e = EvidenceRecord("claim", "hypothesis", ["source"], "review")
+        self.assertEqual(e.digest(), e.digest())
+    def test_claim_types_are_explicit(self):
+        e = EvidenceRecord("claim", "hypothesis", [], "analysis")
+        self.assertEqual(e.verification_status, "unverified")
+
+if __name__ == "__main__": unittest.main()
