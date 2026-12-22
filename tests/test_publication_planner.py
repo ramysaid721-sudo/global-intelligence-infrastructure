@@ -12,6 +12,18 @@ REQUEST = json.loads((ROOT / "examples/gpp-publication-request.json").read_text(
 
 
 class GPPPublicationPlannerTests(unittest.TestCase):
+    def test_publication_plan_validator_accepts_shared_example(self):
+        from gii.publication import validate_publication_plan
+        expected = json.loads((ROOT / "examples/gpp-publication-plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_publication_plan(expected), [])
+
+    def test_publication_plan_validator_rejects_authorized_or_effectful_plan(self):
+        from gii.publication import validate_publication_plan
+        plan = build_publication_plan(MANIFEST, REQUEST)
+        plan["execution_authorized"] = True
+        plan["external_side_effects_performed"] = True
+        self.assertTrue(validate_publication_plan(plan))
+
     def test_matches_shared_publication_plan_example(self):
         expected = json.loads((ROOT / "examples/gpp-publication-plan.json").read_text(encoding="utf-8"))
         self.assertEqual(build_publication_plan(MANIFEST, REQUEST), expected)
