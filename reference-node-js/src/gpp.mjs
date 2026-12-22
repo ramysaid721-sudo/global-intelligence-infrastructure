@@ -79,3 +79,45 @@ export function validatePublicationRequest(document) {
   if (containsSecretKey(document)) errors.push("publication requests must not contain credentials or secret fields");
   return errors;
 }
+
+export function validatePublicationReceipt(document) {
+  const errors = [];
+  if (!isObject(document)) return ["publication receipt must be an object"];
+  if (document.gpp_version !== GPP_VERSION) errors.push("gpp_version must equal 1.0");
+  for (const field of ["publication_id", "idempotency_key", "actor_id", "completed_at"]) {
+    if (!nonempty(document[field])) errors.push(field + " must be a non-empty string");
+  }
+  if (!["github", "gitlab", "huggingface", "generic"].includes(document.platform)) errors.push("platform must be github, gitlab, huggingface, or generic");
+  if (!["create_repository", "create_branch", "commit_files", "open_pull_request", "create_release", "update_existing_project"].includes(document.operation)) errors.push("operation is not supported");
+  if (!["succeeded", "failed", "partial"].includes(document.status)) errors.push("status must be succeeded, failed, or partial");
+  if (nonempty(document.completed_at)) {
+    const pattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+    if (!pattern.test(document.completed_at) || Number.isNaN(Date.parse(document.completed_at))) errors.push("completed_at must be an ISO-8601 timestamp with timezone");
+  }
+  if (document.status === "succeeded") {
+    for (const field of ["repository_url", "revision_id", "approval_ref"]) if (!nonempty(document[field])) errors.push(field + " must be a non-empty string");
+    if (nonempty(document.repository_url) && !/^https?:\\/\\/[^\\s/]+/i.test(document.repository_url)) errors.push("repository_url must be an absolute HTTP(S) URL");
+  }
+  const artifacts = document.artifacts ?? [];
+  if (!Array.isArray(artifacts)) errors.push("artifacts must be a list");
+  else {
+    const seen = new Set();
+    artifacts.forEach((artifact, index) => {
+      if (!isObject(artifact)) { errors.push("artifacts[" + index + "] must be an object"); return; }
+      if (!safePath(artifact.path)) errors.push("artifacts[" + index + "].path must be a safe relative path");
+      if (nonempty(artifact.path)) {
+        if (seen.has(artifact.path)) errors.push("duplicate receipt artifact path: " + artifact.path);
+        seen.add(artifact.path);
+      }
+      if (!sha256(artifact.sha256)) errors.push("artifacts[" + index + "].sha256 must be 64 lowercase hexadecimal characters");
+    });
+  }
+  const forbidden = new Set(["credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"]);
+  const containsSecretKey = value => {
+    if (Array.isArray(value)) return value.some(containsSecretKey);
+    if (!isObject(value)) return false;
+    return Object.entries(value).some(([key, child]) => forbidden.has(key.toLowerCase()) || containsSecretKey(child));
+  };
+  if (containsSecretKey(document)) errors.push("publication receipts must not contain credentials or secret fields");
+  return errors;
+}
