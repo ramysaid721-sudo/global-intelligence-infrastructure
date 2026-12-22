@@ -1,30 +1,53 @@
 # Global Intelligence Infrastructure (GII)
 
-Open, consent-based infrastructure for coordinating AI agents, research workflows, evidence, and shared capabilities.
+**Status:** open-source reference foundation / alpha  
+**Foundation version:** 0.2.1  
+**License:** Apache-2.0
 
-GII is being developed as an open reference architecture. The repository currently contains the project entry point and status documentation; the full v0.2.1 source archive has been prepared and tested separately, but has **not yet been committed to this repository**.
+GII is an open, consent-based architecture for coordinating AI models, agents, research workflows, evidence, tools, projects, and people.
 
-## Current status
+## Published foundation
 
-- Repository visibility: public.
-- Foundation package: v0.2.1 prepared.
-- Local validation: 15/15 unit tests passed; manifest validation passed.
-- Source tree publication: pending.
-- Live model/provider federation: not implemented.
-- Production identity, cryptographic consent signatures, durable encrypted memory, and distributed compute: not implemented.
+The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, and a GitHub Actions workflow.
 
-## Design priorities
+## Quick start
 
-- Explicit, scoped, expiring, revocable consent.
-- User-owned private memory; no cross-user access by default.
-- Least privilege, auditability, and human approval for high-impact actions.
-- Open participation without requiring paid subscriptions, institutional affiliation, or powerful hardware.
-- Evidence provenance and clear separation of facts, hypotheses, and unknowns.
+```bash
+python -m unittest discover -s tests -v
+python -m gii.cli validate-manifest examples/gii-manifest.json
+```
 
-## Project documents
+Runtime core has no third-party dependencies. Python 3.10 or newer is required.
 
-See [STATUS.md](docs/STATUS.md) for the publication checklist and [ROADMAP.md](docs/ROADMAP.md) for planned development.
+## Seven engines
 
-## License
+1. Global Content Intelligence
+2. Global Research Intelligence
+3. Global Challenges & Awards
+4. Global Investment Intelligence
+5. Global Compute Federation (consent-based only)
+6. Collective Knowledge & Capability Improvement
+7. Global Welfare & Governance Intelligence
 
-Apache-2.0. See [LICENSE](LICENSE) once the source package is published.
+## Autonomy levels
+
+- A0 Assist
+- A1 Discover
+- A2 Plan
+- A3 Execute within a granted scope
+- A4 Propose improvements to tools/workflows
+- A5 Coordinate long-horizon work only within delegated authority
+
+No agent can grant itself new authority, silently expand scope, or erase audit records. High-impact and irreversible actions require human approval.
+
+## Important limitations
+
+This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, MCP server, A2A service, or live compute marketplace. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
+
+## Project boundaries
+
+- ICIF-Next remains a separately versioned protocol; a live adapter and source-level merge are not yet included.
+- ACE is represented by a privacy boundary and reference interface, not a production memory service.
+- The private browser-automation project remains separate; no private source or secrets are included.
+
+See [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), and [engineering status](docs/STATUS.md).
