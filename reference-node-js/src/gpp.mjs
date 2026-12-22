@@ -81,7 +81,21 @@ export function validatePublicationRequest(document) {
   else {
     if (!["github", "gitlab", "huggingface", "generic"].includes(target.platform)) errors.push("target.platform must be github, gitlab, huggingface, or generic");
     if (!["create_repository", "create_branch", "commit_files", "open_pull_request", "create_release", "update_existing_project"].includes(target.operation)) errors.push("target.operation is not supported");
+    if (!nonempty(target.namespace)) errors.push("target.namespace must be a non-empty string");
     if (!nonempty(target.repository_name)) errors.push("target.repository_name must be a non-empty string");
+    const options = target.options ?? {};
+    if (!isObject(options)) errors.push("target.options must be an object");
+    else {
+      const requiredOptions = {
+        create_repository: [],
+        create_branch: ["branch_name"],
+        commit_files: ["branch_name", "commit_message"],
+        open_pull_request: ["head_branch", "base_branch", "title"],
+        create_release: ["tag_name", "release_title"],
+        update_existing_project: ["branch_name", "commit_message"]
+      }[target.operation] ?? [];
+      for (const field of requiredOptions) if (!nonempty(options[field])) errors.push("target.options." + field + " must be a non-empty string");
+    }
     if (!["public", "private", "unlisted"].includes(target.visibility)) errors.push("target.visibility must be public, private, or unlisted");
   }
   const approval = document.approval;
