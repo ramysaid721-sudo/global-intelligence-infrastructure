@@ -52,8 +52,11 @@ class MemoryTests(unittest.TestCase):
         self.assertIsNone(vault.get("alice", "goal", g)); vault.accept("alice", pid, g)
         self.assertEqual(vault.get("alice", "goal", g), "new")
     def test_cross_owner_proposal_accept_denied(self):
-        pid = MemoryVault().propose("alice", "x", "v")
-        with self.assertRaises(AuthorizationError): MemoryVault().accept("bob", pid, grant("bob"))
+        vault = MemoryVault()
+        pid = vault.propose("alice", "x", "v")
+        with self.assertRaises(AuthorizationError):
+            vault.accept("bob", pid, grant("bob"))
+        self.assertIsNone(vault.get("alice", "x", grant("alice")))
 
 class EvidenceTests(unittest.TestCase):
     def test_digest_stable(self):
