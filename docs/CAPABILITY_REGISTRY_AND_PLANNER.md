@@ -22,7 +22,7 @@ A GIC registry entry contains:
 - `registry_entry_id`: unique identifier for this publication.
 - `status`: `active` or `withdrawn`.
 
-The digest detects content mismatch; it does not authenticate the publisher.
+The digest detects content mismatch; it does not authenticate the publisher. The Python and JavaScript implementations expose structural registry-entry validators; only the JavaScript prototype currently implements the in-memory registry operations.
 A registry implementation should retain publication history and tombstones,
 apply expiry, rate limits, abuse controls, and privacy-preserving logs. Do not
 publish private endpoints, personal memory, secrets, or sensitive capability
