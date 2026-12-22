@@ -113,6 +113,8 @@ class SafePlannerTests(unittest.TestCase):
         self.assertEqual(self.planner.plan({"task_id": "x"}, NOW)["status"], "invalid")
         request = dict(self.request, timeout_seconds=float("inf"))
         self.assertEqual(self.planner.plan(request, NOW)["status"], "invalid")
+        request = dict(self.request, timeout_seconds=10 ** 1000)
+        self.assertEqual(self.planner.plan(request, NOW)["status"], "invalid")
 
 
 if __name__ == "__main__":
