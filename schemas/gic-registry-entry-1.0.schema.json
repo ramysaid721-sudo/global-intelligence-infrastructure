@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gii:gic:schemas:registry-entry:1.0",
+  "title": "GIC Registry Entry 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["gic_version", "registry_entry_id", "node_id", "manifest_uri", "manifest_digest", "published_at", "expires_at", "status"],
+  "properties": {
+    "gic_version": { "const": "1.0" },
+    "registry_entry_id": { "type": "string", "minLength": 1 },
+    "node_id": { "type": "string", "minLength": 1 },
+    "manifest_uri": { "type": "string", "format": "uri" },
+    "manifest_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "published_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["active", "withdrawn"] }
+  }
+}
