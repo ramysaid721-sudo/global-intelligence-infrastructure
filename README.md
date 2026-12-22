@@ -1,14 +1,14 @@
 # Global Intelligence Infrastructure (GII)
 
 **Status:** open-source reference foundation / alpha  
-**Foundation version:** 0.3.0  
+**Foundation version:** 0.4.0  
 **License:** Apache-2.0
 
 GII is an open, consent-based architecture for coordinating AI models, agents, research workflows, evidence, tools, projects, and people.
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models with execution-time consent revalidation, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, a minimal MCP stdio reference adapter, and a GitHub Actions workflow.
+The repository now contains the dependency-free Python reference core, task and consent models with execution-time consent revalidation, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, a limited modern/legacy MCP stdio reference adapter, and a GitHub Actions workflow.
 
 ## Quick start
 
@@ -43,7 +43,7 @@ No agent can grant itself new authority, silently expand scope, or erase audit r
 
 ## Important limitations
 
-This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The new MCP stdio adapter is a local development integration only; its state is in-memory and it has no authenticated caller identity. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
+This is a reference foundation, not a globally running federation, autonomous research network, trained model, hosted database, production MCP service, A2A service, or live compute marketplace. The MCP stdio adapter implements a limited subset of modern MCP 2026-07-28 (`server/discover`, `tools/list`, `tools/call`) and legacy 2025-03-26 handshake methods. It is a local development integration only; its state is in-memory and it has no authenticated caller identity. It does not connect to model providers by itself. Production use requires authenticated identities, cryptographic authorization, durable encrypted storage, adapter conformance, deployment, and independent security review.
 
 ## Project boundaries
 
