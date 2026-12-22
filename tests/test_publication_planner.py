@@ -24,6 +24,14 @@ class GPPPublicationPlannerTests(unittest.TestCase):
         plan["external_side_effects_performed"] = True
         self.assertTrue(validate_publication_plan(plan))
 
+    def test_validator_handles_wrong_types_without_raising(self):
+        from gii.publication import validate_publication_plan
+        plan = build_publication_plan(MANIFEST, REQUEST)
+        plan["platform"] = []
+        plan["operation"] = {}
+        plan["visibility"] = []
+        self.assertTrue(validate_publication_plan(plan))
+
     def test_matches_shared_publication_plan_example(self):
         expected = json.loads((ROOT / "examples/gpp-publication-plan.json").read_text(encoding="utf-8"))
         self.assertEqual(build_publication_plan(MANIFEST, REQUEST), expected)
