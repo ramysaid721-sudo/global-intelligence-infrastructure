@@ -92,6 +92,33 @@ class SignedConsentTests(unittest.TestCase):
         with self.assertRaises(ConsentVerificationError):
             self.verifier.verify(self.envelope, **kwargs)
 
+    def test_fresh_nonce_does_not_bypass_operation_replay_guard(self):
+        self.verifier.verify(
+            self.envelope,
+            authenticated_owner_id="owner-1",
+            subject_id="agent-1",
+            scope="research:read",
+            operation_id="op-fixed",
+            now=self.now,
+        )
+        fresh_envelope = sign_consent(
+            key=self.key,
+            owner_id="owner-1",
+            subject_id="agent-1",
+            scopes=["research:read"],
+            expires_at=self.now + timedelta(hours=1),
+            nonce="fresh-nonce",
+        )
+        with self.assertRaises(ConsentVerificationError):
+            self.verifier.verify(
+                fresh_envelope,
+                authenticated_owner_id="owner-1",
+                subject_id="agent-1",
+                scope="research:read",
+                operation_id="op-fixed",
+                now=self.now,
+            )
+
     def test_different_operations_can_use_same_grant(self):
         for operation_id in ("op-1", "op-2"):
             self.verifier.verify(
