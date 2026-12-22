@@ -1,9 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildPublicationPlan } from "../src/gpp.mjs";
+import { buildPublicationPlan, validatePublicationPlan } from "../src/gpp.mjs";
 
 const read = name => JSON.parse(readFileSync(new URL("../../examples/" + name, import.meta.url), "utf8"));
+
+test("validates the shared publication plan fixture", () => {
+  assert.deepEqual(validatePublicationPlan(read("gpp-publication-plan.json")), []);
+});
+
+test("rejects publication plans that claim execution or contain secrets", () => {
+  const plan = read("gpp-publication-plan.json");
+  plan.execution_authorized = true;
+  plan.metadata = { access_token: "never-store" };
+  assert.ok(validatePublicationPlan(plan).length);
+});
 
 test("matches the shared GPP publication plan fixture exactly", () => {
   const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
