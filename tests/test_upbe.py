@@ -23,7 +23,7 @@ class UPBEWorkflowTests(unittest.TestCase):
   d=copy.deepcopy(EXAMPLE);d["stages"][1]["stage_id"]=d["stages"][0]["stage_id"];self.assertTrue(any("duplicate stage_id" in x for x in validate_build_workflow(d)))
   d=copy.deepcopy(EXAMPLE);d["stages"][1]["output_artifact_refs"]=d["stages"][0]["output_artifact_refs"];self.assertTrue(any("duplicate output artifact" in x for x in validate_build_workflow(d)))
  def test_artifact_consumer_requires_producer_ancestor(self):
-  d=copy.deepcopy(EXAMPLE);d["stages"][3]["depends_on"]=["architecture"];self.assertTrue(any("without depending on its producer research" in x for x in validate_build_workflow(d)))
+  d=copy.deepcopy(EXAMPLE);d["stages"][2]["depends_on"]=["architecture"];self.assertTrue(any("without depending on its producer research" in x for x in validate_build_workflow(d)))
  def test_unknown_fields_rejected(self):
   d=copy.deepcopy(EXAMPLE);d["extra"]=True;self.assertTrue(any("unsupported field extra" in x for x in validate_build_workflow(d)))
   d=copy.deepcopy(EXAMPLE);d["stages"][0]["extra"]=True;self.assertTrue(any("unsupported field extra" in x for x in validate_build_workflow(d)))
