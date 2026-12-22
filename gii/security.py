@@ -59,17 +59,23 @@ def sign_consent(
     """Create a signed envelope; caller must obtain owner approval out of band."""
     if not isinstance(key, bytes) or len(key) < 32:
         raise ValueError("HMAC key must contain at least 32 bytes")
-    if not owner_id.strip() or not subject_id.strip():
-        raise ValueError("owner_id and subject_id must be non-empty")
-    normalized_scopes = tuple(sorted(set(scopes)))
-    if not normalized_scopes or not all(isinstance(s, str) and s.strip() for s in normalized_scopes):
-        raise ValueError("at least one non-empty scope is required")
-    if expires_at.tzinfo is None or expires_at.utcoffset() is None:
-        raise ValueError("expires_at must be timezone-aware")
+    if not isinstance(owner_id, str) or not owner_id.strip():
+        raise ValueError("owner_id must be a non-empty string")
+    if not isinstance(subject_id, str) or not subject_id.strip():
+        raise ValueError("subject_id must be a non-empty string")
+    try:
+        raw_scopes = tuple(scopes)
+    except TypeError as exc:
+        raise ValueError("scopes must be an iterable of strings") from exc
+    if not raw_scopes or not all(isinstance(s, str) and s.strip() for s in raw_scopes):
+        raise ValueError("at least one non-empty string scope is required")
+    normalized_scopes = tuple(sorted(set(raw_scopes)))
+    if not isinstance(expires_at, datetime) or expires_at.tzinfo is None or expires_at.utcoffset() is None:
+        raise ValueError("expires_at must be a timezone-aware datetime")
     expiry = expires_at.astimezone(timezone.utc).isoformat()
-    token_nonce = nonce or secrets.token_hex(16)
-    if not token_nonce.strip():
-        raise ValueError("nonce must be non-empty")
+    token_nonce = secrets.token_hex(16) if nonce is None else nonce
+    if not isinstance(token_nonce, str) or not token_nonce.strip():
+        raise ValueError("nonce must be a non-empty string")
     payload = _canonical_payload(owner_id, subject_id, normalized_scopes, expiry, token_nonce)
     signature = hmac.new(key, payload, hashlib.sha256).hexdigest()
     return SignedConsent(owner_id, subject_id, normalized_scopes, expiry, token_nonce, signature)
@@ -101,9 +107,15 @@ class ConsentVerifier:
         if not isinstance(envelope, SignedConsent):
             raise ConsentVerificationError("invalid consent envelope")
         if not all(isinstance(v, str) and v.strip() for v in (
-            authenticated_owner_id, subject_id, scope, operation_id
+            envelope.owner_id, envelope.subject_id, envelope.expires_at,
+            envelope.nonce, envelope.signature, authenticated_owner_id,
+            subject_id, scope, operation_id
         )):
-            raise ConsentVerificationError("authenticated identity and operation fields are required")
+            raise ConsentVerificationError("consent and operation fields must be non-empty strings")
+        if not isinstance(envelope.scopes, (tuple, list)) or not envelope.scopes or not all(
+            isinstance(item, str) and item.strip() for item in envelope.scopes
+        ):
+            raise ConsentVerificationError("consent scopes must be non-empty strings")
         if not hmac.compare_digest(envelope.owner_id, authenticated_owner_id):
             raise ConsentVerificationError("authenticated owner mismatch")
         try:
