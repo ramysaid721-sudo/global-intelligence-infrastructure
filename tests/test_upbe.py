@@ -113,6 +113,13 @@ class UPBEWorkflowTests(unittest.TestCase):
             for error in validate_build_workflow(data)
         ))
 
+        data = copy.deepcopy(EXAMPLE)
+        data[17] = "non-string Python mapping key"
+        self.assertTrue(any(
+            "unsupported field 17" in error
+            for error in validate_build_workflow(data)
+        ))
+
     def test_malformed_enums_do_not_raise(self):
         data = copy.deepcopy(EXAMPLE)
         data["stages"][0]["role"] = []
