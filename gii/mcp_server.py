@@ -117,6 +117,7 @@ class GIIStdioServer:
         if data is not None:
             error["data"] = data
         return {"jsonrpc": "2.0", "id": request_id, "error": error}
+
     @staticmethod
     def _validate_tool_arguments(name: str, args: Any) -> None:
         """Enforce the advertised tool input schemas at the server boundary."""
