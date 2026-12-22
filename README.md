@@ -8,7 +8,7 @@ GII is an open, consent-based architecture for coordinating AI models, agents, r
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, GIC 1.0 interoperability contracts, GPP 1.0 project packaging/publication proposals, UPBE 0.1 plan-only project-build workflows and a deterministic Python/JavaScript UPBE-to-GIC projector, JSON Schemas and examples, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
+The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, GIC 1.0 interoperability contracts, GPP 1.0 project packaging/publication proposals, UPBE 0.1 plan-only project-build workflows and a deterministic Python/JavaScript UPBE-to-GIC projector with a shared golden conformance vector, JSON Schemas and examples, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
 
 ## Quick start
 
