@@ -17,6 +17,12 @@ test("rejects parent traversal, absolute paths, and duplicate artifacts", () => 
   assert.ok(validateProjectManifest({ ...manifest, artifacts: [manifest.artifacts[0], manifest.artifacts[0]] }).length);
 });
 
+test("rejects directory-style and Windows-separator artifact paths", () => {
+  const manifest = read("gpp-project-manifest.json");
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "folder/" }] }).length);
+  assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], path: "folder\\\\secret.txt" }] }).length);
+});
+
 test("rejects invalid digest, size, and creator provenance mismatch", () => {
   const manifest = read("gpp-project-manifest.json");
   assert.ok(validateProjectManifest({ ...manifest, artifacts: [{ ...manifest.artifacts[0], sha256: "bad", size_bytes: true }] }).length);
