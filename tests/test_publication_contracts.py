@@ -137,11 +137,19 @@ class GPPPublicationRequestTests(unittest.TestCase):
             self.assertTrue(validate_project_manifest(manifest))
 
     def test_requires_operation_specific_target_options(self):
-        request = deepcopy(self.request)
-        request["target"]["operation"] = "open_pull_request"
-        self.assertTrue(validate_publication_request(request))
-        request["target"]["options"] = {"head_branch": "feature", "base_branch": "main", "title": "Improve project"}
-        self.assertEqual(validate_publication_request(request), [])
+        cases = [
+            ("create_branch", {"branch_name": "feature"}),
+            ("commit_files", {"branch_name": "feature", "commit_message": "Add files"}),
+            ("open_pull_request", {"head_branch": "feature", "base_branch": "main", "title": "Improve project"}),
+            ("create_release", {"tag_name": "v1.0.0", "release_title": "First release"}),
+            ("update_existing_project", {"branch_name": "feature", "commit_message": "Update project"}),
+        ]
+        for operation, options in cases:
+            request = deepcopy(self.request)
+            request["target"]["operation"] = operation
+            self.assertTrue(validate_publication_request(request))
+            request["target"]["options"] = options
+            self.assertEqual(validate_publication_request(request), [])
 
     def test_requires_target_namespace(self):
         request = deepcopy(self.request)
