@@ -193,5 +193,29 @@ class SecureMCPServerTests(unittest.TestCase):
         self.assertFalse(result["execution_authorized"])
 
 
+    def test_publication_plan_validation_is_exposed_read_only(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 26, "method": "tools/call",
+            "params": {"name": "gii.gpp.publication.plan.validate", "arguments": {
+                "plan": self._fixture("gpp-publication-plan.json")
+            }},
+        })
+        result = response["result"]["structuredContent"]
+        self.assertTrue(result["valid"])
+        self.assertFalse(result["execution_authorized"])
+        self.assertEqual(self.engine.audit, [])
+
+    def test_publication_plan_validator_rejects_claimed_execution(self):
+        plan = self._fixture("gpp-publication-plan.json")
+        plan["execution_authorized"] = True
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 27, "method": "tools/call",
+            "params": {"name": "gii.gpp.publication.plan.validate", "arguments": {"plan": plan}},
+        })
+        result = response["result"]["structuredContent"]
+        self.assertFalse(result["valid"])
+        self.assertTrue(result["errors"])
+
+
 if __name__ == "__main__":
     unittest.main()
