@@ -1,6 +1,6 @@
 # GII MCP stdio reference adapter
 
-The repository includes a minimal, dependency-free Model Context Protocol (MCP) server over standard input/output.
+The repository includes a minimal, dependency-free Model Context Protocol (MCP) server over standard input/output. It currently targets the legacy `2025-03-26` protocol revision; it is not yet upgraded to the `2026-07-28` stateless protocol revision.
 
 ## Run
 
@@ -44,4 +44,6 @@ Run it only in a trusted local environment. Do not expose it as a network servic
 
 ## Protocol scope
 
-The adapter implements the MCP JSON-RPC initialization, ping, tools/list, and tools/call methods over stdio. It intentionally does not claim full MCP specification conformance; validate against the target MCP client and its supported protocol revision before relying on it.
+The adapter implements the legacy MCP JSON-RPC initialization, ping, tools/list, and tools/call methods over stdio. The current MCP specification revision `2026-07-28` removes the initialize/initialized handshake and ping, and adds `server/discover` plus per-request protocol metadata. This adapter has not yet implemented that revision. It intentionally does not claim full MCP specification conformance; validate against the target MCP client and its supported protocol revision before relying on it.
+
+Specification references: https://modelcontextprotocol.io/specification/2026-07-28/basic and https://modelcontextprotocol.io/specification/2026-07-28/changelog
