@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { projectWorkflowToGic, validateProjectionContext } from "../src/projection.mjs";\nimport { validateTaskEnvelope } from "../src/gic.mjs";
+import { projectWorkflowToGic, validateProjectionContext } from "../src/projection.mjs";
+import { validateTaskEnvelope } from "../src/gic.mjs";
 
 const read = name => JSON.parse(readFileSync(
   new URL("../../examples/" + name, import.meta.url), "utf8"
@@ -13,7 +14,8 @@ test("shared projection example creates one valid GIC envelope per stage", () =>
   const result = projectWorkflowToGic(workflow, context);
   assert.equal(result.tasks.length, workflow.stages.length);
   assert.ok(result.tasks.every(task => task.gic_version === "1.0"));
-  assert.deepEqual(result.parallel_layers[0], ["architecture", "research"]);\n  assert.ok(result.tasks.every(task => validateTaskEnvelope(task).length === 0));
+  assert.deepEqual(result.parallel_layers[0], ["architecture", "research"]);
+  assert.ok(result.tasks.every(task => validateTaskEnvelope(task).length === 0));
 });
 
 test("projection is strictly plan-only", () => {
@@ -81,4 +83,9 @@ test("target capability is mandatory and never inferred from role", () => {
   ctx.targets[0].capability_id = "";
   assert.ok(validateProjectionContext(ctx, workflow).length > 0);
 });
-\ntest("malformed workflow URI percent escapes are rejected", () => {\n  const ctx = structuredClone(context);\n  ctx.workflow_ref = "https://example.invalid/bad%ZZ";\n  assert.ok(validateProjectionContext(ctx, workflow).some(e => e.includes("percent escape")));\n});\n
+
+test("malformed workflow URI percent escapes are rejected", () => {
+  const ctx = structuredClone(context);
+  ctx.workflow_ref = "https://example.invalid/bad%ZZ";
+  assert.ok(validateProjectionContext(ctx, workflow).some(e => e.includes("percent escape")));
+});
