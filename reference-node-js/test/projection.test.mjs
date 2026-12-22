@@ -80,6 +80,8 @@ test("identifiers and projection digest are deterministic", () => {
   assert.match(a.projection_digest, /^[0-9a-f]{64}$/);
   assert.equal(new Set(a.tasks.map(t => t.task_id)).size, a.tasks.length);
   assert.equal(new Set(a.tasks.map(t => t.idempotency_key)).size, a.tasks.length);
+  const golden = read("upbe-gic-projection-0.1.golden.json");
+  assert.deepEqual(a, golden);
   const expected = readFileSync(new URL("../../examples/upbe-gic-projection-0.1.sha256", import.meta.url), "utf8").trim();
   assert.equal(a.projection_digest, expected);
 });
