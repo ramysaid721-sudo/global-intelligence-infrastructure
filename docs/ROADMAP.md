@@ -35,3 +35,9 @@ No production claim until identity, cryptographic authorization, durable audit, 
 - Added dependency-free JavaScript and Python reference implementations of GIC 1.0, including local registries and plan-only planners with explicit non-execution boundaries.
 - Added a registry-entry schema and example plus a capability-registry/planner design contract, shared registry fixture checks, and negative tests for digest, expiry, scopes, data classes, and malformed inputs.
 - Next: run cross-language positive and negative conformance vectors locally and in CI, then design an authenticated registry publication and query service without mixing discovery with trust or execution.
+
+
+## UPBE 0.1 foundation
+
+- Added a language-neutral plan-only project-build workflow contract, JSON Schema, portable example, Python structural/DAG validator, deterministic parallel-layer planner, CLI validation/planning commands, and negative tests.
+- Next: cross-language UPBE conformance vectors, explicit artifact producer/consumer dependency checks, immutable plan digests for approval binding, and a non-executing orchestration interface. Runtime dispatch remains out of scope until identity, consent, sandboxing, idempotency, and audit controls are production-grade.
