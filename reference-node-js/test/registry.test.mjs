@@ -87,18 +87,8 @@ test("safe planner preserves task identity and proposes without authorizing exec
   const registry = createLocalRegistry();
   registry.register(entry(), bytes, now);
   const planner = createSafePlanner(registry);
-  const plan = planner.plan({
-    plan_id: "plan-001",
-    task_id: "task-001",
-    idempotency_key: "operation-001",
-    goal: "Find relevant literature",
-    capability_id: "research.literature_search",
-    protocol_id: "https-json",
-    required_scopes: ["research:read"],
-    data_class: "public",
-    input_ref: "vault://owner/item-001",
-    timeout_seconds: 45
-  }, now);
+  const request = JSON.parse(readFileSync(new URL("../../examples/gic-plan-request.json", import.meta.url), "utf8"));
+  const plan = planner.plan(request, now);
   assert.equal(plan.status, "proposed");
   assert.equal(plan.task_id, "task-001");
   assert.equal(plan.idempotency_key, "operation-001");
