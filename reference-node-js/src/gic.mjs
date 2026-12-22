@@ -5,7 +5,7 @@ const nonempty = value => typeof value === "string" && value.trim().length > 0;
 const stringList = value => Array.isArray(value) && value.every(nonempty);
 const timestamp = value => {
   if (!nonempty(value)) return false;
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
   if (!match) return false;
   const [, ys, mos, ds, hs, mis, ss, , , ohs, oms] = match;
   const y = Number(ys), mo = Number(mos), d = Number(ds);
