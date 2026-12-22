@@ -85,7 +85,7 @@ import { createSafePlanner } from "../src/gic.mjs";
 
 test("safe planner preserves task identity and proposes without authorizing execution", () => {
   const registry = createLocalRegistry();
-  registry.register(entry(), manifest, bytes, now);
+  registry.register(entry(), bytes, now);
   const planner = createSafePlanner(registry);
   const plan = planner.plan({
     plan_id: "plan-001",
@@ -110,7 +110,7 @@ test("safe planner preserves task identity and proposes without authorizing exec
 
 test("safe planner rejects candidates missing requested scopes or data classes", () => {
   const registry = createLocalRegistry();
-  registry.register(entry(), manifest, bytes, now);
+  registry.register(entry(), bytes, now);
   const planner = createSafePlanner(registry);
   const base = {
     plan_id: "plan-002", task_id: "task-002", idempotency_key: "operation-002",
