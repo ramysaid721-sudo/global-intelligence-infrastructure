@@ -40,8 +40,20 @@ export function validateProjectionContext(context, workflow) {
       if (error.includes("created_at")) errors.push("issued_at: " + error);
     }
   }
-  if (nonempty(context.workflow_ref) && /[\u0000-\u0020]/u.test(context.workflow_ref)) {
-    errors.push("workflow_ref must not contain whitespace or control characters");
+  if (nonempty(context.workflow_ref)) {
+    if (/[\\u0000-\\u0020\\u007f]/u.test(context.workflow_ref)) {
+      errors.push("workflow_ref must not contain whitespace or control characters");
+    }
+    if (/%(?![0-9a-fA-F]{2})/.test(context.workflow_ref)) {
+      errors.push("workflow_ref contains an invalid percent escape");
+    }
+    try {
+      const absolute = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(context.workflow_ref);
+      if (absolute) new URL(context.workflow_ref);
+      else new URL(context.workflow_ref, "https://gii.invalid/");
+    } catch {
+      errors.push("workflow_ref must be a valid URI-reference");
+    }
   }
   if (Object.hasOwn(context, "consent_grant_ref") && !nonempty(context.consent_grant_ref)) {
     errors.push("consent_grant_ref must be a non-empty string when present");
