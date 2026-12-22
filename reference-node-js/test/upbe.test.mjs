@@ -97,3 +97,15 @@ test("planner preserves identifiers and rejects execution escalation", () => {
     },
   }));
 });
+
+test("plan digest is deterministic and SHA-256 sized", () => {
+  const workflow = readWorkflow();
+  const digest = buildPlanDigest(workflow);
+  assert.equal(digest, buildPlanDigest(workflow));
+  assert.match(digest, /^[0-9a-f]{64}$/);
+});
+
+test("canonical plan JSON rejects floats and unpaired surrogates", () => {
+  assert.throws(() => canonicalPlanJson({ unsafe: 1.5 }));
+  assert.throws(() => canonicalPlanJson({ unsafe: "\\ud800" }));
+});
