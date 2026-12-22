@@ -48,6 +48,16 @@ class GPPArtifactPackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_artifact_records(root, ["a.txt", "a.txt"])
 
+    def test_rejects_non_string_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                build_artifact_records(tmp, [None])
+
+    def test_rejects_missing_project_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                build_artifact_records(Path(tmp) / "missing", ["a.txt"])
+
     def test_rejects_missing_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
