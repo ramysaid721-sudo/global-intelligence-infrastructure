@@ -1,6 +1,5 @@
 name: runner-probe
 on:
-  push:
   workflow_dispatch:
 permissions: {}
 jobs:
