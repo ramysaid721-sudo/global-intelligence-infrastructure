@@ -49,8 +49,10 @@ export function validateProjectionContext(context, workflow) {
     }
     try {
       const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(context.workflow_ref)?.[1]?.toLowerCase();
-      if ((scheme === "http" || scheme === "https") && !/^https?:\\/\\/[^/?#]+/i.test(context.workflow_ref)) {
-        throw new TypeError("HTTP(S) URI references require an authority host");
+      if (scheme === "http" || scheme === "https") {
+        const remainder = context.workflow_ref.slice(context.workflow_ref.indexOf(":") + 1);
+        const authority = remainder.startsWith("//") ? remainder.slice(2).split(/[/?#]/, 1)[0] : "";
+        if (!authority) throw new TypeError("HTTP(S) URI references require an authority host");
       }
       if (scheme) new URL(context.workflow_ref);
       else new URL(context.workflow_ref, "https://gii.invalid/");
