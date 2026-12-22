@@ -3,6 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
+from gii.contracts import validate_task_envelope
 from gii.projection import (
     project_workflow_to_gic, validate_projection_context,
 )
@@ -18,7 +19,8 @@ class ProjectionTests(unittest.TestCase):
         result = project_workflow_to_gic(WORKFLOW, CONTEXT)
         self.assertEqual(len(result["tasks"]), len(WORKFLOW["stages"]))
         self.assertTrue(all(task["gic_version"] == "1.0" for task in result["tasks"]))
-        self.assertEqual(result["parallel_layers"][0], ["architecture", "research"])\n        self.assertTrue(all(validate_task_envelope(task) == [] for task in result["tasks"]))
+        self.assertEqual(result["parallel_layers"][0], ["architecture", "research"])
+        self.assertTrue(all(validate_task_envelope(task) == [] for task in result["tasks"]))
 
     def test_projection_is_plan_only_and_never_authorizes(self):
         result = project_workflow_to_gic(WORKFLOW, CONTEXT)
