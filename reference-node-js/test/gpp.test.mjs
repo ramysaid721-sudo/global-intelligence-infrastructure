@@ -23,6 +23,11 @@ test("rejects invalid digest, size, and creator provenance mismatch", () => {
   assert.ok(validateProjectManifest({ ...manifest, provenance: { ...manifest.provenance, created_by_node_id: "other" } }).length);
 });
 
+test("rejects secret-bearing project manifest metadata", () => {
+  const manifest = read("gpp-project-manifest.json");
+  assert.ok(validateProjectManifest({ ...manifest, metadata: { api_key: "not-allowed" } }).length);
+});
+
 test("requires public release permission for public projects", () => {
   const manifest = read("gpp-project-manifest.json");
   assert.ok(validateProjectManifest({ ...manifest, visibility: "public", publication_policy: { ...manifest.publication_policy, allow_public_release: false } }).length);
