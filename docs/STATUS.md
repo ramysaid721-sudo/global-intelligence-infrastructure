@@ -28,7 +28,7 @@ Last reviewed: 2026-12-22
 
 - MCP is a limited stdio subset, not full protocol conformance. Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
 - MCP state and GII core state are in memory and disappear when the process exits.
-- The default MCP facade is read-only and does not claim to authenticate callers. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
+- The default MCP facade is read-only and does not claim to authenticate callers. Its allowlist is enforced before dispatch, so blocked mutating calls do not reach the underlying reference handler. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
 - Consent grants are not cryptographically signed; there is no key management or replay protection.
 - Evidence digests detect later mutation in the current process but do not establish source authenticity or independent scientific verification.
 - Audit hash chaining is mutable in memory and is not immutable or remotely anchored.
