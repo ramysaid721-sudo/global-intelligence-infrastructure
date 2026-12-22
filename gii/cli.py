@@ -12,6 +12,7 @@ from .contracts import (
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt, validate_publication_plan
 from .packaging import build_project_manifest, verify_artifact_records
 from .publication_planner import build_publication_plan
+from .build import validate_build_workflow, build_workflow_plan
 
 
 def _validate_json(path: str, validator, label: str) -> int:
@@ -44,6 +45,7 @@ def main():
         ("validate-gpp-publication", "GPP publication request"),
         ("validate-gpp-receipt", "GPP publication receipt"),
         ("validate-gpp-plan", "GPP publication plan"),
+        ("validate-upbe-workflow", "UPBE build workflow"),
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
@@ -55,6 +57,8 @@ def main():
     plan_publication = sub.add_parser("plan-gpp-publication")
     plan_publication.add_argument("manifest")
     plan_publication.add_argument("request")
+    plan_build = sub.add_parser("plan-upbe-build")
+    plan_build.add_argument("workflow")
     verify_artifacts = sub.add_parser("verify-gpp-artifacts")
     verify_artifacts.add_argument("root")
     verify_artifacts.add_argument("manifest")
@@ -95,6 +99,15 @@ def main():
             return 1
         print(json.dumps(plan, indent=2, sort_keys=True))
         return 0
+    if args.command == "plan-upbe-build":
+        try:
+            workflow = json.loads(Path(args.workflow).read_text(encoding="utf-8"))
+            plan = build_workflow_plan(workflow)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"could not build UPBE plan: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(plan, indent=2, sort_keys=True))
+        return 0
     if args.command == "verify-gpp-artifacts":
         try:
             manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
@@ -124,6 +137,7 @@ def main():
         "validate-gpp-publication": (validate_publication_request, "GPP publication request"),
         "validate-gpp-receipt": (validate_publication_receipt, "GPP publication receipt"),
         "validate-gpp-plan": (validate_publication_plan, "GPP publication plan"),
+        "validate-upbe-workflow": (validate_build_workflow, "UPBE build workflow"),
     }
     validator, label = validators[args.command]
     return _validate_json(args.path, validator, label)
