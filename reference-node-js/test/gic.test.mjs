@@ -20,3 +20,9 @@ test("reference node exposes discovery and health but never task execution", () 
   assert.equal(node.handle({ id: 8, method: "gii.node.discover" }).result.manifest.name, "Example Research Agent");
   assert.equal(node.handle({ id: 9, method: "gii.task.execute" }).error.code, "METHOD_NOT_SUPPORTED");
 });
+
+test("timestamp validation rejects normalized impossible dates and non-ISO separators", () => {
+  const task = read("gic-task-envelope.json");
+  assert.ok(validateTaskEnvelope({ ...task, created_at: "2026-02-30T10:00:00Z" }).length);
+  assert.ok(validateTaskEnvelope({ ...task, created_at: "2026-12-22 10:00:00Z" }).length);
+});
