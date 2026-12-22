@@ -1,0 +1,34 @@
+{
+  "gic_version": "1.0",
+  "task_id": "task-demo-0001",
+  "worker_node_id": "urn:gii:node:research-demo",
+  "status": "succeeded",
+  "completed_at": "2026-12-22T11:01:30Z",
+  "output": {
+    "summary": "Demonstration only: the supplied source reports the stated result.",
+    "key_findings": [
+      "Finding A"
+    ],
+    "uncertainties": [
+      "Only one source was supplied."
+    ]
+  },
+  "evidence": [
+    {
+      "claim": "The source contains Finding A.",
+      "source": "https://example.org/paper-a",
+      "method": "Direct review of the supplied source",
+      "limitations": [
+        "Example fixture; not a real research finding."
+      ]
+    }
+  ],
+  "provenance": {
+    "tools": [
+      "document-reader"
+    ],
+    "model_ids": [
+      "example-model-reference"
+    ]
+  }
+}
