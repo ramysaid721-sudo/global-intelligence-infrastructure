@@ -63,6 +63,10 @@ class GPPProjectManifestTests(unittest.TestCase):
         self.manifest["artifacts"][0]["sha256"] = "xyz"
         self.assertTrue(validate_project_manifest(self.manifest))
 
+    def test_rejects_unsafe_integer_size(self):
+        self.manifest["artifacts"][0]["size_bytes"] = 9007199254740992
+        self.assertTrue(validate_project_manifest(self.manifest))
+
     def test_rejects_boolean_size(self):
         self.manifest["artifacts"][0]["size_bytes"] = True
         self.assertTrue(validate_project_manifest(self.manifest))
