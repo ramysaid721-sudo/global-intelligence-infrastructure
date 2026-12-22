@@ -45,6 +45,13 @@ test("rejects unsupported platforms and publication operations", () => {
   assert.ok(validatePublicationRequest({ ...request, target: { ...request.target, operation: "delete_repository" } }).length);
 });
 
+test("requires target namespace and operation-specific options", () => {
+  const request = read("gpp-publication-request.json");
+  assert.ok(validatePublicationRequest({ ...request, target: { ...request.target, namespace: undefined } }).length);
+  assert.ok(validatePublicationRequest({ ...request, target: { ...request.target, operation: "open_pull_request" } }).length);
+  assert.deepEqual(validatePublicationRequest({ ...request, target: { ...request.target, operation: "open_pull_request", options: { head_branch: "feature", base_branch: "main", title: "Improve project" } } }), []);
+});
+
 test("publication proposal must remain pending and unauthorized", () => {
   const request = read("gpp-publication-request.json");
   assert.ok(validatePublicationRequest({ ...request, approval: { required: true, status: "approved" } }).length);
