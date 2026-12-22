@@ -37,6 +37,9 @@ test("rejects cyclic dependencies and missing approval dependency", () => {
   const plan = read("gpp-publication-plan.json");
   plan.steps[0].depends_on = ["09"];
   assert.ok(validatePublicationPlan(plan).length);
+  const duplicateDependency = read("gpp-publication-plan.json");
+  duplicateDependency.steps[5].depends_on = ["02", "02", "03", "04", "05"];
+  assert.ok(validatePublicationPlan(duplicateDependency).length);
   const noApprovalDependency = read("gpp-publication-plan.json");
   noApprovalDependency.steps[5].depends_on = ["02", "04", "05"];
   assert.ok(validatePublicationPlan(noApprovalDependency).length);
