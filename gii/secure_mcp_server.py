@@ -22,7 +22,8 @@ class SecureGIIStdioServer:
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any] | None:
         # Enforce the allowlist BEFORE dispatch; post-dispatch filtering is too late.
-        if isinstance(message, dict) and message.get("method") == "tools/call":
+        if (isinstance(message, dict) and "id" in message
+                and message.get("method") == "tools/call"):
             params = message.get("params", {})
             name = params.get("name") if isinstance(params, dict) else None
             if name not in SAFE_TOOL_NAMES:
