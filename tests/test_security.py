@@ -1,0 +1,122 @@
+import unittest
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+
+from gii.security import (
+    ConsentVerificationError,
+    ConsentVerifier,
+    sign_consent,
+)
+
+
+class SignedConsentTests(unittest.TestCase):
+    def setUp(self):
+        self.key = b"k" * 32
+        self.now = datetime(2030, 1, 1, tzinfo=timezone.utc)
+        self.envelope = sign_consent(
+            key=self.key,
+            owner_id="owner-1",
+            subject_id="agent-1",
+            scopes=["research:read", "research:execute"],
+            expires_at=self.now + timedelta(hours=1),
+            nonce="nonce-unique-1",
+        )
+        self.verifier = ConsentVerifier(self.key)
+
+    def test_valid_consent_is_accepted(self):
+        self.verifier.verify(
+            self.envelope,
+            authenticated_owner_id="owner-1",
+            subject_id="agent-1",
+            scope="research:read",
+            operation_id="op-1",
+            now=self.now,
+        )
+
+    def test_owner_must_match_authenticated_identity(self):
+        with self.assertRaises(ConsentVerificationError):
+            self.verifier.verify(
+                self.envelope,
+                authenticated_owner_id="attacker",
+                subject_id="agent-1",
+                scope="research:read",
+                operation_id="op-1",
+                now=self.now,
+            )
+
+    def test_subject_and_scope_are_bound(self):
+        for subject, scope in [("agent-2", "research:read"), ("agent-1", "admin")]:
+            with self.subTest(subject=subject, scope=scope):
+                with self.assertRaises(ConsentVerificationError):
+                    self.verifier.verify(
+                        self.envelope,
+                        authenticated_owner_id="owner-1",
+                        subject_id=subject,
+                        scope=scope,
+                        operation_id="op-1",
+                        now=self.now,
+                    )
+
+    def test_expired_consent_is_rejected(self):
+        with self.assertRaises(ConsentVerificationError):
+            self.verifier.verify(
+                self.envelope,
+                authenticated_owner_id="owner-1",
+                subject_id="agent-1",
+                scope="research:read",
+                operation_id="op-1",
+                now=self.now + timedelta(hours=1),
+            )
+
+    def test_tampered_envelope_is_rejected(self):
+        tampered = replace(self.envelope, scopes=("admin",))
+        with self.assertRaises(ConsentVerificationError):
+            self.verifier.verify(
+                tampered,
+                authenticated_owner_id="owner-1",
+                subject_id="agent-1",
+                scope="admin",
+                operation_id="op-1",
+                now=self.now,
+            )
+
+    def test_same_operation_cannot_be_replayed(self):
+        kwargs = dict(
+            authenticated_owner_id="owner-1",
+            subject_id="agent-1",
+            scope="research:read",
+            operation_id="op-1",
+            now=self.now,
+        )
+        self.verifier.verify(self.envelope, **kwargs)
+        with self.assertRaises(ConsentVerificationError):
+            self.verifier.verify(self.envelope, **kwargs)
+
+    def test_different_operations_can_use_same_grant(self):
+        for operation_id in ("op-1", "op-2"):
+            self.verifier.verify(
+                self.envelope,
+                authenticated_owner_id="owner-1",
+                subject_id="agent-1",
+                scope="research:read",
+                operation_id=operation_id,
+                now=self.now,
+            )
+
+    def test_short_key_is_rejected(self):
+        with self.assertRaises(ValueError):
+            ConsentVerifier(b"short")
+
+    def test_naive_expiry_is_rejected(self):
+        with self.assertRaises(ValueError):
+            sign_consent(
+                key=self.key,
+                owner_id="owner-1",
+                subject_id="agent-1",
+                scopes=["research:read"],
+                expires_at=datetime(2030, 1, 2),
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
