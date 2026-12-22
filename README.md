@@ -15,7 +15,7 @@ The repository now contains the dependency-free Python reference core, task and 
 ```bash
 python -m unittest discover -s tests -v
 python -m gii.cli validate-manifest examples/gii-manifest.json
-gii validate-gic-node examples/gic-node-manifest.json\ngii-mcp  # starts the read-only MCP stdio profile
+gii validate-gic-node examples/gic-node-manifest.json\ngii validate-gic-task examples/gic-task-envelope.json\ngii validate-gic-result examples/gic-task-result.json\ngii-mcp  # starts the read-only MCP stdio profile
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
