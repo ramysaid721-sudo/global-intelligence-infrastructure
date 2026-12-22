@@ -15,15 +15,15 @@ Last reviewed: 2026-12-22
 
 - The original foundation archive passed 15/15 unit tests and manifest validation.
 - The hardened 0.2.1 source passed 21/21 unit tests, manifest validation, and Python bytecode compilation in a local review checkout before the MCP adapter was added.
-- Fourteen MCP adapter tests are present, including seven new checks for required/unknown arguments, boolean-vs-integer validation, and invalid JSON-RPC params. These newly added tests have not yet been executed in a local checkout in this session.
+- Twenty-one MCP adapter tests are present, including coverage for modern stateless discovery, per-request metadata, result/cache fields, unsupported versions, invalid client capabilities, and modern unknown-tool errors. These tests have not yet been executed in a local checkout in this session.
 - The MCP adapter now enforces the input schemas it advertises: required properties, rejection of additional properties, primitive types (including rejecting booleans where integers are required), minimum lengths/counts, and string array items. Invalid non-object JSON-RPC params and unsupported JSON-RPC versions are rejected as invalid requests; JSON-RPC notifications without an id receive no response.
 - GitHub Actions runs 20–24 failed before a runner was assigned. Run 24 showed runner_id=0 and an empty steps array; this does not establish a code-test failure.
 - Runs 25–28 also completed with failure before runner allocation. The latest inspected job (run 28) had runner_id=0, an empty steps array, and no runner name. The repeated pattern across both ubuntu-latest and ubuntu-22.04 strongly indicates a GitHub Actions runner provisioning/availability issue, but the exact platform-side cause is not exposed by the available job metadata.
-- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. The exact GitHub-side provisioning cause is still unknown. Runs 29–40 were observed completing as failures with empty job-step arrays. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
+- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in the failed jobs inspected above. The exact GitHub-side provisioning cause is still unknown. Runs 29–45 were observed completing as failures with empty job-step arrays. Runs 46–47 were queued at the latest inspection; no successful test execution has been observed. This means the test commands did not execute; the available metadata does not expose the exact platform-side cause. Remote CI remains unverified.
 
 ## Current implementation boundaries
 
-- The MCP adapter implements the legacy `2025-03-26` initialize/ping/tools methods over stdio. It is a local reference integration, not a production MCP service; the current `2026-07-28` stateless protocol is not implemented yet.
+- The MCP adapter has limited stdio support for modern `2026-07-28` discovery/tools methods and a legacy `2025-03-26` initialize/ping/tools path. It is not a full MCP implementation or production service; Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
 - MCP server state is in-memory and is lost at process exit.
 - MCP callers are not authenticated; owner and subject fields are data, not identity proof.
 - Consent grants are not cryptographically signed; there is no key management or replay protection.
@@ -36,7 +36,7 @@ Last reviewed: 2026-12-22
 
 - Diagnose the persistent GitHub Actions job-provisioning failure through repository/account-side checks; the available connector exposes no runner allocation logs.
 - Obtain a successful remote CI run and execute the test steps before claiming cloud verification.
-- Execute the newly added MCP adapter tests and expand protocol conformance tests against target MCP clients.
+- Execute the 21 MCP adapter tests and expand protocol conformance tests against target MCP clients.
 - Review workflow and dependency supply-chain risks.
 - Add cryptographically signed consent grants, authenticated caller identities, and replay protection.
 - Implement durable encrypted memory with export, deletion, retention, and recovery tests.
