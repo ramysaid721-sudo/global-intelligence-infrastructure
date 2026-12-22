@@ -11,7 +11,7 @@ from typing import Any
 
 from .mcp_server import GIIStdioServer
 
-SAFE_TOOL_NAMES = frozenset({"gii.status", "gii.audit.verify", "gii.gpp.project.validate", "gii.gpp.publication.validate", "gii.gpp.receipt.validate"})
+SAFE_TOOL_NAMES = frozenset({"gii.status", "gii.audit.verify", "gii.gpp.project.validate", "gii.gpp.publication.validate", "gii.gpp.receipt.validate", "gii.gpp.publication.plan"})
 
 
 class SecureGIIStdioServer:
@@ -61,7 +61,7 @@ class SecureGIIStdioServer:
         elif method == "server/discover":
             safe_result = dict(result)
             safe_result["instructions"] = (
-                "Read-only GII profile: exposes status, audit verification, and stateless GPP structural validation only. "
+                "Read-only GII profile: exposes status, audit verification, stateless GPP validation, and non-executable GPP publication planning only. "
                 "Task creation, consent-grant creation, publication, authorization, and execution "
                 "are disabled because this adapter does not authenticate client identity."
             )
