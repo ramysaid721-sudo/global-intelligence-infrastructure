@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { createLocalRegistry, validateRegistryEntry } from "../src/gic.mjs";
+import { createLocalRegistry, validateRegistryEntry, createReferenceNode } from "../src/gic.mjs";
 
 const bytes = readFileSync(new URL("../../examples/gic-node-manifest.json", import.meta.url));
 const manifest = JSON.parse(bytes.toString("utf8"));
@@ -124,4 +124,15 @@ test("safe planner rejects candidates missing requested scopes or data classes",
 test("safe planner validates required identifiers and never accepts malformed request", () => {
   const planner = createSafePlanner(createLocalRegistry());
   assert.equal(planner.plan({ task_id: "x" }).status, "invalid");
+});
+
+
+test("reference node exposes optional registry search as a read-only method", () => {
+  const registry = createLocalRegistry();
+  registry.register(entry(), bytes, now);
+  const node = createReferenceNode(manifest, { registry });
+  const response = node.handle({ id: "search-1", method: "gii.registry.search", params: { capability_id: "research.literature_search" } });
+  assert.equal(response.result.entries.length, 1);
+  assert.equal(response.id, "search-1");
+  assert.equal(node.handle({ id: "write-1", method: "gii.registry.register" }).error.code, "METHOD_NOT_SUPPORTED");
 });
