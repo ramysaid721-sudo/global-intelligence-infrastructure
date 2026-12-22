@@ -1,0 +1,208 @@
+{
+  "approval_status": "pending",
+  "build_id": "urn:gii:build:research-toolkit-demo",
+  "consent_status": "unverified",
+  "execution_authorized": false,
+  "external_side_effects_performed": false,
+  "parallel_layers": [
+    [
+      "architecture",
+      "research"
+    ],
+    [
+      "implementation",
+      "security_review"
+    ],
+    [
+      "verification"
+    ],
+    [
+      "packaging"
+    ]
+  ],
+  "plan_only": true,
+  "projection_digest": "03da218313deed20da5617f2d56a365d28753873e3adaa8e5f5dae3eaf99118e",
+  "projection_version": "0.1",
+  "tasks": [
+    {
+      "constraints": {
+        "data_class": "public",
+        "required_scopes": [
+          "project:design"
+        ],
+        "timeout_seconds": 3600
+      },
+      "created_at": "2026-12-22T12:00:00Z",
+      "gic_version": "1.0",
+      "idempotency_key": "gii-upbe-gic-v0.1-7440beb091fd95c717c5e6dfd03fa7bc3af64d6f81b59ded40ce553b05d37292",
+      "input": {
+        "input_refs": [
+          "ref:project-brief"
+        ],
+        "output_artifact_refs": [
+          "artifact:architecture"
+        ],
+        "stage_ref": "urn:gii:upbe-stage-ref:0.1:26272cff9ef86a8a6b1094c7cf1545a0c92434d244ad16e669b3f8ab6c6c12f7",
+        "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+      },
+      "issuer": {
+        "node_id": "urn:gii:node:example-planner"
+      },
+      "target": {
+        "capability_id": "urn:gii:capability:systems-architecture"
+      },
+      "task_id": "urn:gii:task:upbe-gic:0.1:df4dbf37560924c349e4021e4a361c5587424e14962cdc4d47ccadfd75cf42e9"
+    },
+    {
+      "constraints": {
+        "data_class": "public",
+        "required_scopes": [
+          "research:public_sources"
+        ],
+        "timeout_seconds": 3600
+      },
+      "created_at": "2026-12-22T12:00:00Z",
+      "gic_version": "1.0",
+      "idempotency_key": "gii-upbe-gic-v0.1-b4b7a2ee191e46754bafaf9819e53b222bb9def37c90f9b5af393e03e373689f",
+      "input": {
+        "input_refs": [
+          "ref:project-brief"
+        ],
+        "output_artifact_refs": [
+          "artifact:research-matrix"
+        ],
+        "stage_ref": "urn:gii:upbe-stage-ref:0.1:70dd880908fc52b1ca5bdaa7958d09f83b33d8b16c53474c889644937a2b4c97",
+        "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+      },
+      "issuer": {
+        "node_id": "urn:gii:node:example-planner"
+      },
+      "target": {
+        "capability_id": "urn:gii:capability:public-research"
+      },
+      "task_id": "urn:gii:task:upbe-gic:0.1:4f31f0b274a3abe454f4e1e93141d7aacab89f517e11e8265320b7231ff970a4"
+    },
+    {
+      "constraints": {
+        "data_class": "public",
+        "required_scopes": [
+          "project:write_artifacts"
+        ],
+        "timeout_seconds": 3600
+      },
+      "created_at": "2026-12-22T12:00:00Z",
+      "gic_version": "1.0",
+      "idempotency_key": "gii-upbe-gic-v0.1-c0c38b83034f35d9651d7bae02a9a44cf3a1acc78dfbc3d5e00afcf81ac924ec",
+      "input": {
+        "input_refs": [
+          "artifact:architecture",
+          "artifact:research-matrix"
+        ],
+        "output_artifact_refs": [
+          "artifact:source"
+        ],
+        "stage_ref": "urn:gii:upbe-stage-ref:0.1:52cd6b1bcaaeb4798da21855144b41844d05a80347bca0f8e67c799b4595443a",
+        "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+      },
+      "issuer": {
+        "node_id": "urn:gii:node:example-planner"
+      },
+      "target": {
+        "capability_id": "urn:gii:capability:software-implementation"
+      },
+      "task_id": "urn:gii:task:upbe-gic:0.1:1128607fb8c89e065ec6b84feb82b6bd710c35c65c7a5e88aee279e3ff7b3826"
+    },
+    {
+      "constraints": {
+        "data_class": "public",
+        "required_scopes": [
+          "project:review"
+        ],
+        "timeout_seconds": 3600
+      },
+      "created_at": "2026-12-22T12:00:00Z",
+      "gic_version": "1.0",
+      "idempotency_key": "gii-upbe-gic-v0.1-0cd914e71153b3f68228a8bccc60e357b0c9e8e7bcb9565921dc273b8c3de4af",
+      "input": {
+        "input_refs": [
+          "artifact:architecture",
+          "artifact:source"
+        ],
+        "output_artifact_refs": [
+          "artifact:security-report"
+        ],
+        "stage_ref": "urn:gii:upbe-stage-ref:0.1:a29d3849bc2daec3b1c54dc18c600ed8081704847dbbc4c804f4366da8aabaf0",
+        "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+      },
+      "issuer": {
+        "node_id": "urn:gii:node:example-planner"
+      },
+      "target": {
+        "capability_id": "urn:gii:capability:security-review"
+      },
+      "task_id": "urn:gii:task:upbe-gic:0.1:53ac06b8e1efae41bb041e8f4a432bdeaea0a377065a6bd98bace738a59e0d0c"
+    },
+    {
+      "constraints": {
+        "data_class": "public",
+        "required_scopes": [
+          "project:verify"
+        ],
+        "timeout_seconds": 3600
+      },
+      "created_at": "2026-12-22T12:00:00Z",
+      "gic_version": "1.0",
+      "idempotency_key": "gii-upbe-gic-v0.1-e46fa3774f1748fdebf3f5fc281653e5c54088c7e4d9223b9005cd63f756a9bf",
+      "input": {
+        "input_refs": [
+          "artifact:source",
+          "artifact:security-report"
+        ],
+        "output_artifact_refs": [
+          "artifact:test-report"
+        ],
+        "stage_ref": "urn:gii:upbe-stage-ref:0.1:7bc724e3ca0d48554e66a0d41d30cb902565d686c2561f302e85080ed4433418",
+        "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+      },
+      "issuer": {
+        "node_id": "urn:gii:node:example-planner"
+      },
+      "target": {
+        "capability_id": "urn:gii:capability:software-verification"
+      },
+      "task_id": "urn:gii:task:upbe-gic:0.1:f2c79ab3351c512a382b89856728c8d6f69294ae079397810fcf04e97a9a1f49"
+    },
+    {
+      "constraints": {
+        "data_class": "public",
+        "required_scopes": [
+          "project:package"
+        ],
+        "timeout_seconds": 3600
+      },
+      "created_at": "2026-12-22T12:00:00Z",
+      "gic_version": "1.0",
+      "idempotency_key": "gii-upbe-gic-v0.1-ae3a17734f5310eba4c4d41e9cbab839ff60a140f2b4ac6dbc5a63ea2802c717",
+      "input": {
+        "input_refs": [
+          "artifact:source",
+          "artifact:security-report",
+          "artifact:test-report"
+        ],
+        "output_artifact_refs": [
+          "artifact:release-candidate"
+        ],
+        "stage_ref": "urn:gii:upbe-stage-ref:0.1:228dc917900d012f7c20c4081946593fad214d4b85c8c421c8ecd25759f9367d",
+        "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+      },
+      "issuer": {
+        "node_id": "urn:gii:node:example-planner"
+      },
+      "target": {
+        "capability_id": "urn:gii:capability:technical-documentation"
+      },
+      "task_id": "urn:gii:task:upbe-gic:0.1:48c87e0cf94f79670825988fa99156e1efd1a61412734bbe1781e11c3142f294"
+    }
+  ],
+  "workflow_ref": "https://example.invalid/workflows/research-toolkit-demo.json"
+}
