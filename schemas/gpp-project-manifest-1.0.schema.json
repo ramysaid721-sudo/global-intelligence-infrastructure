@@ -122,5 +122,33 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "visibility": {
+            "const": "public"
+          }
+        },
+        "required": [
+          "visibility"
+        ]
+      },
+      "then": {
+        "properties": {
+          "publication_policy": {
+            "properties": {
+              "allow_public_release": {
+                "const": true
+              }
+            },
+            "required": [
+              "allow_public_release"
+            ]
+          }
+        }
+      }
+    }
+  ]
 }
