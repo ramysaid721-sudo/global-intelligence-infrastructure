@@ -12,6 +12,7 @@ on:
       - "docs/GII_REFERENCE_NODE.md"
       - "docs/CAPABILITY_REGISTRY_AND_PLANNER.md"
       - "docs/GPP_1.0.md"
+      - "docs/GPP_1.0.md"
   pull_request:
     paths:
       - "gii/**"
@@ -23,6 +24,7 @@ on:
       - "reference-node-js/**"
       - "docs/GII_REFERENCE_NODE.md"
       - "docs/CAPABILITY_REGISTRY_AND_PLANNER.md"
+      - "docs/GPP_1.0.md"
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,11 +44,13 @@ jobs:
       - run: python -m gii.cli validate-gic-registry-entry examples/gic-registry-entry.json
       - run: python -m gii.cli validate-gpp-project examples/gpp-project-manifest.json
       - run: python -m gii.cli validate-gpp-publication examples/gpp-publication-request.json
+      - run: python -m gii.cli validate-gpp-receipt examples/gpp-publication-receipt.json
       - run: python -m json.tool examples/gic-registry-entry.json > /dev/null
       - run: python -m json.tool examples/gic-plan-request.json > /dev/null
       - run: python -m json.tool schemas/gic-registry-entry-1.0.schema.json > /dev/null
       - run: python -m json.tool schemas/gpp-project-manifest-1.0.schema.json > /dev/null
       - run: python -m json.tool schemas/gpp-publication-request-1.0.schema.json > /dev/null
+      - run: python -m json.tool schemas/gpp-publication-receipt-1.0.schema.json > /dev/null
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
