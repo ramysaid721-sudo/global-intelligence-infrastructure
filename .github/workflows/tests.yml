@@ -7,7 +7,10 @@ on:
       - "schemas/**"
       - "examples/**"
       - "pyproject.toml"
-      - ".github/workflows/tests.yml"\n      - "reference-node-js/**"
+      - ".github/workflows/tests.yml"
+      - "reference-node-js/**"
+      - "docs/GII_REFERENCE_NODE.md"
+      - "docs/CAPABILITY_REGISTRY_AND_PLANNER.md"
   pull_request:
     paths:
       - "gii/**"
@@ -16,6 +19,9 @@ on:
       - "examples/**"
       - "pyproject.toml"
       - ".github/workflows/tests.yml"
+      - "reference-node-js/**"
+      - "docs/GII_REFERENCE_NODE.md"
+      - "docs/CAPABILITY_REGISTRY_AND_PLANNER.md"
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,4 +37,8 @@ jobs:
       - run: python -m gii.cli validate-manifest examples/gii-manifest.json
       - run: python -m gii.cli validate-gic-node examples/gic-node-manifest.json
       - run: python -m gii.cli validate-gic-task examples/gic-task-envelope.json
-      - run: python -m gii.cli validate-gic-result examples/gic-task-result.json\n      - uses: actions/setup-node@v4\n        with:\n          node-version: "22"\n      - run: npm test --prefix reference-node-js
+      - run: python -m gii.cli validate-gic-result examples/gic-task-result.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm test --prefix reference-node-js
