@@ -80,3 +80,48 @@ test("rejects future publication and safely handles malformed search queries", (
   registry.register(entry(), bytes, now);
   assert.deepEqual(registry.search(null, now), []);
 });
+
+import { createSafePlanner } from "../src/gic.mjs";
+
+test("safe planner preserves task identity and proposes without authorizing execution", () => {
+  const registry = createLocalRegistry();
+  registry.register(entry(), manifest, bytes, now);
+  const planner = createSafePlanner(registry);
+  const plan = planner.plan({
+    plan_id: "plan-001",
+    task_id: "task-001",
+    idempotency_key: "operation-001",
+    goal: "Find relevant literature",
+    capability_id: "research.literature_search",
+    protocol_id: "https-json",
+    required_scopes: ["research:read"],
+    data_class: "public",
+    input_ref: "vault://owner/item-001",
+    timeout_seconds: 45
+  }, now);
+  assert.equal(plan.status, "proposed");
+  assert.equal(plan.task_id, "task-001");
+  assert.equal(plan.idempotency_key, "operation-001");
+  assert.equal(plan.execution_authorized, false);
+  assert.equal(plan.consent_status, "unverified");
+  assert.equal(plan.steps[0].input_ref, "vault://owner/item-001");
+  assert.equal(Object.hasOwn(plan.steps[0], "input"), false);
+});
+
+test("safe planner rejects candidates missing requested scopes or data classes", () => {
+  const registry = createLocalRegistry();
+  registry.register(entry(), manifest, bytes, now);
+  const planner = createSafePlanner(registry);
+  const base = {
+    plan_id: "plan-002", task_id: "task-002", idempotency_key: "operation-002",
+    goal: "Research", capability_id: "research.literature_search",
+    required_scopes: ["research:write"], data_class: "secret"
+  };
+  assert.equal(planner.plan(base, now).status, "no_candidate");
+  assert.equal(planner.plan({ ...base, required_scopes: ["research:read"], data_class: "public" }, now).status, "proposed");
+});
+
+test("safe planner validates required identifiers and never accepts malformed request", () => {
+  const planner = createSafePlanner(createLocalRegistry());
+  assert.equal(planner.plan({ task_id: "x" }).status, "invalid");
+});
