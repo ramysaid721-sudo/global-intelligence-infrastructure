@@ -144,3 +144,9 @@ identity, scoped consent, and human approval independently before side effects.
 After a platform action, return a GPP publication receipt preserving the
 publication ID, idempotency key, actor, revision, repository URL, approval
 reference, and artifact digests.
+
+
+A model connected to the secure GII MCP profile can also call the stateless
+tools `gii.gpp.project.validate`, `gii.gpp.publication.validate`, and
+`gii.gpp.receipt.validate`. These tools validate structure only. They do not
+grant publication permissions or perform external platform actions.
