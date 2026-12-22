@@ -40,7 +40,7 @@ def _nonempty(value: Any) -> bool:
 def _unknown_fields(
     value: dict[str, Any], allowed: set[str], path: str, errors: list[str]
 ) -> None:
-    for key in sorted(set(value) - allowed):
+    for key in sorted(set(value) - allowed, key=lambda item: str(item)):
         errors.append(f"{path} contains unsupported field {key}")
 
 
