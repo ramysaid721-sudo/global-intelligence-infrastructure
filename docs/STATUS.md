@@ -9,18 +9,18 @@ Last reviewed: 2026-12-22
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
 - Separate `task:share` consent is required before a recorded task can be shared.
-- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
+- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Modern requests validate `protocolVersion`, `clientCapabilities`, and non-empty `clientInfo`; legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
 - GitHub Actions test workflow scoped to source/test changes, plus a manual-only permissionless hosted-runner diagnostic workflow.
 
 ## Test inventory and verification
 
-- 29 core tests and 31 MCP adapter tests are present (60 total).
-- The current 60-test suite has not been executed successfully in this session. Test presence is not test success.
+- 29 core tests and 32 MCP adapter tests are present (61 total).
+- The current 61-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- The latest completed test workflow inspected for the current code (run 51029931614, including a manual rerun attempt 2) failed before any test step ran. Both attempts have an empty step list and no downloadable logs.
+- The latest completed test workflows inspected for the current code (runs 51030328087 and 51030336191) failed before any test step ran. Their jobs have empty step lists and no downloadable logs. Earlier run 51029931614 also failed before steps on both attempts.
 - The latest completed runner probe inspected (run 51029931661) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
-- Run 51029931614 and probe run 51029931661 both later completed as failures without executing steps. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
+- Test run 51029931614 and probe run 51029931661 completed as failures without executing steps. A newer test run (51030359089) was queued at the last check. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
 - The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations. The exact cause remains unknown; cloud CI is unverified. No evidence currently shows that the test assertions themselves failed.
 ## Current implementation boundaries
@@ -37,7 +37,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 60 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 61 tests, manifest validation, and compilation.
 2. Validate the modern and legacy MCP paths against maintained official SDK clients and expand protocol conformance before claiming MCP compatibility beyond the implemented subset.
 3. Add authenticated identities, signed consent grants, replay protection, and a durable append-only audit store.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
