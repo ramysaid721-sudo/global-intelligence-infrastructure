@@ -12,14 +12,15 @@ Last reviewed: 2026-12-22
 - Minimal MCP stdio reference adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Modern requests validate `protocolVersion`, `clientCapabilities`, and non-empty `clientInfo`; legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
 - Default `gii-mcp` CLI entrypoint now uses a read-only security facade exposing only `gii.status` and `gii.audit.verify`. Mutating and execution tools are blocked because the reference adapter does not authenticate owner identity. The lower-level `GIIStdioServer` remains a development/test adapter and must not be exposed to untrusted clients.
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
+- The signed-consent verifier now makes its in-process replay check-and-reserve atomic with a lock, with a concurrent duplicate-operation test. This protects threads within one process only; it does not provide cross-process/host atomicity or durable replay state.
 - A standalone HMAC-SHA256 signed-consent reference module was added. It binds owner, subject, scopes, expiry, and nonce; verifies against an upstream authenticated owner ID; and tracks owner-scoped operation IDs in memory to reject replays. It is not wired into MCP and does not establish identity, secure key custody, durable replay protection, or production authorization.
 - A transport-neutral identity and consent architecture specification was added in `docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md`. This is a design artifact only; no identity provider, key store, database, or mutating integration has been implemented.
 - GitHub Actions test workflow scoped to source/test changes, plus a manual-only permissionless hosted-runner diagnostic workflow.
 
 ## Test inventory and verification
 
-- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, and 12 signed-consent tests are present (80 total).
-- The current 80-test suite has not been executed successfully in this session. Test presence is not test success.
+- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, and 13 signed-consent tests are present (81 total).
+- The current 81-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - Test workflow runs 112–117 (IDs 51035642107, 51035647386, 51035688111, 51035697204, 51035790172, and 51035812397) completed with failure before test execution could be observed; inspected job details have `steps: null` and no logs URL. Run 117 is the latest observed run. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
@@ -40,7 +41,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 80 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 81 tests, manifest validation, and compilation.
 2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
 3. Follow the new identity/consent architecture specification: choose and review an authenticated-principal integration and maintained signature library, then implement secure key custody/rotation, transactional durable replay protection, revocation, and append-only audit storage.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
