@@ -232,3 +232,84 @@ def validate_publication_receipt(document: Any) -> list[str]:
     if contains_secret_key(data):
         errors.append("publication receipts must not contain credentials or secret fields")
     return errors
+
+
+def validate_publication_plan(document: Any) -> list[str]:
+    """Validate a non-executable GPP plan and its mandatory safety invariants."""
+    errors: list[str] = []
+    data = _object(document, "publication plan", errors)
+    if data is None:
+        return errors
+    if data.get("gpp_version") != GPP_VERSION:
+        errors.append(f"gpp_version must equal {GPP_VERSION}")
+    for field in ("plan_id", "publication_id", "idempotency_key", "project_id", "repository_name", "namespace"):
+        _string(data.get(field), field, errors)
+    if data.get("platform") not in {"github", "gitlab", "huggingface", "generic"}:
+        errors.append("platform is not supported")
+    if data.get("operation") not in {
+        "create_repository", "create_branch", "commit_files",
+        "open_pull_request", "create_release", "update_existing_project",
+    }:
+        errors.append("operation is not supported")
+    if data.get("visibility") not in {"public", "private", "unlisted"}:
+        errors.append("visibility is not supported")
+    count = data.get("artifact_count")
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        errors.append("artifact_count must be a positive integer")
+    if data.get("approval_required") is not True:
+        errors.append("approval_required must be true")
+    if data.get("approval_status") != "pending":
+        errors.append("approval_status must be pending")
+    if data.get("execution_authorized") is not False:
+        errors.append("execution_authorized must be false")
+    if data.get("plan_only") is not True:
+        errors.append("plan_only must be true")
+    if data.get("external_side_effects_performed") is not False:
+        errors.append("external_side_effects_performed must be false")
+    options = data.get("options")
+    if not isinstance(options, dict):
+        errors.append("options must be an object")
+    steps = data.get("steps")
+    if not isinstance(steps, list) or not steps:
+        errors.append("steps must be a non-empty list")
+    else:
+        seen_ids: set[str] = set()
+        side_effect_actions: list[str] = []
+        approval_gates = 0
+        for index, item in enumerate(steps):
+            step = _object(item, f"steps[{index}]", errors)
+            if step is None:
+                continue
+            step_id = step.get("step_id")
+            if not isinstance(step_id, str) or not re.fullmatch(r"\d{2}", step_id):
+                errors.append(f"steps[{index}].step_id must be a two-digit string")
+            elif step_id in seen_ids:
+                errors.append(f"duplicate step_id: {step_id}")
+            else:
+                seen_ids.add(step_id)
+            _string(step.get("action"), f"steps[{index}].action", errors)
+            if not isinstance(step.get("side_effect"), bool):
+                errors.append(f"steps[{index}].side_effect must be boolean")
+            elif step["side_effect"]:
+                side_effect_actions.append(step.get("action", ""))
+            if not isinstance(step.get("requires_human_approval"), bool):
+                errors.append(f"steps[{index}].requires_human_approval must be boolean")
+            if step.get("action") == "resolve_owner_approval":
+                approval_gates += 1
+                if step.get("requires_human_approval") is not True:
+                    errors.append("resolve_owner_approval step must require human approval")
+        expected_action = "execute_" + str(data.get("operation"))
+        if side_effect_actions != [expected_action]:
+            errors.append("exactly one side-effect step must match the requested operation")
+        if approval_gates != 1:
+            errors.append("plan must contain exactly one resolve_owner_approval gate")
+    forbidden = {"credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"}
+    def contains_secret_key(value: Any) -> bool:
+        if isinstance(value, dict):
+            return any(str(key).lower() in forbidden or contains_secret_key(item) for key, item in value.items())
+        if isinstance(value, list):
+            return any(contains_secret_key(item) for item in value)
+        return False
+    if contains_secret_key(data):
+        errors.append("publication plans must not contain credentials or secret fields")
+    return errors
