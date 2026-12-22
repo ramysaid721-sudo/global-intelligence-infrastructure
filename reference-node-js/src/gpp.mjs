@@ -268,6 +268,7 @@ export function validatePublicationPlan(document) {
       if (!Array.isArray(step.depends_on) || step.depends_on.some(dep => typeof dep !== "string")) errors.push("steps[" + index + "].depends_on must be a list of step ID strings");
       else if (typeof step.step_id === "string") {
         dependencyMap.set(step.step_id, step.depends_on);
+        if (new Set(step.depends_on).size !== step.depends_on.length) errors.push("step dependencies must be unique");
         if (step.depends_on.includes(step.step_id)) errors.push("a step cannot depend on itself");
       }
       if (typeof step.side_effect !== "boolean") errors.push("steps[" + index + "].side_effect must be boolean");
