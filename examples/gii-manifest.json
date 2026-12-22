@@ -1,0 +1,9 @@
+{
+  "schema_version": "0.2.0",
+  "name": "example-gii-node",
+  "description": "Local GII reference node",
+  "capabilities": ["task-planning", "evidence-records", "owner-isolated-memory-reference"],
+  "protocols": ["GII/0.2", "ICIF-Next-adapter-placeholder"],
+  "privacy": {"private_memory_shared_by_default": false, "consent_required": true},
+  "autonomy_level": "A2"
+}
