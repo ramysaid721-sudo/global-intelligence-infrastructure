@@ -177,7 +177,9 @@ export function buildPublicationPlan(manifest, request) {
     project_id: manifest.project_id,
     platform: target.platform,
     operation: target.operation,
+    namespace: target.namespace,
     repository_name: target.repository_name,
+    options: target.options ?? {},
     visibility: target.visibility,
     artifact_count: manifest.artifacts.length,
     steps: actions.map(([action, side_effect], index) => ({
