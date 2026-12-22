@@ -244,14 +244,17 @@ def validate_publication_plan(document: Any) -> list[str]:
         errors.append(f"gpp_version must equal {GPP_VERSION}")
     for field in ("plan_id", "publication_id", "idempotency_key", "project_id", "repository_name", "namespace"):
         _string(data.get(field), field, errors)
-    if data.get("platform") not in {"github", "gitlab", "huggingface", "generic"}:
+    platform = data.get("platform")
+    if not isinstance(platform, str) or platform not in {"github", "gitlab", "huggingface", "generic"}:
         errors.append("platform is not supported")
-    if data.get("operation") not in {
+    operation = data.get("operation")
+    if not isinstance(operation, str) or operation not in {
         "create_repository", "create_branch", "commit_files",
         "open_pull_request", "create_release", "update_existing_project",
     }:
         errors.append("operation is not supported")
-    if data.get("visibility") not in {"public", "private", "unlisted"}:
+    visibility = data.get("visibility")
+    if not isinstance(visibility, str) or visibility not in {"public", "private", "unlisted"}:
         errors.append("visibility is not supported")
     count = data.get("artifact_count")
     if not isinstance(count, int) or isinstance(count, bool) or count < 1:
