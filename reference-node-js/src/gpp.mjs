@@ -3,6 +3,20 @@ export const GPP_VERSION = "1.0";
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const nonempty = value => typeof value === "string" && value.trim().length > 0;
 const sha256 = value => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+const strictTimestamp = value => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, ys, mos, ds, hs, mis, ss, , , ohs, oms] = match;
+  const y = Number(ys), mo = Number(mos), d = Number(ds);
+  const h = Number(hs), mi = Number(mis), sec = Number(ss);
+  const date = new Date(0);
+  date.setUTCFullYear(y, mo - 1, d);
+  date.setUTCHours(h, mi, sec, 0);
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return false;
+  if (h > 23 || mi > 59 || sec > 59) return false;
+  if (ohs !== undefined && (Number(ohs) > 23 || Number(oms) > 59)) return false;
+  return !Number.isNaN(Date.parse(value));
+};
 const safePath = value => nonempty(value) &&
   /^(?!\/)(?!.*(?:^|\/)\.\.(?:\/|$))(?!.*(?:^|\/)\.(?:\/|$))(?!.*\/\/)[A-Za-z0-9._@+\/-]+$/.test(value);
 
@@ -91,14 +105,18 @@ export function validatePublicationReceipt(document) {
   if (!["create_repository", "create_branch", "commit_files", "open_pull_request", "create_release", "update_existing_project"].includes(document.operation)) errors.push("operation is not supported");
   if (!["succeeded", "failed", "partial"].includes(document.status)) errors.push("status must be succeeded, failed, or partial");
   if (nonempty(document.completed_at)) {
-    const pattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
-    if (!pattern.test(document.completed_at) || Number.isNaN(Date.parse(document.completed_at))) errors.push("completed_at must be an ISO-8601 timestamp with timezone");
+    if (!strictTimestamp(document.completed_at)) errors.push("completed_at must be a valid ISO-8601 timestamp with timezone");
   }
   if (document.status === "succeeded") {
     for (const field of ["repository_url", "revision_id", "approval_ref"]) if (!nonempty(document[field])) errors.push(field + " must be a non-empty string");
-    if (nonempty(document.repository_url) && !/^https?:\/\/[^\s/]+/i.test(document.repository_url)) errors.push("repository_url must be an absolute HTTP(S) URL");
+    if (nonempty(document.repository_url)) {
+      try {
+        const url = new URL(document.repository_url);
+        if (!["http:", "https:"].includes(url.protocol) || !url.hostname) errors.push("repository_url must be an absolute HTTP(S) URL");
+      } catch { errors.push("repository_url must be an absolute HTTP(S) URL"); }
+    }
   }
-  const artifacts = document.artifacts ?? [];
+  const artifacts = document.artifacts;
   if (!Array.isArray(artifacts)) errors.push("artifacts must be a list");
   else {
     const seen = new Set();
