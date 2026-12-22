@@ -51,4 +51,4 @@ This is a reference foundation, not a globally running federation, autonomous re
 - ACE is represented by a privacy boundary and reference interface, not a production memory service.
 - The private browser-automation project remains separate; no private source or secrets are included.
 
-See [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
+See [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
