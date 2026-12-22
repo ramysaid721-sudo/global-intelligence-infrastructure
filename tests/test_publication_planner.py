@@ -12,6 +12,10 @@ REQUEST = json.loads((ROOT / "examples/gpp-publication-request.json").read_text(
 
 
 class GPPPublicationPlannerTests(unittest.TestCase):
+    def test_matches_shared_publication_plan_example(self):
+        expected = json.loads((ROOT / "examples/gpp-publication-plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(build_publication_plan(MANIFEST, REQUEST), expected)
+
     def test_builds_plan_without_authorizing_execution(self):
         plan = build_publication_plan(MANIFEST, REQUEST)
         self.assertTrue(plan["plan_only"])
