@@ -106,8 +106,6 @@ class GICContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             require_valid(validate_task_envelope, {"gic_version": "0"})
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class GICRegistryEntryTests(unittest.TestCase):
@@ -161,3 +159,7 @@ class GICTimestampParityTests(unittest.TestCase):
             "input": {},
         }
         self.assertTrue(validate_task_envelope(task))
+
+
+if __name__ == "__main__":
+    unittest.main()
