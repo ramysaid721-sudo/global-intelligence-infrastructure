@@ -134,6 +134,28 @@ class SignedConsentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ConsentVerifier(b"short")
 
+    def test_non_string_scopes_are_rejected(self):
+        with self.assertRaises(ValueError):
+            sign_consent(
+                key=self.key,
+                owner_id="owner-1",
+                subject_id="agent-1",
+                scopes=["research:read", 7],
+                expires_at=self.now + timedelta(hours=1),
+            )
+
+    def test_malformed_signed_envelope_is_rejected_cleanly(self):
+        malformed = replace(self.envelope, signature=None)
+        with self.assertRaises(ConsentVerificationError):
+            self.verifier.verify(
+                malformed,
+                authenticated_owner_id="owner-1",
+                subject_id="agent-1",
+                scope="research:read",
+                operation_id="op-malformed",
+                now=self.now,
+            )
+
     def test_naive_expiry_is_rejected(self):
         with self.assertRaises(ValueError):
             sign_consent(
