@@ -154,7 +154,10 @@
                   "branch_name"
                 ]
               }
-            }
+            },
+            "required": [
+              "options"
+            ]
           }
         }
       }
@@ -181,7 +184,10 @@
                   "commit_message"
                 ]
               }
-            }
+            },
+            "required": [
+              "options"
+            ]
           }
         }
       }
@@ -209,7 +215,10 @@
                   "title"
                 ]
               }
-            }
+            },
+            "required": [
+              "options"
+            ]
           }
         }
       }
@@ -236,7 +245,10 @@
                   "release_title"
                 ]
               }
-            }
+            },
+            "required": [
+              "options"
+            ]
           }
         }
       }
@@ -263,7 +275,10 @@
                   "commit_message"
                 ]
               }
-            }
+            },
+            "required": [
+              "options"
+            ]
           }
         }
       }
