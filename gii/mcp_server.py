@@ -98,6 +98,7 @@ class GIIStdioServer:
 
     def __init__(self, engine: GIIEngine | None = None):
         self.engine = engine or GIIEngine()
+        self.legacy_initialized = False
 
     @staticmethod
     def _modern_result(data: dict[str, Any], *, cacheable: bool = False) -> dict[str, Any]:
@@ -263,12 +264,15 @@ class GIIStdioServer:
             return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
         if isinstance(request_meta, dict) and requested_version not in SUPPORTED_PROTOCOL_VERSIONS:
             return self._rpc_error(request_id, -32022, "Unsupported protocol version", {"supported": SUPPORTED_PROTOCOL_VERSIONS, "requested": requested_version})
+        if request_meta is None and method != "initialize" and not self.legacy_initialized:
+            return self._rpc_error(request_id, -32600, "Legacy initialize handshake required")
         if method == "initialize":
             if request_meta is not None:
                 return self._rpc_error(request_id, -32601, "initialize is not part of the stateless protocol")
             requested = params.get("protocolVersion", LEGACY_PROTOCOL_VERSION)
             if requested not in SUPPORTED_PROTOCOL_VERSIONS:
                 return self._rpc_error(request_id, -32602, "Unsupported legacy protocol version")
+            self.legacy_initialized = True
             return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": LEGACY_PROTOCOL_VERSION,
                 "capabilities": {"tools": {"listChanged": False}}, "serverInfo": SERVER_INFO}}
         if method == "ping":
