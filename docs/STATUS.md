@@ -64,9 +64,11 @@ A passing test suite validates only the tested reference implementation. It does
 - Python has 16 UPBE tests and JavaScript has 9; neither suite has been executed successfully in this session. UPBE does not invoke models, tools, remote nodes, or external publication.
 
 
-## UPBE-to-GIC projection design
+## UPBE-to-GIC projection 0.1
 
-- Added `docs/UPBE_GIC_PROJECTION_DESIGN.md`, `schemas/upbe-gic-projection-0.1.schema.json`, and `examples/upbe-gic-projection-0.1.json` as a proposed, versioned mapping contract and context fixture. They deliberately keep UPBE 0.1 and GIC 1.0 unchanged.
-- The design requires an explicit target capability mapping for every stage; stage roles are not treated as capability identifiers.
-- It specifies reference-only GIC task inputs, explicit issuer/timestamp/data-class context, deterministic task and idempotency identifiers, GIC envelope validation, preserved topological layers, and pending/unverified authorization state.
-- This is documentation only. No projector, schema, CLI command, dispatch, or execution path has been implemented. Test inventories are unchanged.
+- Added the Python projector `gii/projection.py` and JavaScript projector `reference-node-js/src/projection.mjs`, plus matching Python and JavaScript conformance tests.
+- Each UPBE stage requires exactly one explicit capability mapping. Stage roles are never translated into capabilities. Missing, duplicate, unknown, or malformed mappings are rejected.
+- The projector emits GIC 1.0 envelopes with reference-only inputs, explicit issuer/timestamp/data-class context, unchanged required scopes, optional target restrictions, optional opaque consent reference, deterministic domain-separated SHA-256 task/idempotency identifiers, and preserved topological layers.
+- Every generated envelope is passed through the existing GIC task-envelope validator. Projection output is plan-only, execution unauthorized, approval pending, consent unverified, and external-side-effect-free.
+- Added `gii-project-upbe-gic` as a local JSON preview command. It writes only to stdout; it does not fetch references, dispatch tasks, authorize execution, or change remote state. Timeout is restricted to positive safe integers for cross-language canonical digest consistency.
+- The new test cases are present but have not yet been verified by a successful hosted run. GitHub Actions jobs are failing before any job step starts (empty step list), so no test result is being represented as a pass.
