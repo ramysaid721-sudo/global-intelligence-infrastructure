@@ -69,5 +69,7 @@
   "approval_status": "pending",
   "execution_authorized": false,
   "plan_only": true,
-  "external_side_effects_performed": false
+  "external_side_effects_performed": false,
+  "namespace": "example-owner",
+  "options": {}
 }
