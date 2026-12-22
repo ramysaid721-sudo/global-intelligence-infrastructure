@@ -1,4 +1,6 @@
 import unittest
+import json
+from pathlib import Path
 
 from gii.contracts import (
     validate_node_manifest,
@@ -123,6 +125,10 @@ class GICRegistryEntryTests(unittest.TestCase):
 
     def test_valid_registry_entry(self):
         self.assertEqual(validate_registry_entry(self.entry), [])
+
+    def test_shared_registry_fixture_matches_gic_contract(self):
+        fixture = json.loads((Path(__file__).parents[1] / "examples" / "gic-registry-entry.json").read_text(encoding="utf-8"))
+        self.assertEqual(validate_registry_entry(fixture), [])
 
     def test_rejects_malformed_digest(self):
         self.entry["manifest_digest"] = "xyz"
