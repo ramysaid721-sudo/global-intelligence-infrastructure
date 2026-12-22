@@ -93,7 +93,7 @@ class GICContractTests(unittest.TestCase):
         self.result["status"] = "maybe"
         self.assertTrue(validate_task_result(self.result))
 
-    def test_require_valid_raises_all_errors(self):
+    def test_manifest_rejects_unhashable_autonomy_without_crashing(self):\n        self.manifest["autonomy_level"] = []\n        self.assertTrue(validate_node_manifest(self.manifest))\n\n    def test_result_rejects_unhashable_status_without_crashing(self):\n        self.result["status"] = {}\n        self.assertTrue(validate_task_result(self.result))\n\n    def test_require_valid_raises_all_errors(self):
         with self.assertRaises(ValueError):
             require_valid(validate_task_envelope, {"gic_version": "0"})
 
