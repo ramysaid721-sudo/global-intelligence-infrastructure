@@ -37,6 +37,7 @@ _ALLOWED = {
     TaskState.RECORDED: {TaskState.SHARED},
     TaskState.SHARED: set(), TaskState.REJECTED: set(), TaskState.FAILED: set(), TaskState.CANCELLED: set(),
 }
+_ENGINE_TOKEN = object()
 
 @dataclass
 class ConsentGrant:
@@ -71,7 +72,9 @@ class Task:
     state: TaskState = TaskState.DISCOVERED
     grant_id: str | None = None
     history: list[str] = field(default_factory=list)
-    def transition(self, new_state: TaskState) -> None:
+    def transition(self, new_state: TaskState, *, _authority: object | None = None) -> None:
+        if new_state in {TaskState.AUTHORIZED, TaskState.RUNNING} and _authority is not _ENGINE_TOKEN:
+            raise AuthorizationError("this transition must be performed by GIIEngine")
         if new_state not in _ALLOWED[self.state]:
             raise ValueError(f"invalid transition: {self.state} -> {new_state}")
         self.state = new_state
@@ -131,11 +134,23 @@ class GIIEngine:
     def authorize_task(self, task_id: str, grant_id: str, units: int = 1) -> None:
         task = self.tasks[task_id]
         grant = self.grants[grant_id]
+        if task.state != TaskState.PLANNED:
+            raise ValueError("task must be PLANNED before authorization")
         if grant.owner_id != task.owner_id: raise AuthorizationError("grant owner mismatch")
         grant.authorize(subject_id=task.owner_id, scope=task.required_scope, units=units)
         task.grant_id = grant_id
-        task.transition(TaskState.AUTHORIZED)
+        task.transition(TaskState.AUTHORIZED, _authority=_ENGINE_TOKEN)
         self._audit("task_authorized", task_id)
+    def start_task(self, task_id: str) -> None:
+        task = self.tasks[task_id]
+        if task.state != TaskState.AUTHORIZED or not task.grant_id:
+            raise ValueError("task must be AUTHORIZED before it can start")
+        grant = self.grants[task.grant_id]
+        if grant.owner_id != task.owner_id: raise AuthorizationError("grant owner mismatch")
+        # Revalidate at execution time so expiry/revocation after planning blocks start.
+        grant.authorize(subject_id=task.owner_id, scope=task.required_scope, units=0)
+        task.transition(TaskState.RUNNING, _authority=_ENGINE_TOKEN)
+        self._audit("task_started", task_id)
     def _audit(self, event: str, ref: str) -> None:
         previous = self.audit[-1]["hash"] if self.audit else "0" * 64
         timestamp = utcnow().isoformat()
