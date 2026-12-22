@@ -12,7 +12,9 @@ from .contracts import (
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt, validate_publication_plan
 from .packaging import build_project_manifest, verify_artifact_records
 from .publication_planner import build_publication_plan
-from .build import (\n    validate_build_workflow, build_workflow_plan, build_plan_digest,\n)
+from .build import (
+    validate_build_workflow, build_workflow_plan, build_plan_digest,
+)
 from .projection import project_workflow_to_gic, validate_projection_context
 
 
@@ -59,13 +61,15 @@ def main():
     plan_publication.add_argument("manifest")
     plan_publication.add_argument("request")
     plan_build = sub.add_parser("plan-upbe-build")
-    plan_build.add_argument("workflow")\n    validate_projection = sub.add_parser("validate-upbe-gic")
+    plan_build.add_argument("workflow")
+    validate_projection = sub.add_parser("validate-upbe-gic")
     validate_projection.add_argument("workflow")
     validate_projection.add_argument("context")
     plan_projection = sub.add_parser("plan-upbe-gic")
     plan_projection.add_argument("workflow")
     plan_projection.add_argument("context")
-    digest_build = sub.add_parser("digest-upbe-build")\n    digest_build.add_argument("workflow")
+    digest_build = sub.add_parser("digest-upbe-build")
+    digest_build.add_argument("workflow")
     verify_artifacts = sub.add_parser("verify-gpp-artifacts")
     verify_artifacts.add_argument("root")
     verify_artifacts.add_argument("manifest")
