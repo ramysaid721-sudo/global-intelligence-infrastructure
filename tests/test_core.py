@@ -58,6 +58,17 @@ class TaskTests(unittest.TestCase):
         with self.assertRaises(AuthorizationError):
             engine.start_task(task.task_id)
         self.assertEqual(task.state, TaskState.AUTHORIZED)
+
+    def test_expired_grant_blocks_start(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        g = grant(); engine.add_grant(g)
+        engine.authorize_task(task.task_id, g.grant_id)
+        g.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        with self.assertRaises(AuthorizationError):
+            engine.start_task(task.task_id)
+        self.assertEqual(task.state, TaskState.AUTHORIZED)
     def test_owner_mismatch(self):
         engine = GIIEngine(); task = engine.create_task(Task("alice", "r", "d", "research:execute"))
         task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
