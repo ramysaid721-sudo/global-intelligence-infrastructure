@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {validateBuildWorkflow,buildWorkflowPlan} from "../src/upbe.mjs";
+const read=()=>JSON.parse(readFileSync(new URL("../../examples/upbe-build-workflow-0.1.json",import.meta.url),"utf8"));
+test("shared UPBE fixture validates and plans deterministically",()=>{const w=read();assert.deepEqual(validateBuildWorkflow(w),[]);const p=buildWorkflowPlan(w);assert.deepEqual(p.parallel_layers,[["architecture","research"],["implementation","security_review"],["verification"],["packaging"]]);assert.equal(p.plan_only,true);assert.equal(p.execution_authorized,false);assert.equal(p.external_side_effects_performed,false);assert.equal(p.approval_status,"pending");});
+test("rejects consumer without producer dependency",()=>{const w=read();w.stages[2].depends_on=["architecture"];assert.ok(validateBuildWorkflow(w).some(x=>x.includes("without depending on its producer research")));});
+test("accepts valid transitive producer dependencies in the shared fixture",()=>assert.deepEqual(validateBuildWorkflow(read()),[]));
+test("rejects unknown fields",()=>{const w=read();w.extra=true;assert.ok(validateBuildWorkflow(w).some(x=>x.includes("unsupported field extra")));});
+test("rejects malformed enum and budget values without throwing",()=>{const w=read();w.stages[0].role=[];w.budget.max_stages=true;assert.ok(validateBuildWorkflow(w).length);});
+test("rejects cycles, duplicate outputs, and secret fields",()=>{let w=read();w.stages[0].depends_on=["verification"];assert.ok(validateBuildWorkflow(w).some(x=>x.includes("cycle")));w=read();w.stages[1].output_artifact_refs=[...w.stages[0].output_artifact_refs];assert.ok(validateBuildWorkflow(w).some(x=>x.includes("duplicate output artifact")));w=read();w.metadata={api_key:"x"};assert.ok(validateBuildWorkflow(w).some(x=>x.includes("secret fields")));});
+test("planner preserves IDs and rejects execution escalation",()=>{const w=read(),p=buildWorkflowPlan(w);assert.equal(p.build_id,w.build_id);assert.equal(p.idempotency_key,w.idempotency_key);assert.deepEqual(p.stages[0].input_refs,w.stages[1].input_refs);assert.throws(()=>buildWorkflowPlan({...w,execution_policy:{...w.execution_policy,execution_authorized:true}}));});
