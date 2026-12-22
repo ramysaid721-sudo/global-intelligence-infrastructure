@@ -8,7 +8,7 @@ GII Python package.
 
 - Node.js 18 or newer.
 - No third-party dependencies.
-- From this directory: `npm test`.
+- From this directory: `npm test`. The registry suite includes digest mismatch, invalid JSON, node-ID mismatch, expiry, withdrawal, duplicate IDs, and discovery filters.
 
 The tests consume the same three canonical JSON fixtures used by the Python
 reference implementation. They check valid documents, representative malformed
