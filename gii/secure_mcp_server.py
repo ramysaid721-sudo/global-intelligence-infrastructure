@@ -81,7 +81,7 @@ def main() -> None:
                 "error": {"code": -32700, "message": f"parse or dispatch error: {exc}"},
             }
         if response is not None:
-            sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\\n")
+            sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\n")
             sys.stdout.flush()
 
 
