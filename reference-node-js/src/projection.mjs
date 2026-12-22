@@ -47,10 +47,9 @@ export function validateProjectionContext(context, workflow) {
     errors.push("consent_grant_ref must be a non-empty string when present");
   }
   if (Object.hasOwn(context, "timeout_seconds") && (
-    typeof context.timeout_seconds !== "number"
-    || !Number.isFinite(context.timeout_seconds)
+    !Number.isSafeInteger(context.timeout_seconds)
     || context.timeout_seconds <= 0
-  )) errors.push("timeout_seconds must be a positive number");
+  )) errors.push("timeout_seconds must be a positive safe integer");
 
   if (!isObject(workflow) || !Array.isArray(workflow.stages)) {
     errors.push("workflow must contain a stages list");
