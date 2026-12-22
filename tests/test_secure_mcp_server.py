@@ -1,0 +1,70 @@
+import unittest
+
+from gii.secure_mcp_server import SAFE_TOOL_NAMES, SecureGIIStdioServer
+
+
+class SecureMCPServerTests(unittest.TestCase):
+    def setUp(self):
+        self.server = SecureGIIStdioServer()
+        self.server.handle({
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {"name": "security-tests", "version": "1.0"},
+            },
+        })
+        self.server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
+
+    def test_only_read_only_tools_are_advertised(self):
+        response = self.server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        names = {tool["name"] for tool in response["result"]["tools"]}
+        self.assertEqual(names, set(SAFE_TOOL_NAMES))
+
+    def test_task_creation_is_blocked(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 3, "method": "tools/call",
+            "params": {
+                "name": "gii.task.create",
+                "arguments": {
+                    "owner_id": "unverified-owner",
+                    "title": "Unauthorized task",
+                    "description": "should be blocked",
+                    "required_scope": "research:execute",
+                },
+            },
+        })
+        self.assertEqual(response["error"]["code"], -32601)
+
+    def test_grant_creation_is_blocked(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 4, "method": "tools/call",
+            "params": {"name": "gii.grant.create", "arguments": {}},
+        })
+        self.assertEqual(response["error"]["code"], -32601)
+
+    def test_status_remains_available(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 5, "method": "tools/call",
+            "params": {"name": "gii.status", "arguments": {}},
+        })
+        self.assertFalse(response["result"]["isError"] if "isError" in response["result"] else False)
+        self.assertFalse(response["result"]["structuredContent"]["production_ready"])
+
+    def test_modern_discovery_explains_read_only_profile(self):
+        server = SecureGIIStdioServer()
+        response = server.handle({
+            "jsonrpc": "2.0", "id": 6, "method": "server/discover",
+            "params": {"_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                "io.modelcontextprotocol/clientCapabilities": {},
+                "io.modelcontextprotocol/clientInfo": {
+                    "name": "security-tests", "version": "1.0",
+                },
+            }},
+        })
+        self.assertIn("Read-only", response["result"]["instructions"])
+
+
+if __name__ == "__main__":
+    unittest.main()
