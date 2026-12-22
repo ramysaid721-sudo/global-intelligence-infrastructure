@@ -90,10 +90,11 @@ export function validateTaskResult(d) {
 export function createReferenceNode(manifest) {
   const errors = validateNodeManifest(manifest);
   if (errors.length) throw new TypeError(errors.join("; "));
+  const manifestSnapshot = structuredClone(manifest);
   return Object.freeze({
     handle(request) {
       if (!isObject(request) || typeof request.method !== "string") return { id: request?.id ?? null, error: { code: "INVALID_REQUEST", message: "A JSON object with a method is required" } };
-      if (request.method === "gii.node.discover") return { id: request.id ?? null, result: { gic_version: GIC_VERSION, manifest } };
+      if (request.method === "gii.node.discover") return { id: request.id ?? null, result: { gic_version: GIC_VERSION, manifest: structuredClone(manifestSnapshot) } };
       if (request.method === "gii.node.health") return { id: request.id ?? null, result: { status: "ready", mode: "read-only-discovery" } };
       return { id: request.id ?? null, error: { code: "METHOD_NOT_SUPPORTED", message: "This reference node exposes discovery and health only" } };
     }
@@ -133,6 +134,7 @@ export function createLocalRegistry() {
       const errors = validateRegistryEntry(entry);
       if (errors.length) return { ok: false, errors };
       if (entry.status !== "active") return { ok: false, errors: ["only active entries can be registered"] };
+      if (Date.parse(entry.published_at) > now) return { ok: false, errors: ["registry entry is not yet published"] };
       if (Date.parse(entry.expires_at) <= now) return { ok: false, errors: ["registry entry is expired"] };
       if (typeof manifestBytes !== "string" && !Buffer.isBuffer(manifestBytes)) return { ok: false, errors: ["manifestBytes must be UTF-8 text or Buffer"] };
       const raw = Buffer.isBuffer(manifestBytes) ? Buffer.from(manifestBytes) : Buffer.from(manifestBytes, "utf8");
@@ -155,6 +157,7 @@ export function createLocalRegistry() {
       return { ok: true };
     },
     search(query = {}, now = Date.now()) {
+      if (!isObject(query)) return [];
       const matches = [];
       for (const { entry, manifest } of records.values()) {
         if (entry.status !== "active" || Date.parse(entry.expires_at) <= now) continue;
