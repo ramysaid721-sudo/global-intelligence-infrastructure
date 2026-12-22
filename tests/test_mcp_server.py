@@ -62,6 +62,10 @@ class MCPServerTests(unittest.TestCase):
     def test_modern_ping_is_not_advertised_or_supported(self):
         response = self.modern_request("ping")
         self.assertEqual(response["error"]["code"], -32601)
+
+    def test_unknown_modern_tool_uses_invalid_params_error(self):
+        response = self.modern_request("tools/call", {"name": "not.a.tool", "arguments": {}})
+        self.assertEqual(response["error"]["code"], -32602)
     def test_initialize_advertises_tools_capability(self):
         result = self.server.handle({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
