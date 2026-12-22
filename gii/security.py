@@ -16,6 +16,8 @@ import secrets
 from threading import Lock
 from typing import Iterable
 
+from .consent_store import SQLiteConsentStateStore
+
 
 class ConsentVerificationError(PermissionError):
     """Raised when a signed consent envelope cannot authorize an operation."""
@@ -89,10 +91,11 @@ class ConsentVerifier:
     production deployment must replace it with a durable atomic store.
     """
 
-    def __init__(self, key: bytes):
+    def __init__(self, key: bytes, *, state_store: SQLiteConsentStateStore | None = None):
         if not isinstance(key, bytes) or len(key) < 32:
             raise ValueError("HMAC key must contain at least 32 bytes")
         self._key = key
+        self._state_store = state_store
         self._used_operations: set[tuple[str, str]] = set()
         self._replay_lock = Lock()
 
@@ -144,6 +147,19 @@ class ConsentVerifier:
             raise ConsentVerificationError("invalid consent signature")
         # Operation IDs are owner-scoped, not nonce-scoped: issuing a fresh
         # envelope must not make the same operation executable a second time.
+        if self._state_store is not None:
+            result = self._state_store.reserve_if_active(
+                owner_id=authenticated_owner_id,
+                operation_id=operation_id,
+                consent_nonce=envelope.nonce,
+            )
+            if result == "revoked":
+                raise ConsentVerificationError("consent revoked")
+            if result == "replayed":
+                raise ConsentVerificationError("operation replay detected")
+            if result != "reserved":
+                raise ConsentVerificationError("consent state reservation failed")
+            return
         replay_key = (authenticated_owner_id, operation_id)
         # Atomic only within this process; production needs a durable store.
         with self._replay_lock:
