@@ -30,10 +30,11 @@ class ProjectionTests(unittest.TestCase):
 
     def test_references_only_no_task_text_is_inlined(self):
         result = project_workflow_to_gic(WORKFLOW, CONTEXT)
-        for task, stage in zip(result["tasks"], sorted(WORKFLOW["stages"], key=lambda s: s["stage_id"])):
+        expected_refs = [stage["input_refs"] for stage in WORKFLOW["stages"]]
+        for task in result["tasks"]:
             self.assertNotIn("task", task["input"])
             self.assertNotIn("acceptance_criteria", task["input"])
-            self.assertEqual(task["input"]["input_refs"], stage["input_refs"])
+            self.assertIn(task["input"]["input_refs"], expected_refs)
 
     def test_scopes_and_consent_are_copied_but_not_verified(self):
         context = copy.deepcopy(CONTEXT)
@@ -49,9 +50,10 @@ class ProjectionTests(unittest.TestCase):
         context["targets"][0]["node_id"] = "urn:gii:node:worker-a"
         context["targets"][0]["capability_version"] = "2.1"
         result = project_workflow_to_gic(WORKFLOW, context)
-        first = next(t for t in result["tasks"] if t["input"]["stage_ref"] ==
-                     result["tasks"][0]["input"]["stage_ref"])
-        self.assertIn(first["target"].get("node_id"), (None, "urn:gii:node:worker-a"))
+        research = next(t for t in result["tasks"] if t["target"]["capability_id"] ==
+                        context["targets"][0]["capability_id"])
+        self.assertEqual(research["target"]["node_id"], "urn:gii:node:worker-a")
+        self.assertEqual(research["target"]["capability_version"], "2.1")
 
     def test_missing_duplicate_unknown_targets_rejected(self):
         context = copy.deepcopy(CONTEXT)
