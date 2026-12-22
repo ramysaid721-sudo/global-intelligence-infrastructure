@@ -234,3 +234,52 @@ export function assembleProjectManifest(metadata, artifacts) {
   if (errors.length) throw new TypeError("invalid project metadata or artifact records: " + errors.join("; "));
   return manifest;
 }
+
+export function validatePublicationPlan(document) {
+  const errors = [];
+  if (!isObject(document)) return ["publication plan must be an object"];
+  if (document.gpp_version !== GPP_VERSION) errors.push("gpp_version must equal 1.0");
+  for (const field of ["plan_id", "publication_id", "idempotency_key", "project_id", "repository_name", "namespace"]) {
+    if (!nonempty(document[field])) errors.push(field + " must be a non-empty string");
+  }
+  if (!["github", "gitlab", "huggingface", "generic"].includes(document.platform)) errors.push("platform is not supported");
+  if (!["create_repository", "create_branch", "commit_files", "open_pull_request", "create_release", "update_existing_project"].includes(document.operation)) errors.push("operation is not supported");
+  if (!["public", "private", "unlisted"].includes(document.visibility)) errors.push("visibility is not supported");
+  if (!Number.isSafeInteger(document.artifact_count) || document.artifact_count < 1) errors.push("artifact_count must be a positive safe integer");
+  if (!isObject(document.options)) errors.push("options must be an object");
+  if (document.approval_required !== true) errors.push("approval_required must be true");
+  if (document.approval_status !== "pending") errors.push("approval_status must be pending");
+  if (document.execution_authorized !== false) errors.push("execution_authorized must be false");
+  if (document.plan_only !== true) errors.push("plan_only must be true");
+  if (document.external_side_effects_performed !== false) errors.push("external_side_effects_performed must be false");
+  if (!Array.isArray(document.steps) || document.steps.length === 0) errors.push("steps must be a non-empty list");
+  else {
+    const ids = new Set();
+    const sideEffects = [];
+    let approvalGates = 0;
+    document.steps.forEach((step, index) => {
+      if (!isObject(step)) { errors.push("steps[" + index + "] must be an object"); return; }
+      if (typeof step.step_id !== "string" || !/^\\d{2}$/.test(step.step_id)) errors.push("steps[" + index + "].step_id must be a two-digit string");
+      else if (ids.has(step.step_id)) errors.push("duplicate step_id: " + step.step_id);
+      else ids.add(step.step_id);
+      if (!nonempty(step.action)) errors.push("steps[" + index + "].action must be a non-empty string");
+      if (typeof step.side_effect !== "boolean") errors.push("steps[" + index + "].side_effect must be boolean");
+      else if (step.side_effect) sideEffects.push(step.action);
+      if (typeof step.requires_human_approval !== "boolean") errors.push("steps[" + index + "].requires_human_approval must be boolean");
+      if (step.action === "resolve_owner_approval") {
+        approvalGates++;
+        if (step.requires_human_approval !== true) errors.push("resolve_owner_approval step must require human approval");
+      }
+    });
+    if (sideEffects.length !== 1 || sideEffects[0] !== "execute_" + document.operation) errors.push("exactly one side-effect step must match the requested operation");
+    if (approvalGates !== 1) errors.push("plan must contain exactly one resolve_owner_approval gate");
+  }
+  const forbidden = new Set(["credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"]);
+  const containsSecretKey = value => {
+    if (Array.isArray(value)) return value.some(containsSecretKey);
+    if (!isObject(value)) return false;
+    return Object.entries(value).some(([key, child]) => forbidden.has(key.toLowerCase()) || containsSecretKey(child));
+  };
+  if (containsSecretKey(document)) errors.push("publication plans must not contain credentials or secret fields");
+  return errors;
+}
