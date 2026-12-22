@@ -1,0 +1,120 @@
+"""GPP 1.0 project and publication-intent contracts.
+
+These validators describe artifacts and proposed publication operations. They do
+not upload files, authenticate platform accounts, verify approvals, or execute
+external side effects.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+GPP_VERSION = "1.0"
+_SHA256 = re.compile(r"[a-f0-9]{64}\\Z")
+_SAFE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))[A-Za-z0-9._@+/-]+$")
+
+
+def _object(value: Any, name: str, errors: list[str]) -> dict[str, Any] | None:
+    if not isinstance(value, dict):
+        errors.append(f"{name} must be an object")
+        return None
+    return value
+
+
+def _string(value: Any, name: str, errors: list[str]) -> None:
+    if not isinstance(value, str) or not value.strip():
+        errors.append(f"{name} must be a non-empty string")
+
+
+def _string_list(value: Any, name: str, errors: list[str]) -> None:
+    if not isinstance(value, list):
+        errors.append(f"{name} must be a list")
+        return
+    for i, item in enumerate(value):
+        _string(item, f"{name}[{i}]", errors)
+
+
+def validate_project_manifest(document: Any) -> list[str]:
+    """Validate a GPP project artifact manifest without trusting its claims."""
+    errors: list[str] = []
+    data = _object(document, "project manifest", errors)
+    if data is None:
+        return errors
+    if data.get("gpp_version") != GPP_VERSION:
+        errors.append(f"gpp_version must equal {GPP_VERSION}")
+    for field in ("project_id", "title", "description", "license", "created_by_node_id"):
+        _string(data.get(field), field, errors)
+    visibility = data.get("visibility")
+    if visibility not in {"public", "private", "unlisted"}:
+        errors.append("visibility must be public, private, or unlisted")
+    artifacts = data.get("artifacts")
+    if not isinstance(artifacts, list) or not artifacts:
+        errors.append("artifacts must be a non-empty list")
+    else:
+        seen: set[str] = set()
+        for i, item in enumerate(artifacts):
+            artifact = _object(item, f"artifacts[{i}]", errors)
+            if artifact is None:
+                continue
+            path = artifact.get("path")
+            _string(path, f"artifacts[{i}].path", errors)
+            if isinstance(path, str) and path:
+                if not _SAFE_PATH.fullmatch(path) or path in {".", ".."} or "//" in path:
+                    errors.append(f"artifacts[{i}].path must be a safe relative path without traversal")
+                if path in seen:
+                    errors.append(f"duplicate artifact path: {path}")
+                seen.add(path)
+            _string(artifact.get("media_type"), f"artifacts[{i}].media_type", errors)
+            digest = artifact.get("sha256")
+            if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+                errors.append(f"artifacts[{i}].sha256 must be 64 lowercase hexadecimal characters")
+            size = artifact.get("size_bytes")
+            if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+                errors.append(f"artifacts[{i}].size_bytes must be a non-negative integer")
+    provenance = _object(data.get("provenance"), "provenance", errors)
+    if provenance is not None:
+        _string(provenance.get("created_by_node_id"), "provenance.created_by_node_id", errors)
+        _string_list(provenance.get("model_ids", []), "provenance.model_ids", errors)
+        _string_list(provenance.get("source_task_ids", []), "provenance.source_task_ids", errors)
+    policy = _object(data.get("publication_policy"), "publication_policy", errors)
+    if policy is not None:
+        if policy.get("human_approval_required") is not True:
+            errors.append("publication_policy.human_approval_required must be true")
+        if not isinstance(policy.get("allow_public_release"), bool):
+            errors.append("publication_policy.allow_public_release must be boolean")
+    return errors
+
+
+def validate_publication_request(document: Any) -> list[str]:
+    """Validate a proposed platform operation; never treats it as authorization."""
+    errors: list[str] = []
+    data = _object(document, "publication request", errors)
+    if data is None:
+        return errors
+    if data.get("gpp_version") != GPP_VERSION:
+        errors.append(f"gpp_version must equal {GPP_VERSION}")
+    for field in ("publication_id", "idempotency_key", "project_id", "requested_by_node_id"):
+        _string(data.get(field), field, errors)
+    target = _object(data.get("target"), "target", errors)
+    if target is not None:
+        if target.get("platform") not in {"github", "gitlab", "huggingface", "generic"}:
+            errors.append("target.platform must be github, gitlab, huggingface, or generic")
+        if target.get("operation") not in {
+            "create_repository", "create_branch", "commit_files",
+            "open_pull_request", "create_release", "update_existing_project",
+        }:
+            errors.append("target.operation is not supported")
+        _string(target.get("repository_name"), "target.repository_name", errors)
+        if target.get("visibility") not in {"public", "private", "unlisted"}:
+            errors.append("target.visibility must be public, private, or unlisted")
+    approval = _object(data.get("approval"), "approval", errors)
+    if approval is not None:
+        if approval.get("status") != "pending":
+            errors.append("approval.status must be pending in a publication proposal")
+        if approval.get("required") is not True:
+            errors.append("approval.required must be true")
+    if data.get("execution_authorized") is not False:
+        errors.append("execution_authorized must be false in a publication proposal")
+    if "credentials" in data or "access_token" in data or "secret" in data:
+        errors.append("publication requests must not contain credentials or secrets")
+    return errors
