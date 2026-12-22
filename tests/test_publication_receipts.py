@@ -33,6 +33,14 @@ class GPPPublicationReceiptTests(unittest.TestCase):
         del self.receipt["revision_id"]
         self.assertTrue(validate_publication_receipt(self.receipt))
 
+    def test_rejects_impossible_calendar_timestamp(self):
+        self.receipt["completed_at"] = "2026-02-30T12:30:00Z"
+        self.assertTrue(validate_publication_receipt(self.receipt))
+
+    def test_requires_artifact_list(self):
+        del self.receipt["artifacts"]
+        self.assertTrue(validate_publication_receipt(self.receipt))
+
     def test_rejects_invalid_timestamp(self):
         self.receipt["completed_at"] = "2026-12-22 12:30:00Z"
         self.assertTrue(validate_publication_receipt(self.receipt))
