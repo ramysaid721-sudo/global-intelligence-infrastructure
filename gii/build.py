@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from typing import Any
+import hashlib
+import json
 
 UPBE_VERSION = "0.1"
 
@@ -233,6 +235,7 @@ def validate_build_workflow(document: Any) -> list[str]:
                 not isinstance(value, int)
                 or isinstance(value, bool)
                 or value < 0
+                or value > 9_007_199_254_740_991
             ):
                 errors.append(
                     f"budget.{field} must be a non-negative integer"
@@ -356,3 +359,51 @@ def build_workflow_plan(document: Any) -> dict[str, Any]:
             for stage_id in layer
         ],
     }
+
+
+def _validate_canonical_value(value: Any, path: str = "$") -> None:
+    """Restrict digest input to the cross-language JSON-safe value profile."""
+    if value is None or isinstance(value, bool):
+        return
+    if isinstance(value, int):
+        if abs(value) > 9_007_199_254_740_991:
+            raise ValueError(f"{path} integer exceeds the interoperable safe range")
+        return
+    if isinstance(value, float):
+        raise ValueError(f"{path} floating-point values are not allowed in UPBE digests")
+    if isinstance(value, str):
+        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ValueError(f"{path} contains an unpaired Unicode surrogate")
+        return
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            _validate_canonical_value(item, f"{path}[{index}]")
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise ValueError(f"{path} object keys must be strings")
+            _validate_canonical_value(key, f"{path}.<key>")
+            _validate_canonical_value(item, f"{path}.{key}")
+        return
+    raise ValueError(f"{path} contains a value outside the UPBE digest profile")
+
+
+def canonical_plan_json(plan: Any) -> str:
+    """Serialize a plan using GII's restricted, cross-language canonical JSON profile.
+
+    Object keys are sorted lexicographically; arrays retain order; strings use
+    minimal JSON escaping and UTF-8; floats and unpaired surrogates are rejected.
+    """
+    _validate_canonical_value(plan)
+    return json.dumps(
+        plan, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        allow_nan=False,
+    )
+
+
+def build_plan_digest(document: Any) -> str:
+    """Return SHA-256 of the canonical plan, excluding any external digest field."""
+    plan = build_workflow_plan(document)
+    canonical = canonical_plan_json(plan).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
