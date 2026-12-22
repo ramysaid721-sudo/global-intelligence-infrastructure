@@ -244,8 +244,14 @@ class GIIStdioServer:
             return None
 
         request_meta = params.get("_meta")
+        if request_meta is not None and not isinstance(request_meta, dict):
+            return self._rpc_error(request_id, -32602, "Request _meta must be an object")
         requested_version = request_meta.get(META_PROTOCOL_VERSION) if isinstance(request_meta, dict) else None
         modern = requested_version == MODERN_PROTOCOL_VERSION
+        if requested_version is not None and requested_version != MODERN_PROTOCOL_VERSION:
+            return self._rpc_error(request_id, -32022, "Unsupported protocol version", {
+                "supported": SUPPORTED_PROTOCOL_VERSIONS, "requested": requested_version,
+            })
 
         if method == "server/discover":
             if not isinstance(request_meta, dict):
@@ -270,7 +276,7 @@ class GIIStdioServer:
             if request_meta is not None:
                 return self._rpc_error(request_id, -32601, "initialize is not part of the stateless protocol")
             requested = params.get("protocolVersion", LEGACY_PROTOCOL_VERSION)
-            if requested not in SUPPORTED_PROTOCOL_VERSIONS:
+            if requested != LEGACY_PROTOCOL_VERSION:
                 return self._rpc_error(request_id, -32602, "Unsupported legacy protocol version")
             self.legacy_initialized = True
             return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": LEGACY_PROTOCOL_VERSION,
