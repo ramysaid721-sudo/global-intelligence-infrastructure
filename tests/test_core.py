@@ -96,6 +96,19 @@ class MemoryTests(unittest.TestCase):
             vault.accept("bob", pid, grant("bob"))
         self.assertIsNone(vault.get("alice", "x", grant("alice")))
 
+class AuditTests(unittest.TestCase):
+    def test_audit_chain_verifies(self):
+        engine = GIIEngine()
+        engine.add_grant(grant())
+        engine.create_task(Task("alice", "r", "d", "research:execute"))
+        self.assertTrue(engine.verify_audit())
+
+    def test_audit_chain_detects_tampering(self):
+        engine = GIIEngine()
+        engine.add_grant(grant())
+        engine.audit[0]["event"] = "forged"
+        self.assertFalse(engine.verify_audit())
+
 class EvidenceTests(unittest.TestCase):
     def test_digest_stable(self):
         e = EvidenceRecord("claim", "hypothesis", ["source"], "review")
