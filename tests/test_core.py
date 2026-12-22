@@ -92,8 +92,97 @@ class TaskTests(unittest.TestCase):
         g = grant(owner="bob"); engine.add_grant(g)
         with self.assertRaises(AuthorizationError): engine.authorize_task(task.task_id, g.grant_id)
     def test_terminal_state(self):
-        t = Task("alice", "r", "d", "research:execute"); t.transition(TaskState.REJECTED)
-        with self.assertRaises(ValueError): t.transition(TaskState.PLANNED)
+        engine = GIIEngine()
+        t = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        engine.reject_task(t.task_id, "not in scope")
+        with self.assertRaises(ValueError):
+            t.transition(TaskState.PLANNED)
+
+    def test_verified_evidence_drives_record_and_consent_gated_share(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        execution_grant = grant(); engine.add_grant(execution_grant)
+        engine.authorize_task(task.task_id, execution_grant.grant_id)
+        engine.start_task(task.task_id)
+        evidence = EvidenceRecord("result", "observation", ["source://paper"], "independent review",
+                                  verification_status="verified")
+        engine.verify_task(task.task_id, evidence)
+        self.assertEqual(task.state, TaskState.VERIFIED)
+        self.assertTrue(engine.verify_evidence_integrity(evidence.record_id))
+        engine.record_task(task.task_id)
+        self.assertEqual(task.state, TaskState.RECORDED)
+        share_grant = grant(scopes=["task:share"], budget=1); engine.add_grant(share_grant)
+        engine.share_task(task.task_id, share_grant.grant_id)
+        self.assertEqual(task.state, TaskState.SHARED)
+        self.assertEqual(share_grant.consumed, 1)
+        self.assertTrue(engine.verify_audit())
+
+    def test_unverified_evidence_cannot_verify_task(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        execution_grant = grant(); engine.add_grant(execution_grant)
+        engine.authorize_task(task.task_id, execution_grant.grant_id); engine.start_task(task.task_id)
+        evidence = EvidenceRecord("result", "observation", ["source://paper"], "review")
+        with self.assertRaises(AuthorizationError):
+            engine.verify_task(task.task_id, evidence)
+        self.assertEqual(task.state, TaskState.RUNNING)
+
+    def test_changed_evidence_blocks_recording(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        execution_grant = grant(); engine.add_grant(execution_grant)
+        engine.authorize_task(task.task_id, execution_grant.grant_id); engine.start_task(task.task_id)
+        evidence = EvidenceRecord("result", "observation", ["source://paper"], "review",
+                                  verification_status="verified")
+        engine.verify_task(task.task_id, evidence)
+        evidence.claim = "altered after verification"
+        self.assertFalse(engine.verify_evidence_integrity(evidence.record_id))
+        with self.assertRaises(AuthorizationError):
+            engine.record_task(task.task_id)
+
+    def test_share_requires_separate_consent_scope(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        execution_grant = grant(); engine.add_grant(execution_grant)
+        engine.authorize_task(task.task_id, execution_grant.grant_id); engine.start_task(task.task_id)
+        evidence = EvidenceRecord("result", "observation", ["source://paper"], "review",
+                                  verification_status="verified")
+        engine.verify_task(task.task_id, evidence); engine.record_task(task.task_id)
+        wrong_scope = grant(scopes=["research:execute"]); engine.add_grant(wrong_scope)
+        with self.assertRaises(AuthorizationError):
+            engine.share_task(task.task_id, wrong_scope.grant_id)
+        self.assertEqual(task.state, TaskState.RECORDED)
+        self.assertEqual(wrong_scope.consumed, 0)
+
+    def test_failure_transition_is_engine_only_and_audited(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        execution_grant = grant(); engine.add_grant(execution_grant)
+        engine.authorize_task(task.task_id, execution_grant.grant_id); engine.start_task(task.task_id)
+        with self.assertRaises(AuthorizationError):
+            task.transition(TaskState.FAILED)
+        engine.fail_task(task.task_id, "worker crashed")
+        self.assertEqual(task.state, TaskState.FAILED)
+        self.assertNotIn("worker crashed", str(engine.audit))
+        self.assertTrue(engine.verify_audit())
+
+    def test_cancel_and_reject_transitions_are_engine_only(self):
+        engine = GIIEngine()
+        cancelled = engine.create_task(Task("alice", "c", "d", "research:execute"))
+        rejected = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        with self.assertRaises(AuthorizationError):
+            cancelled.transition(TaskState.CANCELLED)
+        with self.assertRaises(AuthorizationError):
+            rejected.transition(TaskState.REJECTED)
+        engine.cancel_task(cancelled.task_id)
+        engine.reject_task(rejected.task_id, "out of scope")
+        self.assertEqual(cancelled.state, TaskState.CANCELLED)
+        self.assertEqual(rejected.state, TaskState.REJECTED)
 
 class MemoryTests(unittest.TestCase):
     def test_owner_isolation(self):
