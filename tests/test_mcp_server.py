@@ -16,6 +16,48 @@ class MCPServerTests(unittest.TestCase):
             "params": {"name": name, "arguments": arguments or {}},
         })["result"]
 
+    def modern_request(self, method, params=None, request_id=10, version="2026-07-28"):
+        payload = dict(params or {})
+        payload["_meta"] = {
+            "io.modelcontextprotocol/protocolVersion": version,
+            "io.modelcontextprotocol/clientCapabilities": {},
+            "io.modelcontextprotocol/clientInfo": {"name": "GII tests", "version": "1.0"},
+        }
+        return self.server.handle({"jsonrpc": "2.0", "id": request_id, "method": method, "params": payload})
+
+    def test_modern_server_discover_advertises_protocol_and_capabilities(self):
+        result = self.modern_request("server/discover")["result"]
+        self.assertEqual(result["resultType"], "complete")
+        self.assertIn("2026-07-28", result["supportedVersions"])
+        self.assertIn("tools", result["capabilities"])
+        self.assertGreater(result["ttlMs"], 0)
+        self.assertEqual(result["cacheScope"], "public")
+
+    def test_modern_tools_list_has_cache_hints_and_result_type(self):
+        result = self.modern_request("tools/list")["result"]
+        self.assertEqual(result["resultType"], "complete")
+        self.assertEqual(result["cacheScope"], "public")
+        self.assertTrue(result["tools"])
+
+    def test_modern_tools_call_uses_current_parameter_shape(self):
+        response = self.modern_request("tools/call", {"name": "gii.status", "arguments": {}})
+        self.assertEqual(response["result"]["resultType"], "complete")
+        self.assertFalse(response["result"]["isError"] if "isError" in response["result"] else False)
+        self.assertEqual(response["result"]["structuredContent"]["production_ready"], False)
+
+    def test_modern_request_without_client_capabilities_is_rejected(self):
+        response = self.server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {
+            "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}})
+        self.assertEqual(response["error"]["code"], -32602)
+
+    def test_unsupported_protocol_version_returns_standard_error(self):
+        response = self.modern_request("tools/list", version="1900-01-01")
+        self.assertEqual(response["error"]["code"], -32022)
+        self.assertIn("supported", response["error"]["data"])
+
+    def test_modern_ping_is_not_advertised_or_supported(self):
+        response = self.modern_request("ping")
+        self.assertEqual(response["error"]["code"], -32601)
     def test_initialize_advertises_tools_capability(self):
         result = self.server.handle({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
