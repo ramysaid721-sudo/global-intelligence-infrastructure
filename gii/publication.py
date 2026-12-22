@@ -86,6 +86,15 @@ def validate_project_manifest(document: Any) -> list[str]:
             errors.append("publication_policy.human_approval_required must be true")
         if not isinstance(policy.get("allow_public_release"), bool):
             errors.append("publication_policy.allow_public_release must be boolean")
+    forbidden = {"credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"}
+    def contains_secret_key(value: Any) -> bool:
+        if isinstance(value, dict):
+            return any(str(key).lower() in forbidden or contains_secret_key(item) for key, item in value.items())
+        if isinstance(value, list):
+            return any(contains_secret_key(item) for item in value)
+        return False
+    if contains_secret_key(data):
+        errors.append("project manifests must not contain credentials or secret fields")
     return errors
 
 
