@@ -178,7 +178,7 @@ def validate_publication_receipt(document: Any) -> list[str]:
                     errors.append("repository_url must be an absolute HTTP(S) URL")
             except ValueError:
                 errors.append("repository_url must be an absolute HTTP(S) URL")
-    artifacts = data.get("artifacts", [])
+    artifacts = data.get("artifacts")
     if not isinstance(artifacts, list):
         errors.append("artifacts must be a list")
     else:
