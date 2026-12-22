@@ -26,3 +26,12 @@ test("timestamp validation rejects normalized impossible dates and non-ISO separ
   assert.ok(validateTaskEnvelope({ ...task, created_at: "2026-02-30T10:00:00Z" }).length);
   assert.ok(validateTaskEnvelope({ ...task, created_at: "2026-12-22 10:00:00Z" }).length);
 });
+
+test("discovery returns a snapshot rather than a mutable caller-owned manifest", () => {
+  const manifest = read("gic-node-manifest.json");
+  const node = createReferenceNode(manifest);
+  manifest.name = "mutated after construction";
+  const first = node.handle({ method: "gii.node.discover" }).result.manifest;
+  first.name = "mutated response";
+  assert.equal(node.handle({ method: "gii.node.discover" }).result.manifest.name, "Example Research Agent");
+});
