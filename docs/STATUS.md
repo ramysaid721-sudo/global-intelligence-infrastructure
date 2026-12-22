@@ -9,7 +9,7 @@ Last reviewed: 2026-12-22
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
 - Separate `task:share` consent is required before a recorded task can be shared.
-- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and a legacy `2025-03-26` initialize/initialized/tools path.
+- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo` before acknowledging the connection.
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
 - GitHub Actions test workflow and a minimal permissionless hosted-runner diagnostic workflow.
 
@@ -18,8 +18,8 @@ Last reviewed: 2026-12-22
 - 28 core tests and 30 MCP adapter tests are present (58 total).
 - The current 58-test suite has not been executed successfully in this session. Do not treat test presence as test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and recent task-lifecycle changes.
-- GitHub Actions test runs through run 82 have repeatedly failed before any job steps execute. The latest inspected test job (run 82) has `steps: null` and no downloadable log URL.
-- A separate `runner-probe.yml` workflow uses `ubuntu-latest`, no third-party actions, and `permissions: {}`. Its inspected runs (including runs 1–3, 13, and 14) also failed before executing steps; the latest probe job likewise has `steps: null` and no downloadable log URL.
+- GitHub Actions test runs through run 89 have repeatedly failed before any job steps execute. The latest inspected test job (run 89) has `steps: null` and no downloadable log URL.
+- A separate `runner-probe.yml` workflow uses `ubuntu-latest`, no third-party actions, and `permissions: {}`. Its inspected runs (including runs 1–3, 13, 14, and 21) also failed before executing steps; the latest inspected probe job (run 21) likewise has `steps: null` and no downloadable log URL.
 - The repository is public, active, and not archived or disabled; both workflows are active. The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations.
 - This evidence strongly points to a hosted-runner provisioning or account/repository eligibility issue rather than a test assertion failure. The exact cause remains unknown; cloud CI is unverified.
 
