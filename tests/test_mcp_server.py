@@ -7,6 +7,10 @@ from gii.mcp_server import GIIStdioServer
 class MCPServerTests(unittest.TestCase):
     def setUp(self):
         self.server = GIIStdioServer()
+        self.server.handle({
+            "jsonrpc": "2.0", "id": "legacy-init", "method": "initialize",
+            "params": {"protocolVersion": "2025-03-26"},
+        })
 
     def call(self, name, arguments=None, request_id=1):
         return self.server.handle({
