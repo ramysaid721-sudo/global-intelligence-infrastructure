@@ -1,0 +1,19 @@
+{
+  "gpp_version": "1.0",
+  "publication_id": "publication-demo-001",
+  "idempotency_key": "publish-project-demo-001",
+  "platform": "github",
+  "operation": "create_repository",
+  "status": "succeeded",
+  "actor_id": "github-app-installation:example",
+  "completed_at": "2026-12-22T12:30:00Z",
+  "repository_url": "https://github.com/example/gii-interoperable-research-toolkit",
+  "revision_id": "0123456789abcdef0123456789abcdef01234567",
+  "approval_ref": "approval-reference-demo-001",
+  "artifacts": [
+    {
+      "path": "README.md",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}
