@@ -8,14 +8,14 @@ GII is an open, consent-based architecture for coordinating AI models, agents, r
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models with execution-time consent revalidation, owner-isolated memory reference API, evidence records, JSON schemas, onboarding and adapter contracts, governance and security documentation, tests, a limited modern/legacy MCP stdio reference adapter, and a GitHub Actions workflow.
+The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, a language-neutral GII Interoperability Contract (GIC 1.0) with JSON Schemas and validators, onboarding and adapter contracts, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
 
 ## Quick start
 
 ```bash
 python -m unittest discover -s tests -v
 python -m gii.cli validate-manifest examples/gii-manifest.json
-gii-mcp  # starts the read-only MCP stdio profile
+gii validate-gic-node examples/gic-node-manifest.json\ngii-mcp  # starts the read-only MCP stdio profile
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
@@ -51,4 +51,4 @@ This is a reference foundation, not a globally running federation, autonomous re
 - ACE is represented by a privacy boundary and reference interface, not a production memory service.
 - The private browser-automation project remains separate; no private source or secrets are included.
 
-See [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
+See [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
