@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from gii.packaging import build_artifact_records, verify_artifact_records
+from gii.packaging import build_artifact_records, verify_artifact_records, assemble_project_manifest, build_project_manifest
 
 
 class GPPArtifactPackagingTests(unittest.TestCase):
@@ -81,6 +81,57 @@ class GPPArtifactPackagingTests(unittest.TestCase):
             (root / "escape.txt").symlink_to(outside)
             with self.assertRaises(ValueError):
                 build_artifact_records(root, ["escape.txt"])
+
+
+    def test_assembles_manifest_from_metadata_and_artifact_records(self):
+        metadata = {
+            "project_id": "urn:gii:project:test",
+            "title": "Test project",
+            "description": "Manifest assembly test",
+            "license": "Apache-2.0",
+            "visibility": "private",
+            "created_by_node_id": "urn:gii:node:test",
+            "publication_policy": {"human_approval_required": True, "allow_public_release": False},
+        }
+        artifact = {"path": "README.md", "media_type": "text/markdown", "sha256": "a" * 64, "size_bytes": 5}
+        manifest = assemble_project_manifest(metadata, [artifact])
+        self.assertEqual(manifest["artifacts"], [artifact])
+        self.assertEqual(manifest["provenance"]["created_by_node_id"], metadata["created_by_node_id"])
+
+    def test_builds_manifest_from_real_file_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "README.md").write_bytes(b"hello")
+            metadata = {
+                "project_id": "urn:gii:project:built",
+                "title": "Built project",
+                "description": "Created from files",
+                "license": "Apache-2.0",
+                "visibility": "private",
+                "created_by_node_id": "urn:gii:node:builder",
+                "publication_policy": {"human_approval_required": True, "allow_public_release": False},
+            }
+            manifest = build_project_manifest(root, metadata, ["README.md"])
+            self.assertEqual(verify_artifact_records(root, manifest["artifacts"]), [])
+            self.assertEqual(manifest["artifacts"][0]["size_bytes"], 5)
+
+    def test_manifest_builder_rejects_public_without_explicit_permission(self):
+        metadata = {
+            "project_id": "urn:gii:project:public",
+            "title": "Public project",
+            "description": "Must require public release permission",
+            "license": "Apache-2.0",
+            "visibility": "public",
+            "created_by_node_id": "urn:gii:node:builder",
+            "publication_policy": {"human_approval_required": True, "allow_public_release": False},
+        }
+        artifact = {"path": "README.md", "media_type": "text/markdown", "sha256": "a" * 64, "size_bytes": 5}
+        with self.assertRaises(ValueError):
+            assemble_project_manifest(metadata, [artifact])
+
+    def test_manifest_builder_rejects_empty_artifact_list(self):
+        with self.assertRaises(ValueError):
+            assemble_project_manifest({}, [])
 
 
 if __name__ == "__main__":
