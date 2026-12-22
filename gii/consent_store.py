@@ -8,6 +8,7 @@ service.
 from __future__ import annotations
 
 from pathlib import Path
+from contextlib import closing
 import sqlite3
 from typing import Literal
 
@@ -39,11 +40,12 @@ class SQLiteConsentStateStore:
             isolation_level=None,
         )
         connection.execute(f"PRAGMA busy_timeout = {int(self.timeout * 1000)}")
+        connection.execute("PRAGMA synchronous = FULL")
         connection.execute("PRAGMA foreign_keys = ON")
         return connection
 
     def _initialize(self) -> None:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute("PRAGMA journal_mode = WAL")
             connection.execute("PRAGMA synchronous = FULL")
             connection.execute(
@@ -71,7 +73,7 @@ class SQLiteConsentStateStore:
             raise ValueError("nonce must be a non-empty string")
         if not isinstance(revoked_at, str) or not revoked_at.strip():
             raise ValueError("revoked_at must be a non-empty string")
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute(
                 "INSERT OR IGNORE INTO revoked_consents(nonce, revoked_at) VALUES (?, ?)",
@@ -80,7 +82,7 @@ class SQLiteConsentStateStore:
             connection.commit()
 
     def is_revoked(self, nonce: str) -> bool:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             row = connection.execute(
                 "SELECT 1 FROM revoked_consents WHERE nonce = ?",
                 (nonce,),
@@ -102,7 +104,7 @@ class SQLiteConsentStateStore:
         ):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE")
             revoked = connection.execute(
                 "SELECT 1 FROM revoked_consents WHERE nonce = ?",
