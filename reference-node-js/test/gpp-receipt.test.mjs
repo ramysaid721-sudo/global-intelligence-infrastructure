@@ -25,6 +25,15 @@ test("rejects successful receipt without approval and revision evidence", () => 
   assert.ok(validatePublicationReceipt(value).length);
 });
 
+test("rejects impossible calendar dates and missing artifact arrays", () => {
+  const value = receipt();
+  value.completed_at = "2026-02-30T12:30:00Z";
+  assert.ok(validatePublicationReceipt(value).length);
+  const missing = receipt();
+  delete missing.artifacts;
+  assert.ok(validatePublicationReceipt(missing).length);
+});
+
 test("rejects malformed timestamps and unsafe artifact paths", () => {
   const value = receipt();
   value.completed_at = "2026-12-22 12:30:00Z";
