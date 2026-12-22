@@ -14,55 +14,83 @@
       "step_id": "01",
       "action": "validate_contracts",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": []
     },
     {
       "step_id": "02",
       "action": "verify_artifact_bytes",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": [
+        "01"
+      ]
     },
     {
       "step_id": "03",
       "action": "resolve_owner_approval",
       "side_effect": false,
-      "requires_human_approval": true
+      "requires_human_approval": true,
+      "depends_on": [
+        "01"
+      ]
     },
     {
       "step_id": "04",
       "action": "authenticate_authorized_actor",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": [
+        "01"
+      ]
     },
     {
       "step_id": "05",
       "action": "verify_target_access_and_scopes",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": [
+        "04"
+      ]
     },
     {
       "step_id": "06",
       "action": "execute_create_repository",
       "side_effect": true,
-      "requires_human_approval": false
+      "requires_human_approval": true,
+      "depends_on": [
+        "02",
+        "03",
+        "04",
+        "05"
+      ]
     },
     {
       "step_id": "07",
       "action": "verify_remote_state",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": [
+        "06"
+      ]
     },
     {
       "step_id": "08",
       "action": "emit_publication_receipt",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": [
+        "07"
+      ]
     },
     {
       "step_id": "09",
       "action": "append_audit_event",
       "side_effect": false,
-      "requires_human_approval": false
+      "requires_human_approval": false,
+      "depends_on": [
+        "08"
+      ]
     }
   ],
   "approval_required": true,
