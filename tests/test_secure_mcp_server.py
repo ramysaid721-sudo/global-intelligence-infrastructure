@@ -159,6 +159,38 @@ class SecureMCPServerTests(unittest.TestCase):
         self.assertEqual(self.engine.audit, [])
 
 
+    def test_gpp_publication_planner_is_read_only_and_non_executable(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 23, "method": "tools/call",
+            "params": {"name": "gii.gpp.publication.plan", "arguments": {
+                "manifest": self._fixture("gpp-project-manifest.json"),
+                "request": self._fixture("gpp-publication-request.json"),
+            }},
+        })
+        plan = response["result"]["structuredContent"]
+        self.assertTrue(plan["plan_only"])
+        self.assertFalse(plan["execution_authorized"])
+        self.assertFalse(plan["external_side_effects_performed"])
+        self.assertEqual(plan["approval_status"], "pending")
+        self.assertEqual(self.engine.tasks, {})
+        self.assertEqual(self.engine.grants, {})
+        self.assertEqual(self.engine.audit, [])
+
+    def test_gpp_publication_planner_rejects_project_mismatch(self):
+        request = self._fixture("gpp-publication-request.json")
+        request["project_id"] = "another-project"
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 25, "method": "tools/call",
+            "params": {"name": "gii.gpp.publication.plan", "arguments": {
+                "manifest": self._fixture("gpp-project-manifest.json"),
+                "request": request,
+            }},
+        })
+        result = response["result"]["structuredContent"]
+        self.assertFalse(result["valid"])
+        self.assertFalse(result["execution_authorized"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
