@@ -15,8 +15,8 @@ Last reviewed: 2026-12-22
 
 ## Test inventory and verification
 
-- 28 core tests and 28 MCP adapter tests are present (56 total).
-- The current 56-test suite has not been executed successfully in this session. Do not treat test presence as test success.
+- 28 core tests and 30 MCP adapter tests are present (58 total).
+- The current 58-test suite has not been executed successfully in this session. Do not treat test presence as test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and recent task-lifecycle changes.
 - GitHub Actions test runs through run 82 have repeatedly failed before any job steps execute. The latest inspected test job (run 82) has `steps: null` and no downloadable log URL.
 - A separate `runner-probe.yml` workflow uses `ubuntu-latest`, no third-party actions, and `permissions: {}`. Its inspected runs (including runs 1–3, 13, and 14) also failed before executing steps; the latest probe job likewise has `steps: null` and no downloadable log URL.
