@@ -10,7 +10,7 @@ import re
 from typing import Any
 
 _SHA256 = re.compile(r"[a-f0-9]{64}\Z")
-_SAFE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))[A-Za-z0-9._@+/-]+$")
+_SAFE_PATH = re.compile(r"^(?!/)(?!.*(?:^|/)\.\.(?:/|$))(?!.*(?:^|/)\.(?:/|$))(?!.*//)[A-Za-z0-9._@+/-]+$")
 
 
 def _object(value: Any, name: str, errors: list[str]) -> dict[str, Any] | None:
