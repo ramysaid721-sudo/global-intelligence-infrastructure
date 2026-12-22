@@ -12,13 +12,14 @@ Last reviewed: 2026-12-22
 
 ## Verification evidence
 
-- The source archive was locally tested before publication: 15/15 unit tests passed.
-- Example manifest validation passed locally.
-- Files were then committed individually through the GitHub API. Their exact committed contents were not rerun in a local checkout after publication; GitHub Actions is the next verification gate.
+- The original foundation archive passed 15/15 unit tests and manifest validation.
+- After task-authorization hardening, the updated source passed 18/18 unit tests and manifest validation in a local review checkout.
+- GitHub Actions run #13 was observed queued for the latest test commit; its final result still needs confirmation.
 
 ## Not implemented
 
 - No live MCP/A2A service or model-provider adapter.
+- Task authorization is revalidated at task start; direct task transitions into AUTHORIZED/RUNNING are blocked by the reference API.
 - No production identity provider, cryptographic grant signatures, key management, or replay protection.
 - ACE is not a durable encrypted memory service.
 - No distributed compute network, production database, or globally running federation.
@@ -26,7 +27,7 @@ Last reviewed: 2026-12-22
 
 ## Next steps
 
-- Confirm GitHub Actions passes on the published tree.
+- Confirm GitHub Actions run #13 passes on the published tree.
 - Review workflow and dependency supply-chain risks.
 - Add integration tests for consent expiry, revocation, owner isolation, and audit integrity.
 - Implement authenticated identities and cryptographically signed consent grants.
