@@ -5,11 +5,18 @@ from gii.mcp_server import GIIStdioServer
 
 
 class MCPServerTests(unittest.TestCase):
+    def legacy_initialize_params(self, protocol_version="2025-03-26"):
+        return {
+            "protocolVersion": protocol_version,
+            "capabilities": {},
+            "clientInfo": {"name": "GII tests", "version": "1.0"},
+        }
+
     def setUp(self):
         self.server = GIIStdioServer()
         self.server.handle({
             "jsonrpc": "2.0", "id": "legacy-init", "method": "initialize",
-            "params": {"protocolVersion": "2025-03-26"},
+            "params": self.legacy_initialize_params(),
         })
         self.server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
@@ -47,7 +54,7 @@ class MCPServerTests(unittest.TestCase):
     def test_legacy_handshake_cannot_be_bypassed_with_request_metadata(self):
         server = GIIStdioServer()
         server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
-                       "params": {"protocolVersion": "2025-03-26"}})
+                       "params": self.legacy_initialize_params()})
         response = server.handle({
             "jsonrpc": "2.0", "id": 2, "method": "tools/list",
             "params": {"_meta": {"progressToken": "test-token"}},
@@ -92,10 +99,24 @@ class MCPServerTests(unittest.TestCase):
             "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}})
         self.assertEqual(response["error"]["code"], -32602)
 
+    def test_legacy_initialize_requires_capabilities_and_client_info(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 5, "method": "initialize",
+            "params": {"protocolVersion": "2025-03-26"},
+        })
+        self.assertEqual(response["error"]["code"], -32602)
+
+    def test_legacy_initialize_supports_latest_pre_stateless_revision(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 6, "method": "initialize",
+            "params": self.legacy_initialize_params("2025-11-25"),
+        })
+        self.assertEqual(response["result"]["protocolVersion"], "2025-11-25")
+
     def test_legacy_initialize_rejects_modern_protocol_version(self):
         response = self.server.handle({
             "jsonrpc": "2.0", "id": 3, "method": "initialize",
-            "params": {"protocolVersion": "2026-07-28"},
+            "params": self.legacy_initialize_params("2026-07-28"),
         })
         self.assertEqual(response["error"]["code"], -32602)
 
@@ -132,7 +153,7 @@ class MCPServerTests(unittest.TestCase):
     def test_initialize_advertises_tools_capability(self):
         result = self.server.handle({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
-            "params": {"protocolVersion": "2025-03-26"},
+            "params": self.legacy_initialize_params(),
         })["result"]
         self.assertIn("tools", result["capabilities"])
 
