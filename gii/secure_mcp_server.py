@@ -1,0 +1,89 @@
+"""Read-only MCP entrypoint for untrusted clients.
+
+The underlying reference server has owner-id fields but no authenticated identity
+boundary. This wrapper exposes only non-mutating status and audit verification.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from typing import Any
+
+from .mcp_server import GIIStdioServer
+
+SAFE_TOOL_NAMES = frozenset({"gii.status", "gii.audit.verify"})
+
+
+class SecureGIIStdioServer:
+    """MCP facade that exposes only read-only tools to external clients."""
+
+    def __init__(self, engine=None):
+        self._server = GIIStdioServer(engine=engine)
+
+    def handle(self, message: dict[str, Any]) -> dict[str, Any] | None:
+        response = self._server.handle(message)
+        if not isinstance(response, dict) or "result" not in response:
+            return response
+
+        method = message.get("method") if isinstance(message, dict) else None
+        result = response.get("result")
+        if not isinstance(result, dict):
+            return response
+
+        if method == "tools/list":
+            safe_result = dict(result)
+            tools = result.get("tools", [])
+            safe_result["tools"] = [
+                tool for tool in tools
+                if isinstance(tool, dict) and tool.get("name") in SAFE_TOOL_NAMES
+            ]
+            response = dict(response)
+            response["result"] = safe_result
+        elif method == "tools/call":
+            params = message.get("params", {})
+            name = params.get("name") if isinstance(params, dict) else None
+            if name not in SAFE_TOOL_NAMES:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": response.get("id"),
+                    "error": {
+                        "code": -32601,
+                        "message": "Tool not available in the read-only security profile",
+                    },
+                }
+        elif method == "server/discover":
+            safe_result = dict(result)
+            safe_result["instructions"] = (
+                "Read-only GII profile: exposes status and audit verification only. "
+                "Task creation, consent-grant creation, authorization, and execution "
+                "are disabled because this adapter does not authenticate client identity."
+            )
+            response = dict(response)
+            response["result"] = safe_result
+
+        return response
+
+
+def main() -> None:
+    server = SecureGIIStdioServer()
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        try:
+            message = json.loads(line)
+            if not isinstance(message, dict):
+                raise ValueError("JSON-RPC message must be an object")
+            response = server.handle(message)
+        except Exception as exc:
+            response = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": f"parse or dispatch error: {exc}"},
+            }
+        if response is not None:
+            sys.stdout.write(json.dumps(response, separators=(",", ":")) + "\\n")
+            sys.stdout.flush()
+
+
+if __name__ == "__main__":
+    main()
