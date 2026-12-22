@@ -52,6 +52,20 @@ test("requires target namespace and operation-specific options", () => {
   assert.deepEqual(validatePublicationRequest({ ...request, target: { ...request.target, operation: "open_pull_request", options: { head_branch: "feature", base_branch: "main", title: "Improve project" } } }), []);
 });
 
+test("requires operation-specific fields for every non-create operation", () => {
+  const request = read("gpp-publication-request.json");
+  const cases = [
+    ["create_branch", { branch_name: "feature" }],
+    ["commit_files", { branch_name: "feature", commit_message: "Add files" }],
+    ["open_pull_request", { head_branch: "feature", base_branch: "main", title: "Improve project" }],
+    ["create_release", { tag_name: "v1.0.0", release_title: "First release" }],
+    ["update_existing_project", { branch_name: "feature", commit_message: "Update project" }]
+  ];
+  for (const [operation, options] of cases) {
+    assert.deepEqual(validatePublicationRequest({ ...request, target: { ...request.target, operation, options } }), []);
+  }
+});
+
 test("publication proposal must remain pending and unauthorized", () => {
   const request = read("gpp-publication-request.json");
   assert.ok(validatePublicationRequest({ ...request, approval: { required: true, status: "approved" } }).length);
