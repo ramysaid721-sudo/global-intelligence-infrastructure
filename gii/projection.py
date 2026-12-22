@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit
 import hashlib
+import re
 
 from .build import build_workflow_plan, canonical_plan_json, validate_build_workflow
 from .contracts import validate_task_envelope
@@ -53,8 +55,16 @@ def validate_projection_context(context: Any, workflow: Any) -> list[str]:
             if "created_at" in error
         )
     workflow_ref = context.get("workflow_ref")
-    if _nonempty(workflow_ref) and any(ord(ch) <= 0x20 for ch in workflow_ref):
-        errors.append("workflow_ref must not contain whitespace or control characters")
+    if _nonempty(workflow_ref):
+        if any(ord(ch) <= 0x20 or ord(ch) == 0x7f for ch in workflow_ref):
+            errors.append("workflow_ref must not contain whitespace or control characters")
+        if re.search(r"%(?![0-9a-fA-F]{2})", workflow_ref):
+            errors.append("workflow_ref contains an invalid percent escape")
+        try:
+            parsed_ref = urlsplit(workflow_ref)
+            _ = parsed_ref.port
+        except ValueError:
+            errors.append("workflow_ref must be a valid URI-reference")
     if "consent_grant_ref" in context and not _nonempty(context["consent_grant_ref"]):
         errors.append("consent_grant_ref must be a non-empty string when present")
     if "timeout_seconds" in context:
