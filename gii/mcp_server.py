@@ -13,8 +13,9 @@ from typing import Any
 from .core import ConsentGrant, GIIEngine, Task, TaskState
 
 MODERN_PROTOCOL_VERSION = "2026-07-28"
-LEGACY_PROTOCOL_VERSION = "2025-03-26"
-SUPPORTED_PROTOCOL_VERSIONS = [MODERN_PROTOCOL_VERSION, LEGACY_PROTOCOL_VERSION]
+LEGACY_PROTOCOL_VERSION = "2025-11-25"
+LEGACY_COMPATIBLE_VERSIONS = [LEGACY_PROTOCOL_VERSION, "2025-03-26"]
+SUPPORTED_PROTOCOL_VERSIONS = [MODERN_PROTOCOL_VERSION, *LEGACY_COMPATIBLE_VERSIONS]
 SERVER_INFO = {"name": "gii-reference-server", "version": "0.4.0"}
 META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
 META_CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
@@ -281,11 +282,23 @@ class GIIStdioServer:
         if method == "initialize":
             if request_meta is not None:
                 return self._rpc_error(request_id, -32601, "initialize is not part of the stateless protocol")
-            requested = params.get("protocolVersion", LEGACY_PROTOCOL_VERSION)
-            if requested != LEGACY_PROTOCOL_VERSION:
-                return self._rpc_error(request_id, -32602, "Unsupported legacy protocol version")
+            requested = params.get("protocolVersion")
+            client_capabilities = params.get("capabilities")
+            client_info = params.get("clientInfo")
+            if not isinstance(requested, str) or requested not in LEGACY_COMPATIBLE_VERSIONS:
+                return self._rpc_error(request_id, -32602, "Unsupported or missing legacy protocol version", {
+                    "supported": LEGACY_COMPATIBLE_VERSIONS, "requested": requested,
+                })
+            if not isinstance(client_capabilities, dict):
+                return self._rpc_error(request_id, -32602, "initialize requires an object 'capabilities'")
+            if not isinstance(client_info, dict) or not all(
+                isinstance(client_info.get(key), str) and client_info[key].strip()
+                for key in ("name", "version")
+            ):
+                return self._rpc_error(request_id, -32602, "initialize requires clientInfo with non-empty name and version")
             self.legacy_initialized = True
-            return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": LEGACY_PROTOCOL_VERSION,
+            self.legacy_ready = False
+            return {"jsonrpc": "2.0", "id": request_id, "result": {"protocolVersion": requested,
                 "capabilities": {"tools": {"listChanged": False}}, "serverInfo": SERVER_INFO}}
         if method == "ping":
             if modern:
