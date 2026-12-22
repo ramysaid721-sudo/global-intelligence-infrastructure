@@ -20,9 +20,11 @@ identity-to-key binding.
 
 Replay tracking is in-memory and owner-scoped by operation ID, so re-signing a
 fresh envelope does not permit the same operation ID to be used again in the
-same verifier process. It resets after process restart. Production use requires
-durable, atomic, multi-instance replay protection and persistent revocation
-state. The module is not currently wired into MCP and does not
+same verifier process. Check-and-reserve is protected by a process-local lock,
+so concurrent threads in that process cannot both reserve the same operation.
+It resets after process restart and does not coordinate separate processes or
+hosts. Production use requires a durable transactional store with a uniqueness
+constraint, multi-instance replay protection, and persistent revocation state. The module is not currently wired into MCP and does not
 enable write or execution tools. The default MCP facade remains read-only.
 
 ## Covered reference checks
