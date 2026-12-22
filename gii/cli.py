@@ -78,7 +78,7 @@ def main():
         try:
             metadata = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
             manifest = build_project_manifest(args.root, metadata, args.paths)
-            Path(args.output).write_text(json.dumps(manifest, indent=2) + "\\n", encoding="utf-8")
+            Path(args.output).write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             print(f"could not build GPP project manifest: {exc}", file=sys.stderr)
             return 1
