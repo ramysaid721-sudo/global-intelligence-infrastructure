@@ -29,6 +29,20 @@ class MCPServerTests(unittest.TestCase):
         }
         return self.server.handle({"jsonrpc": "2.0", "id": request_id, "method": method, "params": payload})
 
+    def test_modern_stateless_requests_work_without_legacy_handshake(self):
+        server = GIIStdioServer()
+        params = {"_meta": {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+        }}
+        response = server.handle({"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": params})
+        self.assertEqual(response["result"]["supportedVersions"][0], "2026-07-28")
+
+    def test_legacy_requests_require_initialize_handshake(self):
+        server = GIIStdioServer()
+        response = server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        self.assertEqual(response["error"]["code"], -32600)
+
     def test_modern_server_discover_advertises_protocol_and_capabilities(self):
         result = self.modern_request("server/discover")["result"]
         self.assertEqual(result["resultType"], "complete")
