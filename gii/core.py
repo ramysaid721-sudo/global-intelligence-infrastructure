@@ -55,7 +55,10 @@ class ConsentGrant:
         if now >= self.expires_at: raise AuthorizationError("grant expired")
         if subject_id != self.subject_id: raise AuthorizationError("subject mismatch")
         if scope not in self.scopes: raise AuthorizationError("scope not granted")
-        if units < 0: raise ValueError("units must be non-negative")
+        if not isinstance(units, int) or isinstance(units, bool):
+            raise TypeError("units must be an integer")
+        if units < 0:
+            raise ValueError("units must be non-negative")
         if self.cumulative_budget is not None and self.consumed + units > self.cumulative_budget:
             raise AuthorizationError("cumulative budget exceeded")
         self.consumed += units
