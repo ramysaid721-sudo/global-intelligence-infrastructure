@@ -39,9 +39,13 @@ jobs:
       - run: python -m gii.cli validate-gic-task examples/gic-task-envelope.json
       - run: python -m gii.cli validate-gic-result examples/gic-task-result.json
       - run: python -m gii.cli validate-gic-registry-entry examples/gic-registry-entry.json
+      - run: python -m gii.cli validate-gpp-project examples/gpp-project-manifest.json
+      - run: python -m gii.cli validate-gpp-publication examples/gpp-publication-request.json
       - run: python -m json.tool examples/gic-registry-entry.json > /dev/null
       - run: python -m json.tool examples/gic-plan-request.json > /dev/null
       - run: python -m json.tool schemas/gic-registry-entry-1.0.schema.json > /dev/null
+      - run: python -m json.tool schemas/gpp-project-manifest-1.0.schema.json > /dev/null
+      - run: python -m json.tool schemas/gpp-publication-request-1.0.schema.json > /dev/null
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
