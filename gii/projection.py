@@ -63,6 +63,8 @@ def validate_projection_context(context: Any, workflow: Any) -> list[str]:
         try:
             parsed_ref = urlsplit(workflow_ref)
             _ = parsed_ref.port
+            if parsed_ref.scheme.lower() in {"http", "https"} and (not parsed_ref.netloc or not parsed_ref.hostname):
+                raise ValueError("HTTP(S) URI references require an authority host")
         except ValueError:
             errors.append("workflow_ref must be a valid URI-reference")
     if "consent_grant_ref" in context and not _nonempty(context["consent_grant_ref"]):
