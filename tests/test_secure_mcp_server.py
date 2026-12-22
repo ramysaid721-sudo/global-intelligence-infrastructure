@@ -1,11 +1,13 @@
 import unittest
 
+from gii.core import GIIEngine
 from gii.secure_mcp_server import SAFE_TOOL_NAMES, SecureGIIStdioServer
 
 
 class SecureMCPServerTests(unittest.TestCase):
     def setUp(self):
-        self.server = SecureGIIStdioServer()
+        self.engine = GIIEngine()
+        self.server = SecureGIIStdioServer(engine=self.engine)
         self.server.handle({
             "jsonrpc": "2.0", "id": 1, "method": "initialize",
             "params": {
@@ -35,6 +37,8 @@ class SecureMCPServerTests(unittest.TestCase):
             },
         })
         self.assertEqual(response["error"]["code"], -32601)
+        self.assertEqual(self.engine.tasks, {})
+        self.assertEqual(self.engine.audit, [])
 
     def test_grant_creation_is_blocked(self):
         response = self.server.handle({
@@ -42,6 +46,8 @@ class SecureMCPServerTests(unittest.TestCase):
             "params": {"name": "gii.grant.create", "arguments": {}},
         })
         self.assertEqual(response["error"]["code"], -32601)
+        self.assertEqual(self.engine.grants, {})
+        self.assertEqual(self.engine.audit, [])
 
     def test_status_remains_available(self):
         response = self.server.handle({
