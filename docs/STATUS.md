@@ -5,7 +5,8 @@ Last reviewed: 2026-12-22
 ## Published implementation
 
 - Dependency-free Python reference core, CLI, package metadata, schemas, example manifests, tests, and Apache-2.0 license.
-- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, and 3 tests using shared fixtures. It is a local demonstration, not an authenticated or networked execution service.\n- GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, baseline conformance requirements, and a language-independent node implementation guide. GIC is a data contract, not a replacement transport.
+- JavaScript GIC 1.0 reference node with dependency-free validators, read-only health/discovery methods, a JSON-lines stdio adapter, and 3 tests using shared fixtures. It is a local demonstration, not an authenticated or networked execution service.
+- GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, baseline conformance requirements, and a language-independent node implementation guide. GIC is a data contract, not a replacement transport.
 - Consent grants with scope, expiry, revocation, and cumulative budgets.
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
@@ -15,7 +16,8 @@ Last reviewed: 2026-12-22
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
 - The signed-consent verifier supports either a process-local lock/set fallback or an optional file-backed SQLite state store. The SQLite store persists revocations and owner-scoped operation reservations and uses transactions plus a primary-key uniqueness constraint to coordinate concurrent connections/processes on one local host. It is not distributed storage and is not connected to MCP.
 - The HMAC-SHA256 reference verifier binds owner, subject, scopes, expiry, and nonce, and can use SQLite to atomically reject revoked consent and reserve an operation ID. It still does not establish identity, secure key custody, durable task outcomes, or production authorization.
-- A capability registry and safe planner design contract plus a GIC registry-entry JSON Schema and example. These define discovery metadata and planning boundaries only; no hosted registry or scheduler exists.\n- A transport-neutral identity and consent architecture specification was added in `docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md`. This is a design artifact only; no identity provider, key store, database, or mutating integration has been implemented.
+- A capability registry and safe planner design contract plus a GIC registry-entry JSON Schema and example. These define discovery metadata and planning boundaries only; no hosted registry or scheduler exists.
+- A transport-neutral identity and consent architecture specification was added in `docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md`. This is a design artifact only; no identity provider, key store, database, or mutating integration has been implemented.
 - GitHub Actions test workflow scoped to source/test changes, plus a manual-only permissionless hosted-runner diagnostic workflow.
 
 ## Test inventory and verification
