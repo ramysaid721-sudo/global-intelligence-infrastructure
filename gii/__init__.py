@@ -14,6 +14,6 @@ __all__ = [
     "ConsentGrant", "EvidenceRecord", "GIIEngine", "MemoryVault", "Task", "TaskState",
     "GIC_VERSION", "validate_node_manifest", "validate_task_envelope",
     "validate_task_result", "validate_registry_entry", "LocalCapabilityRegistry", "SafePlanner",
-    "GPP_VERSION", "validate_project_manifest", "validate_publication_request",
+    "GPP_VERSION", "validate_project_manifest", "validate_publication_request", "validate_publication_receipt",
     "build_artifact_records", "verify_artifact_records",
 ]
