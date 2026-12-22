@@ -15,7 +15,10 @@ The repository now contains the dependency-free Python reference core, task and 
 ```bash
 python -m unittest discover -s tests -v
 python -m gii.cli validate-manifest examples/gii-manifest.json
-gii validate-gic-node examples/gic-node-manifest.json\ngii validate-gic-task examples/gic-task-envelope.json\ngii validate-gic-result examples/gic-task-result.json\ngii-mcp  # starts the read-only MCP stdio profile
+gii validate-gic-node examples/gic-node-manifest.json
+gii validate-gic-task examples/gic-task-envelope.json
+gii validate-gic-result examples/gic-task-result.json
+gii-mcp  # starts the read-only MCP stdio profile
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
@@ -51,4 +54,4 @@ This is a reference foundation, not a globally running federation, autonomous re
 - ACE is represented by a privacy boundary and reference interface, not a production memory service.
 - The private browser-automation project remains separate; no private source or secrets are included.
 
-See [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Build a GII Node](docs/BUILD_A_GII_NODE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
+See [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registry and planner contract](docs/CAPABILITY_REGISTRY_AND_PLANNER.md), [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Build a GII Node](docs/BUILD_A_GII_NODE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
