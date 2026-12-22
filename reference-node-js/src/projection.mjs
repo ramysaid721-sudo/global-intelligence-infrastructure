@@ -41,7 +41,7 @@ export function validateProjectionContext(context, workflow) {
     }
   }
   if (nonempty(context.workflow_ref)) {
-    if (/[\\u0000-\\u0020\\u007f]/u.test(context.workflow_ref)) {
+    if (/[\u0000-\u0020\u007f]/u.test(context.workflow_ref)) {
       errors.push("workflow_ref must not contain whitespace or control characters");
     }
     if (/%(?![0-9a-fA-F]{2})/.test(context.workflow_ref)) {
