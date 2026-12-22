@@ -16,6 +16,14 @@ test("rejects publication plans that claim execution or contain secrets", () => 
   assert.ok(validatePublicationPlan(plan).length);
 });
 
+test("returns validation errors for malformed enum field types", () => {
+  const plan = read("gpp-publication-plan.json");
+  plan.platform = [];
+  plan.operation = {};
+  plan.visibility = [];
+  assert.ok(validatePublicationPlan(plan).length);
+});
+
 test("matches the shared GPP publication plan fixture exactly", () => {
   const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
   assert.deepEqual(plan, read("gpp-publication-plan.json"));
