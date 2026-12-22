@@ -167,7 +167,9 @@ class SecureMCPServerTests(unittest.TestCase):
                 "request": self._fixture("gpp-publication-request.json"),
             }},
         })
-        plan = response["result"]["structuredContent"]
+        result = response["result"]["structuredContent"]
+        self.assertTrue(result["valid"])
+        plan = result["plan"]
         self.assertTrue(plan["plan_only"])
         self.assertFalse(plan["execution_authorized"])
         self.assertFalse(plan["external_side_effects_performed"])
