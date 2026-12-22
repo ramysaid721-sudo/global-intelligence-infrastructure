@@ -48,6 +48,15 @@ class GPPArtifactPackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_artifact_records(root, ["a.txt", "a.txt"])
 
+    def test_rejects_a_single_string_instead_of_path_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                build_artifact_records(tmp, "README.md")
+
+    def test_rejects_nul_and_unsupported_path_characters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                build_artifact_records(tmp, ["bad\\x00name"])
     def test_rejects_non_string_paths(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
