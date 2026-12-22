@@ -5,7 +5,7 @@ Last reviewed: 2026-12-22
 ## Published implementation
 
 - Dependency-free Python reference core, CLI, package metadata, schemas, example manifests, tests, and Apache-2.0 license.
-- GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, and baseline conformance requirements. GIC is a data contract, not a replacement transport.
+- GIC 1.0 language-neutral interoperability contract: node manifest, task envelope, task result, JSON Schemas, structural validators, CLI validation commands, portable examples for all three objects, and baseline conformance requirements. GIC is a data contract, not a replacement transport.
 - Consent grants with scope, expiry, revocation, and cumulative budgets.
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
