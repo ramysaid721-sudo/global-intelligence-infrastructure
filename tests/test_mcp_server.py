@@ -100,6 +100,17 @@ class MCPServerTests(unittest.TestCase):
             "jsonrpc": "2.0", "method": "notifications/initialized",
         }))
 
+    def test_any_jsonrpc_notification_without_id_gets_no_response(self):
+        self.assertIsNone(self.server.handle({
+            "jsonrpc": "2.0", "method": "tools/list",
+        }))
+
+    def test_wrong_jsonrpc_version_is_rejected(self):
+        result = self.server.handle({
+            "jsonrpc": "1.0", "id": 1, "method": "ping",
+        })
+        self.assertEqual(result["error"]["code"], -32600)
+
 
 if __name__ == "__main__":
     unittest.main()
