@@ -142,6 +142,10 @@ class GICRegistryEntryTests(unittest.TestCase):
         self.entry["manifest_uri"] = "file:///etc/passwd"
         self.assertTrue(validate_registry_entry(self.entry))
 
+    def test_rejects_invalid_uri_port(self):
+        self.entry["manifest_uri"] = "https://example.org:invalid/manifest.json"
+        self.assertTrue(validate_registry_entry(self.entry))
+
     def test_rejects_expiry_before_publication(self):
         self.entry["expires_at"] = "2026-12-21T10:00:00Z"
         self.assertTrue(validate_registry_entry(self.entry))
