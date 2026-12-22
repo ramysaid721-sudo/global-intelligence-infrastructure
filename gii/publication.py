@@ -190,6 +190,8 @@ def validate_publication_receipt(document: Any) -> list[str]:
             path = artifact.get("path")
             _string(path, f"artifacts[{index}].path", errors)
             if isinstance(path, str):
+                if not _SAFE_PATH.fullmatch(path):
+                    errors.append(f"artifacts[{index}].path must be a safe relative path")
                 if path in seen:
                     errors.append(f"duplicate receipt artifact path: {path}")
                 seen.add(path)
