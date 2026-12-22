@@ -1,12 +1,99 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {readFileSync} from "node:fs";
-import {validateBuildWorkflow,buildWorkflowPlan} from "../src/upbe.mjs";
-const read=()=>JSON.parse(readFileSync(new URL("../../examples/upbe-build-workflow-0.1.json",import.meta.url),"utf8"));
-test("shared UPBE fixture validates and matches the language-neutral golden plan",()=>{const w=read();assert.deepEqual(validateBuildWorkflow(w),[]);const p=buildWorkflowPlan(w);const golden=JSON.parse(readFileSync(new URL("../../examples/upbe-build-plan-0.1.json",import.meta.url),"utf8"));assert.deepEqual(p,golden);assert.deepEqual(p.parallel_layers,[["architecture","research"],["implementation","security_review"],["verification"],["packaging"]]);assert.equal(p.plan_only,true);assert.equal(p.execution_authorized,false);assert.equal(p.external_side_effects_performed,false);assert.equal(p.approval_status,"pending");});
-test("rejects consumer without producer dependency",()=>{const w=read();w.stages[2].depends_on=["architecture"];assert.ok(validateBuildWorkflow(w).some(x=>x.includes("without depending on its producer research")));});
-test("accepts valid transitive producer dependencies in the shared fixture",()=>assert.deepEqual(validateBuildWorkflow(read()),[]));
-test("rejects unknown fields",()=>{const w=read();w.extra=true;assert.ok(validateBuildWorkflow(w).some(x=>x.includes("unsupported field extra")));});
-test("rejects malformed enum, missing scopes, and budget values without throwing",()=>{let w=read();w.stages[0].role=[];w.budget.max_stages=true;assert.ok(validateBuildWorkflow(w).length);w=read();delete w.stages[0].required_scopes;assert.ok(validateBuildWorkflow(w).some(x=>x.includes("required_scopes")));});
-test("rejects cycles, duplicate outputs, and secret fields",()=>{let w=read();w.stages[0].depends_on=["verification"];assert.ok(validateBuildWorkflow(w).some(x=>x.includes("cycle")));w=read();w.stages[1].output_artifact_refs=[...w.stages[0].output_artifact_refs];assert.ok(validateBuildWorkflow(w).some(x=>x.includes("duplicate output artifact")));w=read();w.metadata={api_key:"x"};assert.ok(validateBuildWorkflow(w).some(x=>x.includes("secret fields")));});
-test("planner preserves IDs and rejects execution escalation",()=>{const w=read(),p=buildWorkflowPlan(w);assert.equal(p.build_id,w.build_id);assert.equal(p.idempotency_key,w.idempotency_key);assert.deepEqual(p.stages[0].input_refs,w.stages[1].input_refs);assert.throws(()=>buildWorkflowPlan({...w,execution_policy:{...w.execution_policy,execution_authorized:true}}));});
+import { readFileSync } from "node:fs";
+import {
+  validateBuildWorkflow,
+  buildWorkflowPlan,
+} from "../src/upbe.mjs";
+
+const read = name => JSON.parse(
+  readFileSync(new URL("../../examples/" + name, import.meta.url), "utf8")
+);
+const readWorkflow = () => read("upbe-build-workflow-0.1.json");
+
+test("shared UPBE fixture matches the language-neutral golden plan", () => {
+  const workflow = readWorkflow();
+  assert.deepEqual(validateBuildWorkflow(workflow), []);
+  const plan = buildWorkflowPlan(workflow);
+  const golden = read("upbe-build-plan-0.1.json");
+  assert.deepEqual(plan, golden);
+  assert.deepEqual(plan.parallel_layers, [
+    ["architecture", "research"],
+    ["implementation", "security_review"],
+    ["verification"],
+    ["packaging"],
+  ]);
+  assert.equal(plan.plan_only, true);
+  assert.equal(plan.execution_authorized, false);
+  assert.equal(plan.external_side_effects_performed, false);
+  assert.equal(plan.approval_status, "pending");
+});
+
+test("rejects consumer without producer dependency", () => {
+  const workflow = readWorkflow();
+  workflow.stages[2].depends_on = ["architecture"];
+  assert.ok(validateBuildWorkflow(workflow).some(error =>
+    error.includes("without depending on its producer research")
+  ));
+});
+
+test("accepts the shared fixture's transitive producer dependencies", () => {
+  assert.deepEqual(validateBuildWorkflow(readWorkflow()), []);
+});
+
+test("rejects unknown fields", () => {
+  const workflow = readWorkflow();
+  workflow.extra = true;
+  assert.ok(validateBuildWorkflow(workflow).some(error =>
+    error.includes("unsupported field extra")
+  ));
+});
+
+test("rejects malformed enums, missing scopes, and budget values", () => {
+  let workflow = readWorkflow();
+  workflow.stages[0].role = [];
+  workflow.budget.max_stages = true;
+  assert.ok(validateBuildWorkflow(workflow).length > 0);
+
+  workflow = readWorkflow();
+  delete workflow.stages[0].required_scopes;
+  assert.ok(validateBuildWorkflow(workflow).some(error =>
+    error.includes("required_scopes")
+  ));
+});
+
+test("rejects cycles, duplicate outputs, and secret fields", () => {
+  let workflow = readWorkflow();
+  workflow.stages[0].depends_on = ["verification"];
+  assert.ok(validateBuildWorkflow(workflow).some(error =>
+    error.includes("cycle")
+  ));
+
+  workflow = readWorkflow();
+  workflow.stages[1].output_artifact_refs = [
+    ...workflow.stages[0].output_artifact_refs,
+  ];
+  assert.ok(validateBuildWorkflow(workflow).some(error =>
+    error.includes("duplicate output artifact")
+  ));
+
+  workflow = readWorkflow();
+  workflow.metadata = { api_key: "x" };
+  assert.ok(validateBuildWorkflow(workflow).some(error =>
+    error.includes("secret fields")
+  ));
+});
+
+test("planner preserves identifiers and rejects execution escalation", () => {
+  const workflow = readWorkflow();
+  const plan = buildWorkflowPlan(workflow);
+  assert.equal(plan.build_id, workflow.build_id);
+  assert.equal(plan.idempotency_key, workflow.idempotency_key);
+  assert.throws(() => buildWorkflowPlan({
+    ...workflow,
+    execution_policy: {
+      ...workflow.execution_policy,
+      execution_authorized: true,
+    },
+  }));
+});
