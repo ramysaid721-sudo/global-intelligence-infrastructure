@@ -1,0 +1,12 @@
+{
+  "plan_id": "plan-001",
+  "task_id": "task-001",
+  "idempotency_key": "operation-001",
+  "goal": "Find relevant literature",
+  "capability_id": "research.literature_search",
+  "protocol_id": "https-json",
+  "required_scopes": ["research:read"],
+  "data_class": "public",
+  "input_ref": "vault://owner/item-001",
+  "timeout_seconds": 45
+}
