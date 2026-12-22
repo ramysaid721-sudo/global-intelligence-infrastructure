@@ -24,6 +24,24 @@ test("returns validation errors for malformed enum field types", () => {
   assert.ok(validatePublicationPlan(plan).length);
 });
 
+test("represents parallel preflight work and explicit approval dependency", () => {
+  const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
+  const steps = Object.fromEntries(plan.steps.map(step => [step.step_id, step]));
+  assert.deepEqual(steps["03"].depends_on, ["01"]);
+  assert.deepEqual(steps["04"].depends_on, ["01"]);
+  assert.deepEqual(steps["06"].depends_on, ["02", "03", "04", "05"]);
+  assert.equal(steps["06"].requires_human_approval, true);
+});
+
+test("rejects cyclic dependencies and missing approval dependency", () => {
+  const plan = read("gpp-publication-plan.json");
+  plan.steps[0].depends_on = ["09"];
+  assert.ok(validatePublicationPlan(plan).length);
+  const noApprovalDependency = read("gpp-publication-plan.json");
+  noApprovalDependency.steps[5].depends_on = ["02", "04", "05"];
+  assert.ok(validatePublicationPlan(noApprovalDependency).length);
+});
+
 test("matches the shared GPP publication plan fixture exactly", () => {
   const plan = buildPublicationPlan(read("gpp-project-manifest.json"), read("gpp-publication-request.json"));
   assert.deepEqual(plan, read("gpp-publication-plan.json"));
