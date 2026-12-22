@@ -143,6 +143,8 @@ class UPBEWorkflowTests(unittest.TestCase):
         self.assertEqual(digest, build_plan_digest(copy.deepcopy(EXAMPLE)))
         self.assertEqual(len(digest), 64)
         self.assertTrue(all(char in "0123456789abcdef" for char in digest))
+        expected = (ROOT / "examples/upbe-build-plan-0.1.sha256").read_text(encoding="ascii").strip()
+        self.assertEqual(digest, expected)
 
     def test_canonical_json_rejects_floats_and_surrogates(self):
         with self.assertRaises(ValueError):
