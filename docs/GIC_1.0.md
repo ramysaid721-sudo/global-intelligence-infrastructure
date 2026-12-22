@@ -23,7 +23,7 @@ Python GII package.
 3. **Task result** — task and worker IDs, terminal status, output, evidence,
    and provenance describing tools and model identifiers.
 
-The normative JSON Schemas are in `schemas/gic-*-1.0.schema.json`. The Python
+The normative JSON Schemas are in `schemas/gic-*-1.0.schema.json`. Their `$id` values use stable URNs and do not imply that a web domain is hosted. The Python
 reference structural validators are in `gii/contracts.py`.
 
 ## Trust and safety rules
