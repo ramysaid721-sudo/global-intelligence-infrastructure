@@ -1,13 +1,29 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { validateProjectManifest, validatePublicationRequest } from "../src/gpp.mjs";
+import { assembleProjectManifest, validateProjectManifest, validatePublicationRequest } from "../src/gpp.mjs";
 
 const read = name => JSON.parse(readFileSync(new URL("../../examples/" + name, import.meta.url), "utf8"));
 
 test("accepts shared GPP project manifest and publication proposal", () => {
   assert.deepEqual(validateProjectManifest(read("gpp-project-manifest.json")), []);
   assert.deepEqual(validatePublicationRequest(read("gpp-publication-request.json")), []);
+});
+
+test("assembles a project manifest from metadata and artifact records", () => {
+  const manifest = read("gpp-project-manifest.json");
+  const metadata = {
+    project_id: manifest.project_id, title: manifest.title, description: manifest.description,
+    license: manifest.license, visibility: manifest.visibility,
+    created_by_node_id: manifest.created_by_node_id, provenance: manifest.provenance,
+    publication_policy: manifest.publication_policy
+  };
+  assert.deepEqual(assembleProjectManifest(metadata, manifest.artifacts), manifest);
+});
+
+test("rejects invalid project metadata or empty artifact lists during assembly", () => {
+  assert.throws(() => assembleProjectManifest({}, []));
+  assert.throws(() => assembleProjectManifest({ project_id: "bad" }, [{ path: "../secret" }]));
 });
 
 test("rejects parent traversal, absolute paths, and duplicate artifacts", () => {
