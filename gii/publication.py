@@ -44,7 +44,7 @@ def validate_project_manifest(document: Any) -> list[str]:
     for field in ("project_id", "title", "description", "license", "created_by_node_id"):
         _string(data.get(field), field, errors)
     visibility = data.get("visibility")
-    if visibility not in {"public", "private", "unlisted"}:
+    if not isinstance(visibility, str) or visibility not in {"public", "private", "unlisted"}:
         errors.append("visibility must be public, private, or unlisted")
     artifacts = data.get("artifacts")
     if not isinstance(artifacts, list) or not artifacts:
@@ -96,15 +96,15 @@ def validate_publication_request(document: Any) -> list[str]:
         _string(data.get(field), field, errors)
     target = _object(data.get("target"), "target", errors)
     if target is not None:
-        if target.get("platform") not in {"github", "gitlab", "huggingface", "generic"}:
+        if not isinstance(target.get("platform"), str) or target.get("platform") not in {"github", "gitlab", "huggingface", "generic"}:
             errors.append("target.platform must be github, gitlab, huggingface, or generic")
-        if target.get("operation") not in {
+        if not isinstance(target.get("operation"), str) or target.get("operation") not in {
             "create_repository", "create_branch", "commit_files",
             "open_pull_request", "create_release", "update_existing_project",
         }:
             errors.append("target.operation is not supported")
         _string(target.get("repository_name"), "target.repository_name", errors)
-        if target.get("visibility") not in {"public", "private", "unlisted"}:
+        if not isinstance(target.get("visibility"), str) or target.get("visibility") not in {"public", "private", "unlisted"}:
             errors.append("target.visibility must be public, private, or unlisted")
     approval = _object(data.get("approval"), "approval", errors)
     if approval is not None:
@@ -114,6 +114,13 @@ def validate_publication_request(document: Any) -> list[str]:
             errors.append("approval.required must be true")
     if data.get("execution_authorized") is not False:
         errors.append("execution_authorized must be false in a publication proposal")
-    if "credentials" in data or "access_token" in data or "secret" in data:
-        errors.append("publication requests must not contain credentials or secrets")
+    forbidden = {"credentials", "access_token", "secret", "password", "private_key", "authorization"}
+    def contains_secret_key(value: Any) -> bool:
+        if isinstance(value, dict):
+            return any(str(key).lower() in forbidden or contains_secret_key(item) for key, item in value.items())
+        if isinstance(value, list):
+            return any(contains_secret_key(item) for item in value)
+        return False
+    if contains_secret_key(data):
+        errors.append("publication requests must not contain credentials or secret fields")
     return errors
