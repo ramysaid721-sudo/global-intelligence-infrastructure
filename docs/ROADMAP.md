@@ -25,6 +25,11 @@
 No production claim until identity, cryptographic authorization, durable audit, secure storage, adapter conformance, revocation under active jobs, rate limits, observability, backup/restore, and independent security review pass.
 
 
+## Project creation and publication expansion
+
+- Added GPP 1.0 project artifact manifest and publication proposal contracts, JSON Schemas, examples, Python validators, CLI checks, and negative tests. The contract requires pending human approval and never marks a proposal execution-authorized.
+- Next: implement an artifact packager with exact-byte digest verification, then a GitHub adapter that stages changes on a new branch and opens a pull request only after authenticated user approval; add equivalent adapters for GitLab and Hugging Face after platform-specific review.
+
 ## GIC interoperability expansion
 
 - Added dependency-free JavaScript and Python reference implementations of GIC 1.0, including local registries and plan-only planners with explicit non-execution boundaries.
