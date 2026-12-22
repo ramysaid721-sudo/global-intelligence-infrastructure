@@ -14,7 +14,9 @@ The digest and metadata provide integrity references, not proof of authorship, l
 
 ## Publication proposal
 
-A publication request records a stable publication ID and idempotency key; project ID and requesting node ID; target platform; constrained operation; repository name and intended visibility; and a pending approval state.
+A publication request records a stable publication ID and idempotency key; project ID and requesting node ID; target platform; destination namespace/owner and repository name; intended visibility; constrained operation; and a pending approval state. Namespace is mandatory because a repository name alone does not uniquely identify an account or organization destination.
+
+Operations that need branch or release context carry it in `target.options`: `create_branch` requires `branch_name`; `commit_files` requires `branch_name` and `commit_message`; `open_pull_request` requires `head_branch`, `base_branch`, and `title`; `create_release` requires `tag_name` and `release_title`; and `update_existing_project` requires `branch_name` and `commit_message`. `create_repository` needs no operation-specific options.
 
 Every GPP proposal must set approval.required=true, approval.status=pending, and execution_authorized=false. A proposal is not an instruction to perform an external side effect. It must not contain access tokens, credentials, private memory, or raw secret values.
 
