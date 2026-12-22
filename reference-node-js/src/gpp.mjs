@@ -146,3 +146,49 @@ export function validatePublicationReceipt(document) {
   if (containsSecretKey(document)) errors.push("publication receipts must not contain credentials or secret fields");
   return errors;
 }
+
+export function buildPublicationPlan(manifest, request) {
+  const manifestErrors = validateProjectManifest(manifest);
+  const requestErrors = validatePublicationRequest(request);
+  if (manifestErrors.length || requestErrors.length) {
+    throw new TypeError("invalid GPP input: " + [
+      ...manifestErrors.map(error => "manifest: " + error),
+      ...requestErrors.map(error => "request: " + error)
+    ].join("; "));
+  }
+  if (request.project_id !== manifest.project_id) throw new TypeError("publication request project_id does not match the project manifest");
+  const target = request.target;
+  if (target.visibility !== manifest.visibility) throw new TypeError("target visibility must match the manifest visibility");
+  if (target.visibility === "public" && manifest.publication_policy.allow_public_release !== true) {
+    throw new TypeError("public publication is not allowed by the project manifest");
+  }
+  const actions = [
+    ["validate_contracts", false], ["verify_artifact_bytes", false],
+    ["resolve_owner_approval", false], ["authenticate_authorized_actor", false],
+    ["verify_target_access_and_scopes", false], ["execute_" + target.operation, true],
+    ["verify_remote_state", false], ["emit_publication_receipt", false],
+    ["append_audit_event", false]
+  ];
+  return {
+    gpp_version: GPP_VERSION,
+    plan_id: "urn:gii:gpp:plan:" + request.publication_id,
+    publication_id: request.publication_id,
+    idempotency_key: request.idempotency_key,
+    project_id: manifest.project_id,
+    platform: target.platform,
+    operation: target.operation,
+    repository_name: target.repository_name,
+    visibility: target.visibility,
+    artifact_count: manifest.artifacts.length,
+    steps: actions.map(([action, side_effect], index) => ({
+      step_id: String(index + 1).padStart(2, "0"),
+      action, side_effect,
+      requires_human_approval: action === "resolve_owner_approval"
+    })),
+    approval_required: true,
+    approval_status: "pending",
+    execution_authorized: false,
+    plan_only: true,
+    external_side_effects_performed: false
+  };
+}
