@@ -23,13 +23,14 @@ Last reviewed: 2026-12-22
 - 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, 15 signed-consent tests, 10 SQLite consent-store tests, and 13 GIC contract tests are present (106 total).
 - The current 106-test suite has not been executed successfully in this session. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
-- Test workflow runs 112–126 (IDs 51035642107, 51035647386, 51035688111, 51035697204, 51035790172, 51035812397, 51036867702, 51036873981, 51037130058, 51037136853, 51037190845, 51037213355, 51037252479, 51037413374, and 51037441010) completed with failure before test execution could be observed. Runs 125 and 126 are the latest observed runs; their jobs show `steps: null` and no logs URL. These results do not establish a test assertion failure.
+- Test workflow runs 112–138 have continued to fail before test execution could be observed. The latest inspected run 138 (ID 51039322282) has a job with `steps: null` and no logs URL. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
 - Test runs 51033792976, 51033716475, 51033710270 and earlier test run 51029931614, as well as probe run 51029931661, completed as failures without executing steps. The test workflow now runs only for source, test, schema, example, package-metadata, or workflow changes; the runner diagnostic is manual-only to avoid redundant executions.
 - The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
 - The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations. The exact cause remains unknown; cloud CI is unverified. No evidence currently shows that the test assertions themselves failed.
 ## Current implementation boundaries
 
+- GIC 1.0 structural validators check document shape only; they do not authenticate nodes, verify capability claims, authorize tasks, or validate consent references.
 - MCP is a limited stdio subset, not full protocol conformance. Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
 - MCP state and GII core state are in memory and disappear when the process exits.
 - The default MCP facade is read-only and does not claim to authenticate callers. Its allowlist is enforced before dispatch for both JSON-RPC requests and notifications. Disallowed notifications receive no response, as required by JSON-RPC, and neither requests nor notifications reach the underlying mutating handler. The lower-level development adapter accepts owner and subject fields as data, not identity proof; it is not safe to expose to untrusted clients.
@@ -42,7 +43,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 106 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 106 tests, legacy manifest validation, all three GIC fixture validators, and compilation.
 2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
 3. Follow the new identity/consent architecture specification: choose and review an authenticated-principal integration and maintained signature library, then implement secure key custody/rotation, transactional durable replay protection, revocation, and append-only audit storage.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
