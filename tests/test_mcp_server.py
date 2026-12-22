@@ -11,6 +11,7 @@ class MCPServerTests(unittest.TestCase):
             "jsonrpc": "2.0", "id": "legacy-init", "method": "initialize",
             "params": {"protocolVersion": "2025-03-26"},
         })
+        self.server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
     def call(self, name, arguments=None, request_id=1):
         return self.server.handle({
@@ -42,6 +43,16 @@ class MCPServerTests(unittest.TestCase):
         server = GIIStdioServer()
         response = server.handle({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         self.assertEqual(response["error"]["code"], -32600)
+
+    def test_legacy_requests_wait_for_initialized_notification(self):
+        server = GIIStdioServer()
+        server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                       "params": {"protocolVersion": "2025-03-26"}})
+        blocked = server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+        self.assertEqual(blocked["error"]["code"], -32600)
+        server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        allowed = server.handle({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
+        self.assertIn("tools", allowed["result"])
 
     def test_modern_server_discover_advertises_protocol_and_capabilities(self):
         result = self.modern_request("server/discover")["result"]
