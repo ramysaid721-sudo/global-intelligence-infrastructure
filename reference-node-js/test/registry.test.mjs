@@ -68,3 +68,10 @@ test("parses the exact bytes it hashes and rejects invalid JSON", () => {
   const badEntry = { ...entry(), registry_entry_id: "entry-invalid", manifest_digest: createHash("sha256").update(badBytes).digest("hex") };
   assert.equal(registry.register(badEntry, badBytes, now).ok, false);
 });
+
+test("rejects future publication and safely handles malformed search queries", () => {
+  const registry = createLocalRegistry();
+  assert.equal(registry.register({ ...entry(), published_at: "2026-12-23T00:00:00Z" }, manifest, bytes, now).ok, false);
+  registry.register(entry(), manifest, bytes, now);
+  assert.deepEqual(registry.search(null, now), []);
+});
