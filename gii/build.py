@@ -381,8 +381,8 @@ def _validate_canonical_value(value: Any, path: str = "$") -> None:
         return
     if isinstance(value, dict):
         for key, item in value.items():
-            if not isinstance(key, str):
-                raise ValueError(f"{path} object keys must be strings")
+            if not isinstance(key, str) or not key.isascii():
+                raise ValueError(f"{path} object keys must be ASCII strings")
             _validate_canonical_value(key, f"{path}.<key>")
             _validate_canonical_value(item, f"{path}.{key}")
         return
