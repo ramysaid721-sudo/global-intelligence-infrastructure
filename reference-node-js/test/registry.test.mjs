@@ -40,7 +40,7 @@ test("rejects node identity mismatch and expired entries", () => {
 
 test("search filters capabilities and protocols without upgrading trust", () => {
   const registry = createLocalRegistry();
-  assert.equal(registry.register(entry(), manifest, bytes, now).ok, true);
+  assert.equal(registry.register(entry(), bytes, now).ok, true);
   const found = registry.search({ capability_id: "research.literature_search", protocol_id: "https-json" }, now);
   assert.equal(found.length, 1);
   assert.match(found[0].trust_level, /publisher-unauthenticated/);
@@ -49,15 +49,15 @@ test("search filters capabilities and protocols without upgrading trust", () => 
 
 test("withdrawal and expiry remove entries from active discovery", () => {
   const registry = createLocalRegistry();
-  registry.register(entry(), manifest, bytes, now);
+  registry.register(entry(), bytes, now);
   assert.equal(registry.withdraw("entry-001").ok, true);
   assert.equal(registry.search({}, now).length, 0);
 });
 
 test("registry entry identifiers cannot be overwritten", () => {
   const registry = createLocalRegistry();
-  assert.equal(registry.register(entry(), manifest, bytes, now).ok, true);
-  assert.equal(registry.register(entry(), manifest, bytes, now).ok, false);
+  assert.equal(registry.register(entry(), bytes, now).ok, true);
+  assert.equal(registry.register(entry(), bytes, now).ok, false);
 });
 
 test("parses the exact bytes it hashes and rejects invalid JSON", () => {
