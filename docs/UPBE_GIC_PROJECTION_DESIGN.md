@@ -2,7 +2,7 @@
 
 ## Status
 
-Design proposal only. This document does not add a runtime adapter, dispatch path, authorization mechanism, or execution capability. UPBE 0.1 and GIC 1.0 remain unchanged.
+Runtime projector implemented in Python and JavaScript on the feature branch. It remains plan-only: no dispatch path, authorization mechanism, or execution capability. UPBE 0.1 and GIC 1.0 remain unchanged.
 
 The purpose is to define a deterministic, language-neutral mapping from each UPBE build stage to a GIC 1.0 task envelope without guessing worker capabilities or copying private inputs into task payloads.
 
@@ -105,3 +105,10 @@ Python and JavaScript implementations must share fixtures covering:
 6. Only after a separate security design and explicit owner approval may a dispatcher be considered.
 
 Until those steps are complete, UPBE→GIC projection is a documented design, not an implemented feature.
+
+
+## Implementation status (0.1)
+
+The feature-branch reference implementations are `gii/projection.py` and `reference-node-js/src/projection.mjs`. Both expose context validation and deterministic projection functions. The runtime restricts `timeout_seconds` to positive safe integers so the shared canonical JSON profile produces identical SHA-256 digests in Python and JavaScript. This is a stricter runtime constraint than a generic JSON number.
+
+The projector emits one GIC task envelope per stage, validates each envelope with the existing GIC validator, preserves topological layers, and returns a projection digest. It does not fetch workflow references, authenticate identities, validate target capability advertisements, verify consent, dispatch tasks, or authorize execution. Automated test runs are still pending verification.
