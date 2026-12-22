@@ -136,17 +136,25 @@
     {
       "if": {
         "properties": {
-          "operation": {
-            "const": "create_branch"
+          "target": {
+            "properties": {
+              "operation": {
+                "const": "create_branch"
+              }
+            }
           }
         }
       },
       "then": {
         "properties": {
-          "options": {
-            "required": [
-              "branch_name"
-            ]
+          "target": {
+            "properties": {
+              "options": {
+                "required": [
+                  "branch_name"
+                ]
+              }
+            }
           }
         }
       }
@@ -154,18 +162,26 @@
     {
       "if": {
         "properties": {
-          "operation": {
-            "const": "commit_files"
+          "target": {
+            "properties": {
+              "operation": {
+                "const": "commit_files"
+              }
+            }
           }
         }
       },
       "then": {
         "properties": {
-          "options": {
-            "required": [
-              "branch_name",
-              "commit_message"
-            ]
+          "target": {
+            "properties": {
+              "options": {
+                "required": [
+                  "branch_name",
+                  "commit_message"
+                ]
+              }
+            }
           }
         }
       }
@@ -173,19 +189,27 @@
     {
       "if": {
         "properties": {
-          "operation": {
-            "const": "open_pull_request"
+          "target": {
+            "properties": {
+              "operation": {
+                "const": "open_pull_request"
+              }
+            }
           }
         }
       },
       "then": {
         "properties": {
-          "options": {
-            "required": [
-              "head_branch",
-              "base_branch",
-              "title"
-            ]
+          "target": {
+            "properties": {
+              "options": {
+                "required": [
+                  "head_branch",
+                  "base_branch",
+                  "title"
+                ]
+              }
+            }
           }
         }
       }
@@ -193,18 +217,26 @@
     {
       "if": {
         "properties": {
-          "operation": {
-            "const": "create_release"
+          "target": {
+            "properties": {
+              "operation": {
+                "const": "create_release"
+              }
+            }
           }
         }
       },
       "then": {
         "properties": {
-          "options": {
-            "required": [
-              "tag_name",
-              "release_title"
-            ]
+          "target": {
+            "properties": {
+              "options": {
+                "required": [
+                  "tag_name",
+                  "release_title"
+                ]
+              }
+            }
           }
         }
       }
@@ -212,18 +244,26 @@
     {
       "if": {
         "properties": {
-          "operation": {
-            "const": "update_existing_project"
+          "target": {
+            "properties": {
+              "operation": {
+                "const": "update_existing_project"
+              }
+            }
           }
         }
       },
       "then": {
         "properties": {
-          "options": {
-            "required": [
-              "branch_name",
-              "commit_message"
-            ]
+          "target": {
+            "properties": {
+              "options": {
+                "required": [
+                  "branch_name",
+                  "commit_message"
+                ]
+              }
+            }
           }
         }
       }
