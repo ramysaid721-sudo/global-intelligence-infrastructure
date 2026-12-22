@@ -21,6 +21,7 @@ gii validate-gic-result examples/gic-task-result.json
 gii validate-gpp-project examples/gpp-project-manifest.json
 gii validate-gpp-publication examples/gpp-publication-request.json
 gii validate-gpp-receipt examples/gpp-publication-receipt.json
+gii validate-gpp-plan examples/gpp-publication-plan.json
 # Verify a project directory against its GPP manifest:
 gii verify-gpp-artifacts ./project ./project-manifest.json
 # Produce a reviewable plan; this command never publishes:
