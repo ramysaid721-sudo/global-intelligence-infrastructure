@@ -117,7 +117,22 @@ def validate_publication_request(document: Any) -> list[str]:
             "open_pull_request", "create_release", "update_existing_project",
         }:
             errors.append("target.operation is not supported")
+        _string(target.get("namespace"), "target.namespace", errors)
         _string(target.get("repository_name"), "target.repository_name", errors)
+        options = target.get("options", {})
+        if not isinstance(options, dict):
+            errors.append("target.options must be an object")
+        else:
+            required_options = {
+                "create_repository": (),
+                "create_branch": ("branch_name",),
+                "commit_files": ("branch_name", "commit_message"),
+                "open_pull_request": ("head_branch", "base_branch", "title"),
+                "create_release": ("tag_name", "release_title"),
+                "update_existing_project": ("branch_name", "commit_message"),
+            }.get(target.get("operation"), ())
+            for field in required_options:
+                _string(options.get(field), f"target.options.{field}", errors)
         if not isinstance(target.get("visibility"), str) or target.get("visibility") not in {"public", "private", "unlisted"}:
             errors.append("target.visibility must be public, private, or unlisted")
     approval = _object(data.get("approval"), "approval", errors)
