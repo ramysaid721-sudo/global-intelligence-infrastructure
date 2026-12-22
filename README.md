@@ -20,6 +20,8 @@ gii validate-gic-task examples/gic-task-envelope.json
 gii validate-gic-result examples/gic-task-result.json
 gii validate-gpp-project examples/gpp-project-manifest.json
 gii validate-gpp-publication examples/gpp-publication-request.json
+# Verify a project directory against its GPP manifest:
+gii verify-gpp-artifacts ./project ./project-manifest.json
 gii validate-gic-registry-entry examples/gic-registry-entry.json
 gii-mcp  # starts the read-only MCP stdio profile
 ```
