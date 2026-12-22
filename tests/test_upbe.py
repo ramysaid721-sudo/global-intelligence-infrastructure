@@ -32,4 +32,10 @@ class UPBEWorkflowTests(unittest.TestCase):
   d=copy.deepcopy(EXAMPLE);d["privacy"]["input_mode"]=[];self.assertTrue(validate_build_workflow(d))
  def test_boolean_budget_is_rejected(self):
   d=copy.deepcopy(EXAMPLE);d["budget"]["max_stages"]=True;self.assertTrue(any("non-negative integer" in x for x in validate_build_workflow(d)))
+ def test_shared_plan_golden_vector(self):
+  golden=json.loads((ROOT/"examples/upbe-build-plan-0.1.json").read_text(encoding="utf-8"))
+  self.assertEqual(build_workflow_plan(EXAMPLE),golden)
+ def test_missing_required_scopes_is_rejected(self):
+  d=copy.deepcopy(EXAMPLE);d["stages"][0].pop("required_scopes")
+  self.assertTrue(any("required_scopes" in x for x in validate_build_workflow(d)))
 if __name__=="__main__":unittest.main()
