@@ -27,15 +27,15 @@ test("validates registry entry structure and timestamps", () => {
 
 test("registers only a matching, structurally valid manifest and exact-byte digest", () => {
   const registry = createLocalRegistry();
-  assert.equal(registry.register(entry(), manifest, bytes, now).ok, true);
+  assert.equal(registry.register(entry(), bytes, now).ok, true);
   const wrong = { ...entry(), registry_entry_id: "entry-002", manifest_digest: "0".repeat(64) };
-  assert.deepEqual(registry.register(wrong, manifest, bytes, now).errors, ["manifest digest mismatch"]);
+  assert.deepEqual(registry.register(wrong, bytes, now).errors, ["manifest digest mismatch"]);
 });
 
 test("rejects node identity mismatch and expired entries", () => {
   const registry = createLocalRegistry();
-  assert.equal(registry.register(entry(), { ...manifest, node_id: "urn:other" }, bytes, now).ok, false);
-  assert.equal(registry.register({ ...entry(), expires_at: "2026-12-22T11:59:00Z" }, manifest, bytes, now).ok, false);
+  assert.equal(registry.register(entry(), Buffer.from(JSON.stringify({ ...manifest, node_id: "urn:other" })), now).ok, false);
+  assert.equal(registry.register({ ...entry(), expires_at: "2026-12-22T11:59:00Z" }, bytes, now).ok, false);
 });
 
 test("search filters capabilities and protocols without upgrading trust", () => {
@@ -58,4 +58,11 @@ test("registry entry identifiers cannot be overwritten", () => {
   const registry = createLocalRegistry();
   assert.equal(registry.register(entry(), manifest, bytes, now).ok, true);
   assert.equal(registry.register(entry(), manifest, bytes, now).ok, false);
+});
+
+test("parses the exact bytes it hashes and rejects invalid JSON", () => {
+  const registry = createLocalRegistry();
+  const badBytes = Buffer.from("{not-json}");
+  const badEntry = { ...entry(), registry_entry_id: "entry-invalid", manifest_digest: createHash("sha256").update(badBytes).digest("hex") };
+  assert.equal(registry.register(badEntry, badBytes, now).ok, false);
 });
