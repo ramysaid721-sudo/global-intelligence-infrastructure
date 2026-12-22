@@ -103,6 +103,8 @@ test("plan digest is deterministic and SHA-256 sized", () => {
   const digest = buildPlanDigest(workflow);
   assert.equal(digest, buildPlanDigest(workflow));
   assert.match(digest, /^[0-9a-f]{64}$/);
+  const expected = readFileSync(new URL("../../examples/upbe-build-plan-0.1.sha256", import.meta.url), "utf8").trim();
+  assert.equal(digest, expected);
 });
 
 test("canonical plan JSON rejects floats and unpaired surrogates", () => {
