@@ -7,7 +7,7 @@ on:
       - "schemas/**"
       - "examples/**"
       - "pyproject.toml"
-      - ".github/workflows/tests.yml"
+      - ".github/workflows/tests.yml"\n      - "reference-node-js/**"
   pull_request:
     paths:
       - "gii/**"
@@ -31,4 +31,4 @@ jobs:
       - run: python -m gii.cli validate-manifest examples/gii-manifest.json
       - run: python -m gii.cli validate-gic-node examples/gic-node-manifest.json
       - run: python -m gii.cli validate-gic-task examples/gic-task-envelope.json
-      - run: python -m gii.cli validate-gic-result examples/gic-task-result.json
+      - run: python -m gii.cli validate-gic-result examples/gic-task-result.json\n      - uses: actions/setup-node@v4\n        with:\n          node-version: "22"\n      - run: npm test --prefix reference-node-js
