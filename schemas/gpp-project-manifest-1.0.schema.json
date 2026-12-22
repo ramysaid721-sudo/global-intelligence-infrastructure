@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gii:gpp:schemas:project-manifest:1.0",
+  "title": "GPP Project Manifest 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "gpp_version",
+    "project_id",
+    "title",
+    "description",
+    "license",
+    "visibility",
+    "artifacts",
+    "provenance",
+    "created_by_node_id",
+    "publication_policy"
+  ],
+  "properties": {
+    "gpp_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visibility": {
+      "enum": [
+        "public",
+        "private",
+        "unlisted"
+      ]
+    },
+    "created_by_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "path",
+          "media_type",
+          "sha256",
+          "size_bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\\\.\\\\.(?:/|$))[A-Za-z0-9._@+/-]+$"
+          },
+          "media_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "created_by_node_id"
+      ],
+      "properties": {
+        "created_by_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "model_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_task_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "publication_policy": {
+      "type": "object",
+      "required": [
+        "human_approval_required",
+        "allow_public_release"
+      ],
+      "properties": {
+        "human_approval_required": {
+          "const": true
+        },
+        "allow_public_release": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
