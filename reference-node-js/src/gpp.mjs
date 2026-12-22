@@ -59,6 +59,13 @@ export function validateProjectManifest(document) {
     if (typeof document.publication_policy.allow_public_release !== "boolean") errors.push("publication_policy.allow_public_release must be boolean");
     if (document.visibility === "public" && document.publication_policy.allow_public_release !== true) errors.push("public visibility requires publication_policy.allow_public_release=true");
   }
+  const forbiddenManifestKeys = new Set(["credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"]);
+  const containsSecretManifestKey = value => {
+    if (Array.isArray(value)) return value.some(containsSecretManifestKey);
+    if (!isObject(value)) return false;
+    return Object.entries(value).some(([key, child]) => forbiddenManifestKeys.has(key.toLowerCase()) || containsSecretManifestKey(child));
+  };
+  if (containsSecretManifestKey(document)) errors.push("project manifests must not contain credentials or secret fields");
   return errors;
 }
 
