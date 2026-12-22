@@ -7,6 +7,7 @@ from .contracts import (
     validate_node_manifest,
     validate_task_envelope,
     validate_task_result,
+    validate_registry_entry,
 )
 
 
@@ -35,6 +36,7 @@ def main():
         ("validate-gic-node", "GIC node manifest"),
         ("validate-gic-task", "GIC task envelope"),
         ("validate-gic-result", "GIC task result"),
+        ("validate-gic-registry-entry", "GIC registry entry"),
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
@@ -61,6 +63,8 @@ def main():
         return _validate_json(args.path, validate_task_envelope, "GIC task envelope")
     if args.command == "validate-gic-result":
         return _validate_json(args.path, validate_task_result, "GIC task result")
+    if args.command == "validate-gic-registry-entry":
+        return _validate_json(args.path, validate_registry_entry, "GIC registry entry")
     return 2
 
 
