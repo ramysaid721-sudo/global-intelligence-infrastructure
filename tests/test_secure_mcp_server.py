@@ -49,6 +49,30 @@ class SecureMCPServerTests(unittest.TestCase):
         self.assertEqual(self.engine.grants, {})
         self.assertEqual(self.engine.audit, [])
 
+    def test_modern_mutating_call_is_blocked_before_dispatch(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 7, "method": "tools/call",
+            "params": {
+                "name": "gii.task.create",
+                "arguments": {
+                    "owner_id": "unverified-owner",
+                    "title": "Modern unauthorized task",
+                    "description": "must not be dispatched",
+                    "required_scope": "research:execute",
+                },
+                "_meta": {
+                    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities": {},
+                    "io.modelcontextprotocol/clientInfo": {
+                        "name": "security-tests", "version": "1.0",
+                    },
+                },
+            },
+        })
+        self.assertEqual(response["error"]["code"], -32601)
+        self.assertEqual(self.engine.tasks, {})
+        self.assertEqual(self.engine.audit, [])
+
     def test_status_remains_available(self):
         response = self.server.handle({
             "jsonrpc": "2.0", "id": 5, "method": "tools/call",
