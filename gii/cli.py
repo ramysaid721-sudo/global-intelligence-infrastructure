@@ -3,12 +3,13 @@ import json
 import sys
 from pathlib import Path
 
-from .publication import validate_project_manifest, validate_publication_request\nfrom .contracts import (
+from .contracts import (
     validate_node_manifest,
     validate_task_envelope,
     validate_task_result,
     validate_registry_entry,
 )
+from .publication import validate_project_manifest, validate_publication_request
 
 
 def _validate_json(path: str, validator, label: str) -> int:
@@ -36,7 +37,7 @@ def main():
         ("validate-gic-node", "GIC node manifest"),
         ("validate-gic-task", "GIC task envelope"),
         ("validate-gic-result", "GIC task result"),
-        ("validate-gic-registry-entry", "GIC registry entry"),\n        ("validate-gpp-project", "GPP project manifest"),\n        ("validate-gpp-publication", "GPP publication request"),
+        ("validate-gic-registry-entry", "GIC registry entry"),
         ("validate-gpp-project", "GPP project manifest"),
         ("validate-gpp-publication", "GPP publication request"),
     ):
@@ -59,21 +60,17 @@ def main():
             return 1
         print("legacy manifest structure OK (not a trust or authorization validation)")
         return 0
-    if args.command == "validate-gic-node":
-        return _validate_json(args.path, validate_node_manifest, "GIC node manifest")
-    if args.command == "validate-gic-task":
-        return _validate_json(args.path, validate_task_envelope, "GIC task envelope")
-    if args.command == "validate-gic-result":
-        return _validate_json(args.path, validate_task_result, "GIC task result")
-    if args.command == "validate-gic-registry-entry":
-        return _validate_json(args.path, validate_registry_entry, "GIC registry entry")
-    if args.command == "validate-gpp-project":
-        return _validate_json(args.path, validate_project_manifest, "GPP project manifest")
-    if args.command == "validate-gpp-publication":
-        return _validate_json(args.path, validate_publication_request, "GPP publication request")
-    return 2
+    validators = {
+        "validate-gic-node": (validate_node_manifest, "GIC node manifest"),
+        "validate-gic-task": (validate_task_envelope, "GIC task envelope"),
+        "validate-gic-result": (validate_task_result, "GIC task result"),
+        "validate-gic-registry-entry": (validate_registry_entry, "GIC registry entry"),
+        "validate-gpp-project": (validate_project_manifest, "GPP project manifest"),
+        "validate-gpp-publication": (validate_publication_request, "GPP publication request"),
+    }
+    validator, label = validators[args.command]
+    return _validate_json(args.path, validator, label)
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-from .publication import validate_project_manifest, validate_publication_request
