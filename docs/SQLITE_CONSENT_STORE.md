@@ -25,9 +25,11 @@ standard-library SQLite driver.
   encrypted storage. This module does not encrypt the database or manage keys.
 - The store does not authenticate users, verify signatures, resolve ownership,
   meter budgets, execute tasks, or provide an append-only audit log.
-- A reservation is an idempotency claim, not proof that a task completed.
-  Production workers need durable operation states (reserved/running/completed/
-  failed), leases/recovery policy, and a way to return the prior outcome.
+- A reservation is an idempotency claim, not proof that a task completed. The
+  reference store now persists the states reserved/running/completed/failed and
+  an optional result reference, with guarded state transitions. It does not
+  implement worker leases, automatic crash recovery, or guarantee that a
+  referenced external result still exists.
 - A revocation racing after reservation must be checked again immediately
   before side effects and at safe checkpoints. This store cannot undo an
   external side effect already performed.
