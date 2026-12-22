@@ -32,6 +32,23 @@ class GPPPublicationPlannerTests(unittest.TestCase):
         plan["visibility"] = []
         self.assertTrue(validate_publication_plan(plan))
 
+    def test_plan_exposes_parallelizable_dependencies_and_approval_gate(self):
+        plan = build_publication_plan(MANIFEST, REQUEST)
+        steps = {step["step_id"]: step for step in plan["steps"]}
+        self.assertEqual(steps["03"]["depends_on"], ["01"])
+        self.assertEqual(steps["04"]["depends_on"], ["01"])
+        self.assertEqual(steps["06"]["depends_on"], ["02", "03", "04", "05"])
+        self.assertTrue(steps["06"]["requires_human_approval"])
+
+    def test_plan_validator_rejects_dependency_cycles_and_missing_approval_dependency(self):
+        from gii.publication import validate_publication_plan
+        plan = build_publication_plan(MANIFEST, REQUEST)
+        plan["steps"][0]["depends_on"] = ["09"]
+        self.assertTrue(validate_publication_plan(plan))
+        plan = build_publication_plan(MANIFEST, REQUEST)
+        plan["steps"][5]["depends_on"].remove("03")
+        self.assertTrue(validate_publication_plan(plan))
+
     def test_matches_shared_publication_plan_example(self):
         expected = json.loads((ROOT / "examples/gpp-publication-plan.json").read_text(encoding="utf-8"))
         self.assertEqual(build_publication_plan(MANIFEST, REQUEST), expected)
