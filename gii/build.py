@@ -47,7 +47,7 @@ def validate_build_workflow(document:Any)->list[str]:
                 if _nonempty(ref):
                     if ref in producers: errors.append(f"duplicate output artifact reference: {ref}")
                     else: producers[ref]=sid if _nonempty(sid) else ""
-        scopes=s.get("required_scopes",[])
+        scopes=s.get("required_scopes")
         if not isinstance(scopes,list) or any(not _nonempty(x) for x in scopes): errors.append(f"{p}.required_scopes must be a list of non-empty strings")
         if s.get("side_effect") is not False: errors.append(f"{p}.side_effect must be false in UPBE 0.1")
         if s.get("requires_human_review") is not True: errors.append(f"{p}.requires_human_review must be true")
