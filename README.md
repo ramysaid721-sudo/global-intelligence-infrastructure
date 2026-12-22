@@ -59,7 +59,7 @@ See [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registr
 
 
 The Python and JavaScript reference packages also include local, in-memory GIC registries
-and plan-only one-step planners. The registry verifies exact manifest bytes
+and plan-only one-step planners. The registries verify exact manifest bytes
 against SHA-256 digests and support capability/protocol discovery, expiry, and
 withdrawal. The planners preserve task/idempotency identifiers and explicitly
 leave execution unauthorized and consent unverified. Neither implementation is
