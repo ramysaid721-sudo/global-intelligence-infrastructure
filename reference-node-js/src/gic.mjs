@@ -172,3 +172,95 @@ export function createLocalRegistry() {
     }
   });
 }
+
+
+/**
+ * Build a plan-only planner over a registry-like object exposing search().
+ * It never creates grants, dispatches tasks, or treats registry claims as trusted.
+ */
+export function createSafePlanner(registry) {
+  if (!registry || typeof registry.search !== "function") {
+    throw new TypeError("registry.search(query, now) is required");
+  }
+  return Object.freeze({
+    plan(request, now = Date.now()) {
+      if (!isObject(request)) return { status: "invalid", errors: ["plan request must be an object"] };
+      const errors = [];
+      for (const field of ["plan_id", "task_id", "idempotency_key", "goal", "capability_id"]) {
+        if (!nonempty(request[field])) errors.push(field + " must be a non-empty string");
+      }
+      const scopes = request.required_scopes === undefined ? [] : request.required_scopes;
+      if (!stringList(scopes)) errors.push("required_scopes must be a list of non-empty strings");
+      if (request.timeout_seconds !== undefined &&
+          (typeof request.timeout_seconds !== "number" || !Number.isFinite(request.timeout_seconds) || request.timeout_seconds <= 0)) {
+        errors.push("timeout_seconds must be a positive finite number");
+      }
+      if (request.data_class !== undefined && !nonempty(request.data_class)) {
+        errors.push("data_class must be a non-empty string when present");
+      }
+      if (request.input_ref !== undefined && !nonempty(request.input_ref)) {
+        errors.push("input_ref must be a non-empty string when present");
+      }
+      if (errors.length) return { status: "invalid", errors };
+
+      const found = registry.search({
+        capability_id: request.capability_id,
+        capability_version: request.capability_version,
+        protocol_id: request.protocol_id,
+        protocol_version: request.protocol_version
+      }, now);
+      const candidates = found.filter(({ manifest }) => {
+        const capability = manifest.capabilities.find(c =>
+          c.id === request.capability_id &&
+          (!request.capability_version || c.version === request.capability_version));
+        if (!capability) return false;
+        const declaredScopes = capability.scopes ?? [];
+        if (!scopes.every(scope => declaredScopes.includes(scope))) return false;
+        if (request.data_class &&
+            !(manifest.privacy?.data_classes ?? []).includes(request.data_class)) return false;
+        return true;
+      }).sort((a, b) => a.entry.node_id.localeCompare(b.entry.node_id));
+
+      if (!candidates.length) {
+        return { status: "no_candidate", plan_id: request.plan_id, task_id: request.task_id,
+          reason: "No active, unexpired registry candidate satisfies capability, protocol, scopes, and data-class constraints." };
+      }
+
+      const selected = candidates[0];
+      const capability = selected.manifest.capabilities.find(c => c.id === request.capability_id &&
+        (!request.capability_version || c.version === request.capability_version));
+      const protocol = selected.manifest.protocols.find(p =>
+        (!request.protocol_id || p.id === request.protocol_id) &&
+        (!request.protocol_version || p.version === request.protocol_version));
+      return {
+        status: "proposed",
+        plan_id: request.plan_id,
+        task_id: request.task_id,
+        idempotency_key: request.idempotency_key,
+        created_at: new Date(now).toISOString(),
+        execution_authorized: false,
+        consent_status: "unverified",
+        approval_required: true,
+        steps: [{
+          step_id: request.plan_id + ":step:1",
+          task_id: request.task_id,
+          target: { node_id: selected.entry.node_id, capability_id: capability.id, capability_version: capability.version },
+          protocol: protocol ? { id: protocol.id, version: protocol.version } : null,
+          dependencies: [],
+          input_ref: request.input_ref ?? null,
+          required_scopes: [...scopes],
+          data_class: request.data_class ?? null,
+          timeout_seconds: request.timeout_seconds ?? null,
+          consent_grant_ref: null,
+          expected_evidence: [],
+          rationale: "Selected by declared compatibility only; node identity and capability claims remain unverified."
+        }],
+        alternatives: candidates.slice(1).map(x => ({
+          node_id: x.entry.node_id,
+          registry_entry_id: x.entry.registry_entry_id,
+          trust_level: x.trust_level
+        }))
+      };
+    }
+  });
+}
