@@ -59,7 +59,7 @@ def validate_project_manifest(document: Any) -> list[str]:
             path = artifact.get("path")
             _string(path, f"artifacts[{i}].path", errors)
             if isinstance(path, str) and path:
-                if not _SAFE_PATH.fullmatch(path) or path in {".", ".."} or "//" in path or path.endswith("/") or "\\\\" in path:
+                if not _SAFE_PATH.fullmatch(path) or path in {".", ".."} or "//" in path or path.endswith("/") or "\\" in path:
                     errors.append(f"artifacts[{i}].path must be a safe relative path without traversal")
                 if path in seen:
                     errors.append(f"duplicate artifact path: {path}")
