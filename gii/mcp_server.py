@@ -94,9 +94,53 @@ class GIIStdioServer:
     def __init__(self, engine: GIIEngine | None = None):
         self.engine = engine or GIIEngine()
 
-    def _tool_call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _validate_tool_arguments(name: str, args: Any) -> None:
+        """Enforce the advertised tool input schemas at the server boundary."""
+        tool = next((item for item in TOOLS if item["name"] == name), None)
+        if tool is None:
+            raise LookupError(f"unknown tool: {name}")
         if not isinstance(args, dict):
             raise ValueError("tool arguments must be an object")
+
+        schema = tool["inputSchema"]
+        properties = schema["properties"]
+        missing = [key for key in schema["required"] if key not in args]
+        if missing:
+            raise ValueError("missing required argument(s): " + ", ".join(missing))
+        unknown = sorted(set(args) - set(properties))
+        if unknown:
+            raise ValueError("unknown argument(s): " + ", ".join(unknown))
+
+        for key, value in args.items():
+            rule = properties[key]
+            expected = rule["type"]
+            expected_types = expected if isinstance(expected, list) else [expected]
+            checks = {
+                "string": lambda v: isinstance(v, str),
+                "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+                "array": lambda v: isinstance(v, list),
+                "object": lambda v: isinstance(v, dict),
+                "null": lambda v: v is None,
+            }
+            if not any(checks[t](value) for t in expected_types):
+                raise ValueError(f"argument '{key}' must be of type " + " or ".join(expected_types))
+            if isinstance(value, str) and len(value) < rule.get("minLength", 0):
+                raise ValueError(f"argument '{key}' is shorter than minLength")
+            if isinstance(value, list):
+                if len(value) < rule.get("minItems", 0):
+                    raise ValueError(f"argument '{key}' has too few items")
+                item_type = rule.get("items", {}).get("type")
+                if item_type == "string" and not all(isinstance(item, str) for item in value):
+                    raise ValueError(f"all items in '{key}' must be strings")
+                if item_type == "string" and any(not item for item in value):
+                    raise ValueError(f"items in '{key}' must not be empty")
+            if isinstance(value, int) and not isinstance(value, bool):
+                if value < rule.get("minimum", value):
+                    raise ValueError(f"argument '{key}' is below its minimum")
+
+    def _tool_call(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
+        self._validate_tool_arguments(name, args)
 
         if name == "gii.status":
             data = {
@@ -165,11 +209,13 @@ class GIIStdioServer:
                 "structuredContent": data}
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any] | None:
+        if not isinstance(message, dict):
+            return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "invalid request"}}
         request_id = message.get("id")
         method = message.get("method")
-        params = message.get("params") or {}
+        params = message.get("params", {})
 
-        if not isinstance(method, str):
+        if not isinstance(method, str) or not isinstance(params, dict):
             return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32600, "message": "invalid request"}}
 
         if method == "notifications/initialized" or method.startswith("notifications/"):
