@@ -25,6 +25,11 @@ test("validates registry entry structure and timestamps", () => {
   assert.ok(validateRegistryEntry({ ...entry(), expires_at: "2026-12-21T00:00:00Z" }).length);
 });
 
+test("accepts the shared GIC registry fixture", () => {
+  const fixture = JSON.parse(readFileSync(new URL("../../examples/gic-registry-entry.json", import.meta.url), "utf8"));
+  assert.deepEqual(validateRegistryEntry(fixture), []);
+});
+
 test("registers only a matching, structurally valid manifest and exact-byte digest", () => {
   const registry = createLocalRegistry();
   assert.equal(registry.register(entry(), bytes, now).ok, true);
