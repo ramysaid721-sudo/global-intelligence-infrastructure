@@ -110,4 +110,6 @@ test("plan digest is deterministic and SHA-256 sized", () => {
 test("canonical plan JSON rejects floats and unpaired surrogates", () => {
   assert.throws(() => canonicalPlanJson({ unsafe: 1.5 }));
   assert.throws(() => canonicalPlanJson({ unsafe: "\ud800" }));
+  assert.throws(() => canonicalPlanJson({ "é": 1 }));
+  assert.throws(() => canonicalPlanJson(new Date()));
 });
