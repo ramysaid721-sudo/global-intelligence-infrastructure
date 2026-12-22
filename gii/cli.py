@@ -11,6 +11,7 @@ from .contracts import (
 )
 from .publication import validate_project_manifest, validate_publication_request, validate_publication_receipt
 from .packaging import verify_artifact_records
+from .publication_planner import build_publication_plan
 
 
 def _validate_json(path: str, validator, label: str) -> int:
@@ -45,6 +46,9 @@ def main():
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
+    plan_publication = sub.add_parser("plan-gpp-publication")
+    plan_publication.add_argument("manifest")
+    plan_publication.add_argument("request")
     verify_artifacts = sub.add_parser("verify-gpp-artifacts")
     verify_artifacts.add_argument("root")
     verify_artifacts.add_argument("manifest")
@@ -64,6 +68,16 @@ def main():
             print("invalid legacy manifest; missing: " + ", ".join(missing))
             return 1
         print("legacy manifest structure OK (not a trust or authorization validation)")
+        return 0
+    if args.command == "plan-gpp-publication":
+        try:
+            manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+            request = json.loads(Path(args.request).read_text(encoding="utf-8"))
+            plan = build_publication_plan(manifest, request)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"could not build GPP publication plan: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(plan, indent=2, sort_keys=True))
         return 0
     if args.command == "verify-gpp-artifacts":
         try:
