@@ -131,7 +131,7 @@ class GPPPublicationRequestTests(unittest.TestCase):
 
 
     def test_rejects_directory_and_windows_separator_paths(self):
-        for bad_path in ("folder/", "folder\\\\secret.txt"):
+        for bad_path in ("folder/", "folder\\secret.txt"):
             manifest = deepcopy(self.manifest)
             manifest["artifacts"][0]["path"] = bad_path
             self.assertTrue(validate_project_manifest(manifest))
