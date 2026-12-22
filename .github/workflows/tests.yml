@@ -52,6 +52,7 @@ jobs:
       - run: python -m json.tool schemas/gic-registry-entry-1.0.schema.json > /dev/null
       - run: python -m json.tool schemas/upbe-gic-projection-0.1.schema.json > /dev/null
       - run: python -m json.tool examples/upbe-gic-projection-0.1.json > /dev/null
+      - run: python -m json.tool examples/upbe-gic-projection-0.1.golden.json > /dev/null
       - run: python -m json.tool schemas/gpp-project-manifest-1.0.schema.json > /dev/null
       - run: python -m json.tool schemas/gpp-publication-request-1.0.schema.json > /dev/null
       - run: python -m json.tool schemas/gpp-publication-receipt-1.0.schema.json > /dev/null
