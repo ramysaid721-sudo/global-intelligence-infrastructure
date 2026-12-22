@@ -94,10 +94,11 @@ def validate_node_manifest(document: Any) -> list[str]:
     if not isinstance(autonomy, str) or autonomy not in {f"A{i}" for i in range(6)}:
         errors.append("autonomy_level must be one of A0 through A5")
     privacy = _object(data.get("privacy"), "privacy", errors)
-    if privacy is not None and not isinstance(
-        privacy.get("private_memory_shared_by_default"), bool
-    ):
-        errors.append("privacy.private_memory_shared_by_default must be boolean")
+    if privacy is not None:
+        if not isinstance(privacy.get("private_memory_shared_by_default"), bool):
+            errors.append("privacy.private_memory_shared_by_default must be boolean")
+        if "data_classes" in privacy:
+            _string_list(privacy["data_classes"], "privacy.data_classes", errors)
     return errors
 
 
