@@ -27,6 +27,9 @@ The process reads one JSON-RPC message per line from stdin and writes one respon
 - `gii.task.authorize`: authorize a planned task against a grant.
 - `gii.task.start`: revalidate consent and start an authorized task.
 - `gii.audit.verify`: verify the in-memory audit hash chain.
+- `gii.gpp.project.validate`: stateless GPP 1.0 project manifest validation.
+- `gii.gpp.publication.validate`: stateless validation of a pending publication proposal.
+- `gii.gpp.receipt.validate`: stateless validation of a platform publication receipt.
 
 The adapter does not execute arbitrary code or automatically run tasks. A successful `gii.task.start` only changes the reference task state to RUNNING.
 
