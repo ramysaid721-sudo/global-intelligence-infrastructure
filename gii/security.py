@@ -128,7 +128,9 @@ class ConsentVerifier:
         expected = hmac.new(self._key, payload, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(expected, envelope.signature):
             raise ConsentVerificationError("invalid consent signature")
-        replay_key = (envelope.nonce, operation_id)
+        # Operation IDs are owner-scoped, not nonce-scoped: issuing a fresh
+        # envelope must not make the same operation executable a second time.
+        replay_key = (authenticated_owner_id, operation_id)
         if replay_key in self._used_operations:
             raise ConsentVerificationError("operation replay detected")
         self._used_operations.add(replay_key)
