@@ -35,3 +35,9 @@ test("discovery returns a snapshot rather than a mutable caller-owned manifest",
   first.name = "mutated response";
   assert.equal(node.handle({ method: "gii.node.discover" }).result.manifest.name, "Example Research Agent");
 });
+
+test("manifest rejects malformed declared data classes", () => {
+  const manifest = read("gic-node-manifest.json");
+  manifest.privacy.data_classes = "public";
+  assert.ok(validateNodeManifest(manifest).length);
+});
