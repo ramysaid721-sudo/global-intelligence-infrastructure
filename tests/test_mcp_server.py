@@ -71,6 +71,23 @@ class MCPServerTests(unittest.TestCase):
             "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}})
         self.assertEqual(response["error"]["code"], -32602)
 
+    def test_legacy_initialize_rejects_modern_protocol_version(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 3, "method": "initialize",
+            "params": {"protocolVersion": "2026-07-28"},
+        })
+        self.assertEqual(response["error"]["code"], -32602)
+
+    def test_legacy_protocol_version_cannot_be_negotiated_per_request(self):
+        response = self.server.handle({
+            "jsonrpc": "2.0", "id": 4, "method": "tools/list",
+            "params": {"_meta": {
+                "io.modelcontextprotocol/protocolVersion": "2025-03-26",
+                "io.modelcontextprotocol/clientCapabilities": {},
+            }},
+        })
+        self.assertEqual(response["error"]["code"], -32022)
+
     def test_modern_request_rejects_non_object_client_capabilities(self):
         response = self.server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {
             "_meta": {
