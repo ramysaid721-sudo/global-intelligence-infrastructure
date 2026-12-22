@@ -3,7 +3,19 @@ export const GIC_VERSION = "1.0";
 const isObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const nonempty = value => typeof value === "string" && value.trim().length > 0;
 const stringList = value => Array.isArray(value) && value.every(nonempty);
-const timestamp = value => nonempty(value) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && !Number.isNaN(Date.parse(value));
+const timestamp = value => {
+  if (!nonempty(value)) return false;
+  const match = /^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2}):(\\d{2})(?:\\.\\d+)?(Z|([+-])(\\d{2}):(\\d{2}))$/.exec(value);
+  if (!match) return false;
+  const [, ys, mos, ds, hs, mis, ss, , , ohs, oms] = match;
+  const y = Number(ys), mo = Number(mos), d = Number(ds);
+  const h = Number(hs), mi = Number(mis), s = Number(ss);
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return false;
+  if (h > 23 || mi > 59 || s > 59) return false;
+  if (ohs !== undefined && (Number(ohs) > 23 || Number(oms) > 59)) return false;
+  return !Number.isNaN(Date.parse(value));
+};
 
 export function validateNodeManifest(d) {
   const e = [];
