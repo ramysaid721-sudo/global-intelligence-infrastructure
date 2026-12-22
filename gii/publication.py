@@ -128,3 +128,78 @@ def validate_publication_request(document: Any) -> list[str]:
     if contains_secret_key(data):
         errors.append("publication requests must not contain credentials or secret fields")
     return errors
+
+
+def validate_publication_receipt(document: Any) -> list[str]:
+    """Validate a platform adapter receipt; it does not prove the remote action occurred."""
+    from datetime import datetime
+    from urllib.parse import urlsplit
+
+    errors: list[str] = []
+    data = _object(document, "publication receipt", errors)
+    if data is None:
+        return errors
+    if data.get("gpp_version") != GPP_VERSION:
+        errors.append(f"gpp_version must equal {GPP_VERSION}")
+    for field in ("publication_id", "idempotency_key", "actor_id", "completed_at"):
+        _string(data.get(field), field, errors)
+    platform = data.get("platform")
+    if not isinstance(platform, str) or platform not in {"github", "gitlab", "huggingface", "generic"}:
+        errors.append("platform must be github, gitlab, huggingface, or generic")
+    operation = data.get("operation")
+    allowed_operations = {
+        "create_repository", "create_branch", "commit_files",
+        "open_pull_request", "create_release", "update_existing_project",
+    }
+    if not isinstance(operation, str) or operation not in allowed_operations:
+        errors.append("operation is not supported")
+    status = data.get("status")
+    if not isinstance(status, str) or status not in {"succeeded", "failed", "partial"}:
+        errors.append("status must be succeeded, failed, or partial")
+    completed_at = data.get("completed_at")
+    if isinstance(completed_at, str):
+        try:
+            parsed = datetime.fromisoformat(completed_at.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                errors.append("completed_at must include a timezone")
+        except ValueError:
+            errors.append("completed_at must be an ISO-8601 timestamp with timezone")
+    if status == "succeeded":
+        for field in ("repository_url", "revision_id", "approval_ref"):
+            _string(data.get(field), field, errors)
+        url = data.get("repository_url")
+        if isinstance(url, str) and url.strip():
+            try:
+                parsed_url = urlsplit(url)
+                if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc or not parsed_url.hostname:
+                    errors.append("repository_url must be an absolute HTTP(S) URL")
+            except ValueError:
+                errors.append("repository_url must be an absolute HTTP(S) URL")
+    artifacts = data.get("artifacts", [])
+    if not isinstance(artifacts, list):
+        errors.append("artifacts must be a list")
+    else:
+        seen: set[str] = set()
+        for index, item in enumerate(artifacts):
+            artifact = _object(item, f"artifacts[{index}]", errors)
+            if artifact is None:
+                continue
+            path = artifact.get("path")
+            _string(path, f"artifacts[{index}].path", errors)
+            if isinstance(path, str):
+                if path in seen:
+                    errors.append(f"duplicate receipt artifact path: {path}")
+                seen.add(path)
+            digest = artifact.get("sha256")
+            if not isinstance(digest, str) or not _SHA256.fullmatch(digest):
+                errors.append(f"artifacts[{index}].sha256 must be 64 lowercase hexadecimal characters")
+    forbidden = {"credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"}
+    def contains_secret_key(value: Any) -> bool:
+        if isinstance(value, dict):
+            return any(str(key).lower() in forbidden or contains_secret_key(item) for key, item in value.items())
+        if isinstance(value, list):
+            return any(contains_secret_key(item) for item in value)
+        return False
+    if contains_secret_key(data):
+        errors.append("publication receipts must not contain credentials or secret fields")
+    return errors
