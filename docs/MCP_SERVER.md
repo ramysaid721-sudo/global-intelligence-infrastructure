@@ -1,6 +1,6 @@
 # GII MCP stdio reference adapter
 
-The repository includes a minimal, dependency-free Model Context Protocol (MCP) server over standard input/output. It now has a limited stateless implementation for MCP `2026-07-28` and retains a legacy `2025-03-26` initialize-handshake path.
+The repository includes a minimal, dependency-free Model Context Protocol (MCP) server over standard input/output. It now has a limited stateless implementation for MCP `2026-07-28` and retains legacy `2025-11-25` and `2025-03-26` initialize-handshake paths.
 
 ## Run
 
@@ -47,7 +47,7 @@ Run it only in a trusted local environment. Do not expose it as a network servic
 The adapter supports these protocol paths over stdio:
 
 - Modern `2026-07-28`: `server/discover`, `tools/list`, and `tools/call`, with per-request protocol metadata, required client capabilities, `resultType`, server identity metadata, and cache hints on discovery/list results.
-- Legacy `2025-03-26`: `initialize`, `ping`, `tools/list`, and `tools/call`, with both `initialize` and `notifications/initialized` required before legacy requests.
+- Legacy `2025-11-25` and `2025-03-26`: `initialize`, `ping`, `tools/list`, and `tools/call`. The initialize request must include `protocolVersion`, an object-valued `capabilities`, and `clientInfo` with non-empty `name` and `version`; both `initialize` and `notifications/initialized` are required before legacy requests.
 
 This is deliberately a limited subset, not full MCP conformance. It does not implement Streamable HTTP, `subscriptions/listen`, resources, prompts, multi-round-trip requests, pagination, or extensions. The stateless protocol's current schema requires `_meta` on every modern request; its protocol version and client capabilities are validated per request. Unknown modern tool names return JSON-RPC Invalid Params, while invalid tool arguments are returned as tool execution errors.
 
