@@ -9,20 +9,20 @@ Last reviewed: 2026-12-22
 - Task lifecycle with engine-controlled authorization, execution, verification, recording, sharing, rejection, failure, and cancellation transitions.
 - Evidence-gated task verification: evidence must be explicitly marked `verified`, include sources and a method, and its digest is checked again before recording.
 - Separate `task:share` consent is required before a recorded task can be shared.
-- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo` before acknowledging the connection.
+- Minimal MCP stdio adapter supporting a limited modern `2026-07-28` subset (`server/discover`, `tools/list`, `tools/call`) and legacy `2025-11-25` / `2025-03-26` initialize/initialized/tools paths. Legacy initialization validates `protocolVersion`, `capabilities`, and `clientInfo`; ordinary legacy request `_meta` is accepted only after the handshake.
 - ACE and ICIF-Next adapter contracts, onboarding documentation, governance, security, architecture, and roadmap.
-- GitHub Actions test workflow and a minimal permissionless hosted-runner diagnostic workflow.
+- GitHub Actions test workflow scoped to source/test changes, plus a manual-only permissionless hosted-runner diagnostic workflow.
 
 ## Test inventory and verification
 
-- 28 core tests and 30 MCP adapter tests are present (58 total).
-- The current 58-test suite has not been executed successfully in this session. Do not treat test presence as test success.
-- Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and recent task-lifecycle changes.
-- GitHub Actions test runs through run 91 have repeatedly failed before any job steps execute. The latest inspected test job (run 91) has `steps: null` and no downloadable log URL.
-- A separate `runner-probe.yml` workflow uses `ubuntu-latest`, no third-party actions, and `permissions: {}`. Its inspected runs (including runs 1–3, 13, 14, 21, and 23) also failed before executing steps; the latest inspected probe job (run 23) likewise has `steps: null` and no downloadable log URL.
-- The repository is public, active, and not archived or disabled; both workflows are active. The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations.
-- This evidence strongly points to a hosted-runner provisioning or account/repository eligibility issue rather than a test assertion failure. The exact cause remains unknown; cloud CI is unverified.
-
+- 29 core tests and 31 MCP adapter tests are present (60 total).
+- The current 60-test suite has not been executed successfully in this session. Test presence is not test success.
+- Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
+- The latest completed test workflow inspected for the current code (run 51029875495) failed before any test step ran. Its job has an empty step list and no downloadable logs.
+- The latest completed runner probe inspected (run 51029875497) failed before its single diagnostic step ran; its job also has an empty step list and no downloadable logs. Earlier probe runs show the same pattern.
+- Newer workflow runs triggered by workflow-file changes were queued at the time of inspection; they must not be reported as successful or failed until their final status is confirmed.
+- The official GitHub status page reported Actions operational on 2026-12-22, with no incident listed for that date. This does not rule out a repository/account-specific runner eligibility or provisioning issue.
+- The available connector cannot inspect account billing/usage restrictions, hosted-runner eligibility, or detailed check-run annotations. The exact cause remains unknown; cloud CI is unverified. No evidence currently shows that the test assertions themselves failed.
 ## Current implementation boundaries
 
 - MCP is a limited stdio subset, not full protocol conformance. Streamable HTTP, subscriptions, resources, prompts, pagination, and multi-round-trip requests are not implemented.
@@ -37,7 +37,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 58 tests, manifest validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 60 tests, manifest validation, and compilation.
 2. Validate the modern and legacy MCP paths against maintained official SDK clients and expand protocol conformance before claiming MCP compatibility beyond the implemented subset.
 3. Add authenticated identities, signed consent grants, replay protection, and a durable append-only audit store.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
