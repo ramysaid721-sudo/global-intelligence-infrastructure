@@ -275,8 +275,6 @@ class GIIStdioServer:
 
         if modern and not isinstance(request_meta.get(META_CLIENT_CAPABILITIES), dict):
             return self._rpc_error(request_id, -32602, "Missing clientCapabilities in request _meta")
-        if isinstance(request_meta, dict) and requested_version != MODERN_PROTOCOL_VERSION:
-            return self._rpc_error(request_id, -32022, "Unsupported protocol version", {"supported": [MODERN_PROTOCOL_VERSION], "requested": requested_version})
         if not modern and method != "initialize" and not self.legacy_ready:
             return self._rpc_error(request_id, -32600, "Legacy initialize handshake and initialized notification required")
         if method == "initialize":
