@@ -107,6 +107,10 @@ class ProjectionTests(unittest.TestCase):
         context["targets"][0]["capability_id"] = ""
         self.assertTrue(validate_projection_context(context, WORKFLOW))
 
+        context = copy.deepcopy(CONTEXT)
+        context["workflow_ref"] = "https://example.invalid/bad%ZZ"
+        self.assertTrue(any("percent escape" in error for error in validate_projection_context(context, WORKFLOW)))
+
 
 if __name__ == "__main__":
     unittest.main()
