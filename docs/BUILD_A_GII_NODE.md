@@ -115,3 +115,32 @@ The goal is composability: each node remains independently useful and
 independently operated. GII coordinates them without requiring one model,
 vendor, cloud, programming language, or central operator to own the entire
 system.
+
+
+## Creating and proposing projects with GPP 1.0
+
+A node that creates a reusable software or research project should emit a GPP
+1.0 project manifest. Use the shared JSON Schema and examples rather than
+inventing platform-specific metadata. Each artifact must include its normalized
+relative path, media type, SHA-256 digest of exact bytes, and byte size.
+Preserve model IDs, source task IDs, and the creating node ID as provenance.
+
+Before proposing publication:
+1. Build artifact records from the intended project directory with
+   `gii.packaging.build_artifact_records`.
+2. Validate the manifest with `gii validate-gpp-project`.
+3. Verify exact file bytes with
+   `gii verify-gpp-artifacts PROJECT_ROOT PROJECT_MANIFEST.json`.
+4. Create a publication request with a stable publication ID and idempotency
+   key, an explicit platform/operation/visibility, and a pending approval state.
+5. Keep `execution_authorized=false`; never include credentials, access tokens,
+   private memory, or unreviewed sensitive data in manifests or proposals.
+
+A publication request is a proposal only. A node must not treat its own
+capability declaration, an approval string, or a user's general interest in
+GII as authorization to create repositories, push commits, publish releases,
+or make a project public. A future platform adapter must resolve authenticated
+identity, scoped consent, and human approval independently before side effects.
+After a platform action, return a GPP publication receipt preserving the
+publication ID, idempotency key, actor, revision, repository URL, approval
+reference, and artifact digests.
