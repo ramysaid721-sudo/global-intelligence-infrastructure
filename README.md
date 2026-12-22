@@ -59,6 +59,8 @@ See [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registr
 
 
 The JavaScript reference package also includes a local, in-memory GIC registry
-prototype. It verifies manifest bytes against registry digests and supports
-capability/protocol discovery, expiry, and withdrawal. It is not authenticated,
-persistent, or hosted.
+and a plan-only one-step planner. The registry verifies exact manifest bytes
+against SHA-256 digests and supports capability/protocol discovery, expiry, and
+withdrawal. The planner preserves task/idempotency identifiers and explicitly
+leaves execution unauthorized and consent unverified. Neither component is
+authenticated, persistent, distributed, or hosted.
