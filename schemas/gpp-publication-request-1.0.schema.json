@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gii:gpp:schemas:publication-request:1.0",
+  "title": "GPP Publication Request 1.0",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "gpp_version",
+    "publication_id",
+    "idempotency_key",
+    "project_id",
+    "requested_by_node_id",
+    "target",
+    "approval",
+    "execution_authorized"
+  ],
+  "properties": {
+    "gpp_version": {
+      "const": "1.0"
+    },
+    "publication_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requested_by_node_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "platform",
+        "operation",
+        "repository_name",
+        "visibility"
+      ],
+      "properties": {
+        "platform": {
+          "enum": [
+            "github",
+            "gitlab",
+            "huggingface",
+            "generic"
+          ]
+        },
+        "operation": {
+          "enum": [
+            "create_repository",
+            "create_branch",
+            "commit_files",
+            "open_pull_request",
+            "create_release",
+            "update_existing_project"
+          ]
+        },
+        "repository_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private",
+            "unlisted"
+          ]
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "required",
+        "status"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "status": {
+          "const": "pending"
+        }
+      }
+    },
+    "execution_authorized": {
+      "const": false
+    }
+  }
+}
