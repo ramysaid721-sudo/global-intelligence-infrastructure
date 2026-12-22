@@ -17,8 +17,8 @@ Last reviewed: 2026-12-22
 - The hardened 0.2.1 source passed 21/21 unit tests, manifest validation, and Python bytecode compilation in a local review checkout before the MCP adapter was added.
 - Seven MCP adapter tests have been added, but have not yet been executed in a local checkout in this session.
 - GitHub Actions runs 20–24 failed before a runner was assigned. Run 24 showed runner_id=0 and an empty steps array; this does not establish a code-test failure.
-- Runs 25 and 26 were queued at the latest inspection after the MCP and engine changes. Their outcome is not yet known.
-- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not yet confirmed successful.
+- Runs 25–28 also completed with failure before runner allocation. The latest inspected job (run 28) had runner_id=0, an empty steps array, and no runner name. The repeated pattern across both ubuntu-latest and ubuntu-22.04 strongly indicates a GitHub Actions runner provisioning/availability issue, but the exact platform-side cause is not exposed by the available job metadata.
+- The workflow uses ubuntu-22.04 and Python 3.12. Remote CI is not confirmed successful; no test step has run in these failed jobs.
 
 ## Current implementation boundaries
 
