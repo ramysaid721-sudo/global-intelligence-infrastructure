@@ -43,7 +43,10 @@ export function validateNodeManifest(d) {
   });
   if (!["A0", "A1", "A2", "A3", "A4", "A5"].includes(d.autonomy_level)) e.push("autonomy_level must be one of A0 through A5");
   if (!isObject(d.privacy)) e.push("privacy must be an object");
-  else if (typeof d.privacy.private_memory_shared_by_default !== "boolean") e.push("privacy.private_memory_shared_by_default must be boolean");
+  else {
+    if (typeof d.privacy.private_memory_shared_by_default !== "boolean") e.push("privacy.private_memory_shared_by_default must be boolean");
+    if (d.privacy.data_classes !== undefined && !stringList(d.privacy.data_classes)) e.push("privacy.data_classes must be a list of non-empty strings");
+  }
   return e;
 }
 
@@ -220,7 +223,7 @@ export function createSafePlanner(registry) {
         const declaredScopes = capability.scopes ?? [];
         if (!scopes.every(scope => declaredScopes.includes(scope))) return false;
         if (request.data_class &&
-            !(manifest.privacy?.data_classes ?? []).includes(request.data_class)) return false;
+            !(Array.isArray(manifest.privacy?.data_classes) ? manifest.privacy.data_classes : []).includes(request.data_class)) return false;
         return true;
       }).sort((a, b) => a.entry.node_id.localeCompare(b.entry.node_id));
 
