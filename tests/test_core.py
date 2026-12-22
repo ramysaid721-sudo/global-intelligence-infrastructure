@@ -31,6 +31,33 @@ class TaskTests(unittest.TestCase):
         task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
         engine.add_grant(grant()); engine.authorize_task(task.task_id, next(iter(engine.grants)))
         self.assertEqual(task.state, TaskState.AUTHORIZED)
+        engine.start_task(task.task_id)
+        self.assertEqual(task.state, TaskState.RUNNING)
+
+    def test_authorized_transition_requires_engine(self):
+        task = Task("alice", "r", "d", "research:execute")
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        with self.assertRaises(AuthorizationError):
+            task.transition(TaskState.AUTHORIZED)
+
+    def test_authorize_wrong_state_does_not_consume_budget(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        g = grant(budget=1); engine.add_grant(g)
+        with self.assertRaises(ValueError):
+            engine.authorize_task(task.task_id, g.grant_id)
+        self.assertEqual(g.consumed, 0)
+
+    def test_revoked_grant_blocks_start(self):
+        engine = GIIEngine()
+        task = engine.create_task(Task("alice", "r", "d", "research:execute"))
+        task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
+        g = grant(); engine.add_grant(g)
+        engine.authorize_task(task.task_id, g.grant_id)
+        g.revoke()
+        with self.assertRaises(AuthorizationError):
+            engine.start_task(task.task_id)
+        self.assertEqual(task.state, TaskState.AUTHORIZED)
     def test_owner_mismatch(self):
         engine = GIIEngine(); task = engine.create_task(Task("alice", "r", "d", "research:execute"))
         task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
