@@ -66,7 +66,7 @@ A passing test suite validates only the tested reference implementation. It does
 
 ## UPBE-to-GIC projection design
 
-- Added `docs/UPBE_GIC_PROJECTION_DESIGN.md` as a proposed, versioned mapping contract. It deliberately keeps UPBE 0.1 and GIC 1.0 unchanged.
+- Added `docs/UPBE_GIC_PROJECTION_DESIGN.md`, `schemas/upbe-gic-projection-0.1.schema.json`, and `examples/upbe-gic-projection-0.1.json` as a proposed, versioned mapping contract and context fixture. They deliberately keep UPBE 0.1 and GIC 1.0 unchanged.
 - The design requires an explicit target capability mapping for every stage; stage roles are not treated as capability identifiers.
 - It specifies reference-only GIC task inputs, explicit issuer/timestamp/data-class context, deterministic task and idempotency identifiers, GIC envelope validation, preserved topological layers, and pending/unverified authorization state.
 - This is documentation only. No projector, schema, CLI command, dispatch, or execution path has been implemented. Test inventories are unchanged.
