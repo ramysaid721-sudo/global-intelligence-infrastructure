@@ -1,0 +1,14 @@
+name: runner-probe
+on:
+  push:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  hosted-runner-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm hosted runner allocation
+        run: |
+          echo "runner-assigned"
+          python3 --version
