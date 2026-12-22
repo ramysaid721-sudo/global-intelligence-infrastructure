@@ -22,8 +22,8 @@ Last reviewed: 2026-12-22
 
 ## Test inventory and verification
 
-- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, 15 signed-consent tests, 10 SQLite consent-store tests, and 23 GIC contract tests are present (116 Python tests total). The JavaScript reference package adds 14 Node.js tests, including shared GIC fixtures, strict timestamp checks, immutable discovery snapshots, and local registry integrity/discovery cases.
-- The current 116-test Python suite and 14-test JavaScript suite have not been executed successfully in this session. The local container has Node.js 22 and Python 3.13, but cloning the public repository failed because DNS/network access was unavailable; no local execution of repository tests is claimed. Test presence is not test success.
+- 29 core tests, 32 reference MCP adapter tests, 7 secure MCP facade tests, 15 signed-consent tests, 10 SQLite consent-store tests, and 23 GIC contract tests are present (116 Python tests total). The JavaScript reference package adds 17 Node.js tests, including shared GIC fixtures, strict timestamp checks, immutable discovery snapshots, local registry integrity/discovery, and plan-only planner cases.
+- The current 116-test Python suite and 17-test JavaScript suite have not been executed successfully in this session. The local container has Node.js 22 and Python 3.13, but cloning the public repository failed because DNS/network access was unavailable; no local execution of repository tests is claimed. Test presence is not test success.
 - Earlier, the hardened 0.2.1 core passed 21/21 tests, manifest validation, and bytecode compilation in a local review checkout. That evidence predates the current MCP adapter and later lifecycle changes.
 - Test workflow runs 112–175 have continued to fail before test execution could be observed. The latest inspected completed run 175 (ID 51045035244) returned a job with an empty `steps` array, `runner_id: 0`, and no runner name, so no test steps or assertions were observed. Run 166 (ID 51044703407) covered the exact-byte registry hardening commit; it also failed before exposing any test steps. The runner allocation/provisioning issue remains unresolved; no test assertion failure has been observed. These results do not establish a test assertion failure.
 - The latest completed runner probe inspected (run 51029931661) failed before diagnostic execution could be observed; its job also had no step details or downloadable logs. Earlier probe runs show the same pattern.
@@ -45,7 +45,7 @@ Last reviewed: 2026-12-22
 
 ## Next engineering priorities
 
-1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 116 Python tests, the 14 JavaScript tests, legacy manifest validation, all three GIC fixture validators, registry fixture validation, and compilation.
+1. Restore hosted-runner execution or establish a verified alternate free CI path; then run all 116 Python tests, the 17 JavaScript tests, legacy manifest validation, all three GIC fixture validators, registry fixture validation, and compilation.
 2. Validate the read-only MCP facade and legacy/modern paths against maintained official SDK clients. Do not re-enable mutating tools until authenticated identity and signed consent are implemented.
 3. Follow the new identity/consent architecture specification: choose and review an authenticated-principal integration and maintained signature library, then implement secure key custody/rotation, transactional durable replay protection, revocation, and append-only audit storage.
 4. Design encrypted durable ACE storage with owner isolation, export, deletion, retention, and recovery tests.
