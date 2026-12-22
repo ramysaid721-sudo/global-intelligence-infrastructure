@@ -215,9 +215,12 @@ class GIIStdioServer:
         method = message.get("method")
         params = message.get("params", {})
 
-        if not isinstance(method, str) or not isinstance(params, dict):
+        if message.get("jsonrpc") != "2.0" or not isinstance(method, str) or not isinstance(params, dict):
             return {"jsonrpc": "2.0", "id": request_id, "error": {"code": -32600, "message": "invalid request"}}
 
+        # JSON-RPC notifications have no id and must never receive a response.
+        if "id" not in message:
+            return None
         if method == "notifications/initialized" or method.startswith("notifications/"):
             return None
         if method == "initialize":
