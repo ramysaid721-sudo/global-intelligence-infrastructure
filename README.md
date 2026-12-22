@@ -55,3 +55,9 @@ This is a reference foundation, not a globally running federation, autonomous re
 - The private browser-automation project remains separate; no private source or secrets are included.
 
 See [JavaScript reference node](docs/GII_REFERENCE_NODE.md), [capability registry and planner contract](docs/CAPABILITY_REGISTRY_AND_PLANNER.md), [GII Interoperability Contract 1.0](docs/GIC_1.0.md), [GIC conformance](docs/GIC_CONFORMANCE.md), [Build a GII Node](docs/BUILD_A_GII_NODE.md), [Architecture](ARCHITECTURE.md), [Governance](GOVERNANCE.md), [Integration map](INTEGRATION_MAP.md), [Identity and consent architecture](docs/IDENTITY_AND_CONSENT_ARCHITECTURE.md), [SQLite consent state store](docs/SQLITE_CONSENT_STORE.md), [MCP server limitations](docs/MCP_SERVER.md), and [engineering status](docs/STATUS.md).
+
+
+The JavaScript reference package also includes a local, in-memory GIC registry
+prototype. It verifies manifest bytes against registry digests and supports
+capability/protocol discovery, expiry, and withdrawal. It is not authenticated,
+persistent, or hosted.
