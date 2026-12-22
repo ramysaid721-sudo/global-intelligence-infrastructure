@@ -64,7 +64,7 @@ class MCPServerTests(unittest.TestCase):
     def test_legacy_requests_wait_for_initialized_notification(self):
         server = GIIStdioServer()
         server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
-                       "params": {"protocolVersion": "2025-03-26"}})
+                       "params": self.legacy_initialize_params()})
         blocked = server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         self.assertEqual(blocked["error"]["code"], -32600)
         server.handle({"jsonrpc": "2.0", "method": "notifications/initialized"})
