@@ -62,11 +62,30 @@ class SQLiteConsentStateStore:
                     owner_id TEXT NOT NULL,
                     operation_id TEXT NOT NULL,
                     consent_nonce TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'reserved',
+                    result_ref TEXT,
                     reserved_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+                    updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
                     PRIMARY KEY (owner_id, operation_id)
                 )
                 """
             )
+            columns = {
+                row[1]
+                for row in connection.execute("PRAGMA table_info(operation_reservations)")
+            }
+            if "status" not in columns:
+                connection.execute(
+                    "ALTER TABLE operation_reservations ADD COLUMN status TEXT NOT NULL DEFAULT 'reserved'"
+                )
+            if "result_ref" not in columns:
+                connection.execute(
+                    "ALTER TABLE operation_reservations ADD COLUMN result_ref TEXT"
+                )
+            if "updated_at" not in columns:
+                connection.execute(
+                    "ALTER TABLE operation_reservations ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''"
+                )
 
     def revoke_consent(self, nonce: str, *, revoked_at: str) -> None:
         if not isinstance(nonce, str) or not nonce.strip():
@@ -127,3 +146,74 @@ class SQLiteConsentStateStore:
                 return "replayed"
             connection.commit()
             return "reserved"
+
+    def get_operation(self, *, owner_id: str, operation_id: str) -> dict[str, str | None] | None:
+        """Return durable idempotency state without exposing consent secrets."""
+        if not isinstance(owner_id, str) or not owner_id.strip():
+            raise ValueError("owner_id must be a non-empty string")
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise ValueError("operation_id must be a non-empty string")
+        with closing(self._connect()) as connection:
+            row = connection.execute(
+                """
+                SELECT status, result_ref, consent_nonce, reserved_at, updated_at
+                FROM operation_reservations
+                WHERE owner_id = ? AND operation_id = ?
+                """,
+                (owner_id, operation_id),
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "status": row[0],
+            "result_ref": row[1],
+            "consent_nonce": row[2],
+            "reserved_at": row[3],
+            "updated_at": row[4],
+        }
+
+    def transition_operation(
+        self,
+        *,
+        owner_id: str,
+        operation_id: str,
+        new_status: str,
+        result_ref: str | None = None,
+    ) -> None:
+        """Advance a reservation through reserved -> running -> terminal."""
+        allowed = {
+            "reserved": {"running", "failed"},
+            "running": {"completed", "failed"},
+        }
+        if new_status not in {"running", "completed", "failed"}:
+            raise ValueError("new_status must be running, completed, or failed")
+        if not isinstance(owner_id, str) or not owner_id.strip():
+            raise ValueError("owner_id must be a non-empty string")
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise ValueError("operation_id must be a non-empty string")
+        if result_ref is not None and (
+            not isinstance(result_ref, str) or not result_ref.strip()
+        ):
+            raise ValueError("result_ref must be a non-empty string when provided")
+        with closing(self._connect()) as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT status FROM operation_reservations WHERE owner_id = ? AND operation_id = ?",
+                (owner_id, operation_id),
+            ).fetchone()
+            if row is None:
+                connection.rollback()
+                raise KeyError("operation reservation not found")
+            current = row[0]
+            if new_status not in allowed.get(current, set()):
+                connection.rollback()
+                raise ValueError(f"invalid operation transition: {current} -> {new_status}")
+            connection.execute(
+                """
+                UPDATE operation_reservations
+                SET status = ?, result_ref = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                WHERE owner_id = ? AND operation_id = ?
+                """,
+                (new_status, result_ref, owner_id, operation_id),
+            )
+            connection.commit()
