@@ -40,4 +40,6 @@ authenticated identity.
    anchoring.
 6. Add negative authorization tests and independent security review.
 
+The [Identity and Consent Architecture](IDENTITY_AND_CONSENT_ARCHITECTURE.md) document specifies the required future trust boundaries and implementation gates. It is a design specification, not an implemented authentication system.
+
 The read-only profile does not make the in-memory core production-ready.
