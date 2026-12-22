@@ -86,7 +86,7 @@ def validate_node_manifest(document: Any) -> list[str]:
                 _nonempty(protocol.get("id"), f"protocols[{index}].id", errors)
                 _nonempty(protocol.get("version"), f"protocols[{index}].version", errors)
     autonomy = data.get("autonomy_level")
-    if autonomy not in {f"A{i}" for i in range(6)}:
+    if not isinstance(autonomy, str) or autonomy not in {f"A{i}" for i in range(6)}:
         errors.append("autonomy_level must be one of A0 through A5")
     privacy = _object(data.get("privacy"), "privacy", errors)
     if privacy is not None and not isinstance(
@@ -141,7 +141,7 @@ def validate_task_result(document: Any) -> list[str]:
         errors.append(f"gic_version must equal {GIC_VERSION}")
     for field in ("task_id", "worker_node_id"):
         _nonempty(data.get(field), field, errors)
-    if data.get("status") not in {"succeeded", "failed", "rejected", "cancelled"}:
+    if not isinstance(data.get("status"), str) or data.get("status") not in {"succeeded", "failed", "rejected", "cancelled"}:
         errors.append("status must be succeeded, failed, rejected, or cancelled")
     _timestamp(data.get("completed_at"), "completed_at", errors)
     if "output" in data and not isinstance(data["output"], dict):
