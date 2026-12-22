@@ -27,7 +27,7 @@ class ConsentTests(unittest.TestCase):
 class TaskTests(unittest.TestCase):
     def test_authorization_gate(self):
         engine = GIIEngine(); task = engine.create_task(Task("alice", "r", "d", "research:execute"))
-        with self.assertRaises(ValueError): task.transition(TaskState.RUNNING)
+        with self.assertRaises(AuthorizationError): task.transition(TaskState.RUNNING)
         task.transition(TaskState.CLASSIFIED); task.transition(TaskState.PLANNED)
         engine.add_grant(grant()); engine.authorize_task(task.task_id, next(iter(engine.grants)))
         self.assertEqual(task.state, TaskState.AUTHORIZED)
