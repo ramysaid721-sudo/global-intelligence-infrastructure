@@ -37,6 +37,8 @@ def main():
         ("validate-gic-task", "GIC task envelope"),
         ("validate-gic-result", "GIC task result"),
         ("validate-gic-registry-entry", "GIC registry entry"),\n        ("validate-gpp-project", "GPP project manifest"),\n        ("validate-gpp-publication", "GPP publication request"),
+        ("validate-gpp-project", "GPP project manifest"),
+        ("validate-gpp-publication", "GPP publication request"),
     ):
         item = sub.add_parser(command)
         item.add_argument("path")
@@ -65,8 +67,13 @@ def main():
         return _validate_json(args.path, validate_task_result, "GIC task result")
     if args.command == "validate-gic-registry-entry":
         return _validate_json(args.path, validate_registry_entry, "GIC registry entry")
+    if args.command == "validate-gpp-project":
+        return _validate_json(args.path, validate_project_manifest, "GPP project manifest")
+    if args.command == "validate-gpp-publication":
+        return _validate_json(args.path, validate_publication_request, "GPP publication request")
     return 2
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+from .publication import validate_project_manifest, validate_publication_request
