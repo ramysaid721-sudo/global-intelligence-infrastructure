@@ -1,6 +1,6 @@
 from .core import ConsentGrant, EvidenceRecord, GIIEngine, MemoryVault, Task, TaskState
 from .registry import LocalCapabilityRegistry, SafePlanner
-from .publication import GPP_VERSION, validate_project_manifest, validate_publication_request
+from .publication import GPP_VERSION, validate_project_manifest, validate_publication_request, validate_publication_receipt
 from .packaging import build_artifact_records, verify_artifact_records
 from .contracts import (
     GIC_VERSION,
