@@ -1,0 +1,73 @@
+{
+  "gpp_version": "1.0",
+  "plan_id": "urn:gii:gpp:plan:publication-demo-001",
+  "publication_id": "publication-demo-001",
+  "idempotency_key": "publish-project-demo-001",
+  "project_id": "urn:gii:project:demo-toolkit",
+  "platform": "github",
+  "operation": "create_repository",
+  "repository_name": "gii-interoperable-research-toolkit",
+  "visibility": "private",
+  "artifact_count": 2,
+  "steps": [
+    {
+      "step_id": "01",
+      "action": "validate_contracts",
+      "side_effect": false,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "02",
+      "action": "verify_artifact_bytes",
+      "side_effect": false,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "03",
+      "action": "resolve_owner_approval",
+      "side_effect": false,
+      "requires_human_approval": true
+    },
+    {
+      "step_id": "04",
+      "action": "authenticate_authorized_actor",
+      "side_effect": false,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "05",
+      "action": "verify_target_access_and_scopes",
+      "side_effect": false,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "06",
+      "action": "execute_create_repository",
+      "side_effect": true,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "07",
+      "action": "verify_remote_state",
+      "side_effect": false,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "08",
+      "action": "emit_publication_receipt",
+      "side_effect": false,
+      "requires_human_approval": false
+    },
+    {
+      "step_id": "09",
+      "action": "append_audit_event",
+      "side_effect": false,
+      "requires_human_approval": false
+    }
+  ],
+  "approval_required": true,
+  "approval_status": "pending",
+  "execution_authorized": false,
+  "plan_only": true,
+  "external_side_effects_performed": false
+}
