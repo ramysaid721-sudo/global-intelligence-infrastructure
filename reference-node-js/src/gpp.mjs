@@ -177,11 +177,11 @@ export function buildPublicationPlan(manifest, request) {
     throw new TypeError("public publication is not allowed by the project manifest");
   }
   const actions = [
-    ["validate_contracts", false], ["verify_artifact_bytes", false],
-    ["resolve_owner_approval", false], ["authenticate_authorized_actor", false],
-    ["verify_target_access_and_scopes", false], ["execute_" + target.operation, true],
-    ["verify_remote_state", false], ["emit_publication_receipt", false],
-    ["append_audit_event", false]
+    ["validate_contracts", [], false, false], ["verify_artifact_bytes", ["01"], false, false],
+    ["resolve_owner_approval", ["01"], false, true], ["authenticate_authorized_actor", ["01"], false, false],
+    ["verify_target_access_and_scopes", ["04"], false, false], ["execute_" + target.operation, ["02", "03", "04", "05"], true, true],
+    ["verify_remote_state", ["06"], false, false], ["emit_publication_receipt", ["07"], false, false],
+    ["append_audit_event", ["08"], false, false]
   ];
   return {
     gpp_version: GPP_VERSION,
@@ -196,10 +196,9 @@ export function buildPublicationPlan(manifest, request) {
     options: target.options ?? {},
     visibility: target.visibility,
     artifact_count: manifest.artifacts.length,
-    steps: actions.map(([action, side_effect], index) => ({
+    steps: actions.map(([action, depends_on, side_effect, requires_human_approval], index) => ({
       step_id: String(index + 1).padStart(2, "0"),
-      action, side_effect,
-      requires_human_approval: action === "resolve_owner_approval"
+      action, depends_on, side_effect, requires_human_approval
     })),
     approval_required: true,
     approval_status: "pending",
@@ -256,6 +255,8 @@ export function validatePublicationPlan(document) {
   else {
     const ids = new Set();
     const sideEffects = [];
+    const dependencyMap = new Map();
+    const actionsById = new Map();
     let approvalGates = 0;
     document.steps.forEach((step, index) => {
       if (!isObject(step)) { errors.push("steps[" + index + "] must be an object"); return; }
@@ -263,8 +264,17 @@ export function validatePublicationPlan(document) {
       else if (ids.has(step.step_id)) errors.push("duplicate step_id: " + step.step_id);
       else ids.add(step.step_id);
       if (!nonempty(step.action)) errors.push("steps[" + index + "].action must be a non-empty string");
+      if (typeof step.step_id === "string") actionsById.set(step.step_id, step.action);
+      if (!Array.isArray(step.depends_on) || step.depends_on.some(dep => typeof dep !== "string")) errors.push("steps[" + index + "].depends_on must be a list of step ID strings");
+      else if (typeof step.step_id === "string") {
+        dependencyMap.set(step.step_id, step.depends_on);
+        if (step.depends_on.includes(step.step_id)) errors.push("a step cannot depend on itself");
+      }
       if (typeof step.side_effect !== "boolean") errors.push("steps[" + index + "].side_effect must be boolean");
-      else if (step.side_effect) sideEffects.push(step.action);
+      else if (step.side_effect) {
+        sideEffects.push(step.action);
+        if (step.requires_human_approval !== true) errors.push("side-effect step must require human approval");
+      }
       if (typeof step.requires_human_approval !== "boolean") errors.push("steps[" + index + "].requires_human_approval must be boolean");
       if (step.action === "resolve_owner_approval") {
         approvalGates++;
@@ -273,6 +283,27 @@ export function validatePublicationPlan(document) {
     });
     if (sideEffects.length !== 1 || sideEffects[0] !== "execute_" + document.operation) errors.push("exactly one side-effect step must match the requested operation");
     if (approvalGates !== 1) errors.push("plan must contain exactly one resolve_owner_approval gate");
+    const knownIds = new Set(actionsById.keys());
+    for (const [stepId, dependencies] of dependencyMap) {
+      for (const dependency of dependencies) if (!knownIds.has(dependency)) errors.push("step " + stepId + " depends on unknown step " + dependency);
+    }
+    const visiting = new Set();
+    const visited = new Set();
+    const visit = stepId => {
+      if (visiting.has(stepId)) { errors.push("step dependency graph must be acyclic"); return; }
+      if (visited.has(stepId)) return;
+      visiting.add(stepId);
+      for (const dependency of dependencyMap.get(stepId) ?? []) if (dependencyMap.has(dependency)) visit(dependency);
+      visiting.delete(stepId);
+      visited.add(stepId);
+    };
+    for (const stepId of dependencyMap.keys()) visit(stepId);
+    const findIds = action => [...actionsById.entries()].filter(([, value]) => value === action).map(([key]) => key);
+    const executeIds = findIds("execute_" + document.operation);
+    const requiredIds = ["verify_artifact_bytes", "resolve_owner_approval", "authenticate_authorized_actor", "verify_target_access_and_scopes"].map(action => findIds(action));
+    if (executeIds.length === 1 && requiredIds.some(group => group.length !== 1 || !(dependencyMap.get(executeIds[0]) ?? []).includes(group[0]))) {
+      errors.push("publication side-effect step must depend on artifact verification, approval, authentication, and target-scope checks");
+    }
   }
   const forbidden = new Set(["credentials", "access_token", "token", "api_key", "secret", "password", "private_key", "authorization"]);
   const containsSecretKey = value => {
