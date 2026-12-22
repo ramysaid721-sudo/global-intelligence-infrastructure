@@ -8,7 +8,7 @@ GII is an open, consent-based architecture for coordinating AI models, agents, r
 
 ## Published foundation
 
-The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, GIC 1.0 interoperability contracts, GPP 1.0 project packaging/publication proposals, UPBE 0.1 plan-only project-build workflows, Python and JavaScript validators/planners, JSON Schemas and examples, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
+The repository now contains the dependency-free Python reference core, task and consent models, owner-isolated memory reference API, evidence records, GIC 1.0 interoperability contracts, GPP 1.0 project packaging/publication proposals, UPBE 0.1 plan-only project-build workflows and a deterministic Python/JavaScript UPBE-to-GIC projector, JSON Schemas and examples, governance and security documentation, tests, and a limited modern/legacy MCP stdio reference adapter.
 
 ## Quick start
 
@@ -28,6 +28,8 @@ gii verify-gpp-artifacts ./project ./project-manifest.json
 gii plan-gpp-publication ./project-manifest.json ./publication-request.json
 gii validate-gic-registry-entry examples/gic-registry-entry.json
 gii-mcp  # starts the read-only MCP stdio profile
+# Project UPBE stages into GIC envelopes (local plan output only):
+gii-project-upbe-gic examples/upbe-build-workflow-0.1.json examples/upbe-gic-projection-0.1.json
 ```
 
 Runtime core has no third-party dependencies. Python 3.10 or newer is required.
