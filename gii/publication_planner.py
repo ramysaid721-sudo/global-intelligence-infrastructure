@@ -1,21 +1,17 @@
-"""Plan-only GPP publication planner.
+"""Plan-only GPP publication planner with an explicit dependency DAG.
 
-The planner validates intent and emits a reviewable execution outline. It never
-authenticates, contacts a platform, resolves approval, or performs side effects.
+The planner emits a reviewable plan. It never authenticates, contacts a
+platform, resolves approval, or performs side effects.
 """
 from __future__ import annotations
 
 from typing import Any
 
-from .publication import (
-    GPP_VERSION,
-    validate_project_manifest,
-    validate_publication_request,
-)
+from .publication import GPP_VERSION, validate_project_manifest, validate_publication_request
 
 
 def build_publication_plan(manifest: Any, request: Any) -> dict[str, Any]:
-    """Build a deterministic, non-executable plan for a valid GPP publication proposal."""
+    """Build a deterministic, non-executable DAG for a valid publication proposal."""
     manifest_errors = validate_project_manifest(manifest)
     request_errors = validate_publication_request(request)
     if manifest_errors or request_errors:
@@ -24,7 +20,6 @@ def build_publication_plan(manifest: Any, request: Any) -> dict[str, Any]:
             + "; ".join([*(f"manifest: {e}" for e in manifest_errors),
                          *(f"request: {e}" for e in request_errors)])
         )
-
     if request["project_id"] != manifest["project_id"]:
         raise ValueError("publication request project_id does not match the project manifest")
     target = request["target"]
@@ -35,24 +30,25 @@ def build_publication_plan(manifest: Any, request: Any) -> dict[str, Any]:
 
     operation = target["operation"]
     actions = [
-        ("validate_contracts", False),
-        ("verify_artifact_bytes", False),
-        ("resolve_owner_approval", False),
-        ("authenticate_authorized_actor", False),
-        ("verify_target_access_and_scopes", False),
-        ("execute_" + operation, True),
-        ("verify_remote_state", False),
-        ("emit_publication_receipt", False),
-        ("append_audit_event", False),
+        ("validate_contracts", [], False, False),
+        ("verify_artifact_bytes", ["01"], False, False),
+        ("resolve_owner_approval", ["01"], False, True),
+        ("authenticate_authorized_actor", ["01"], False, False),
+        ("verify_target_access_and_scopes", ["04"], False, False),
+        ("execute_" + operation, ["02", "03", "04", "05"], True, True),
+        ("verify_remote_state", ["06"], False, False),
+        ("emit_publication_receipt", ["07"], False, False),
+        ("append_audit_event", ["08"], False, False),
     ]
     steps = [
         {
             "step_id": f"{index + 1:02d}",
             "action": action,
+            "depends_on": dependencies,
             "side_effect": side_effect,
-            "requires_human_approval": action == "resolve_owner_approval",
+            "requires_human_approval": requires_approval,
         }
-        for index, (action, side_effect) in enumerate(actions)
+        for index, (action, dependencies, side_effect, requires_approval) in enumerate(actions)
     ]
     return {
         "gpp_version": GPP_VERSION,
