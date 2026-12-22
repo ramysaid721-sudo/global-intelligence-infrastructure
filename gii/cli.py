@@ -128,7 +128,7 @@ def main():
         try:
             workflow = json.loads(Path(args.workflow).read_text(encoding="utf-8"))
             context = json.loads(Path(args.context).read_text(encoding="utf-8"))
-            errors = validate_projection_context(context, workflow)
+            errors = validate_build_workflow(workflow) + validate_projection_context(context, workflow)
             if errors:
                 print("invalid UPBE-GIC projection context:")
                 for error in errors:
